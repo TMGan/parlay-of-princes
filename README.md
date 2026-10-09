@@ -1,36 +1,35 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Parlay of Princes
 
-## Getting Started
+A private sports pick'em league app. Everyone makes their picks each week, the app grades them, and each league gets its own leaderboard and chat.
 
-First, run the development server:
+Our league used to run on a shared spreadsheet that someone updated by hand every week, and it was wrong a lot. Now 16 of us use this weekly instead.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+**Live:** https://parlay-of-princes.vercel.app (invite only)
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Features
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- **Leagues.** Join multiple leagues, each with its own leaderboard, chat, and activity feed.
+- **Weekly picks.** Browse live odds and player props, then lock in picks before the deadline.
+- **Bet slip upload.** Upload a screenshot of a bet slip and the Claude API reads it and fills in the pick.
+- **Auto grading.** A daily scheduled job grades picks. A Sunday job texts players a reminder.
+- **Admin tools.** Resolve or override bets, adjust points, manage users and invite codes.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Tech stack
 
-## Learn More
+Next.js, React, TypeScript, PostgreSQL (Supabase), Prisma, NextAuth, bcrypt, Tailwind CSS, Claude API, Twilio, Vercel
 
-To learn more about Next.js, take a look at the following resources:
+## Security
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- **Invite-only sign up.** Each invite code can only be used once.
+- **Hashed passwords.** bcrypt, never stored in plain text.
+- **Roles.** Users, admins, and one super admin. Only the super admin can promote admins.
+- **Checked on the server.** Admin pages are blocked for non-admins, and every admin API route checks the role again. Hiding a button is never the only protection.
+- **Protected jobs.** Scheduled endpoints require a secret token.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## A bug I fixed
 
-## Deploy on Vercel
+After deploying, the app kept running out of database connections. Serverless functions each open their own, and they used up everything Supabase allowed. I switched the app to Supabase's transaction mode connection pooler (port 6543) and kept a direct connection only for database migrations.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## How I built it
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+I used AI coding tools heavily, especially for the React and TypeScript frontend. I owned the database design, roles and permissions, feature decisions, and production debugging.
