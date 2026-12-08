@@ -16,7 +16,7 @@ export default async function AdminLeaguesPage() {
         <h1 className="text-4xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
           All Leagues
         </h1>
-        <p className="text-gray-400 mt-2">Super Admin • Site-wide league management</p>
+        <p className="text-dim mt-2">Super Admin • Site-wide league management</p>
       </div>
 
       <AllLeaguesView />

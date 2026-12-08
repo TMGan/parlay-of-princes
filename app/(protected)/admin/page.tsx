@@ -63,8 +63,8 @@ export default async function AdminPage() {
       icon: Settings,
       href: "/admin/settings",
       stat: `${totalBets} total bets`,
-      color: "text-gray-400",
-      bgColor: "bg-gray-400/10"
+      color: "text-dim",
+      bgColor: "bg-dim/10"
     }
   ];
 
@@ -74,7 +74,7 @@ export default async function AdminPage() {
         <h1 className="text-4xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
           Admin Dashboard
         </h1>
-        <p className="text-gray-400 mt-2">Manage users, bets, and system settings</p>
+        <p className="text-dim mt-2">Manage users, bets, and system settings</p>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -89,8 +89,8 @@ export default async function AdminPage() {
               </div>
             </div>
             <h3 className="text-lg font-semibold mb-2">All Leagues</h3>
-            <p className="text-gray-400 text-sm mb-3">View and manage all leagues on the site</p>
-            <p className="text-sm font-medium text-gray-300">{leagueCount} leagues</p>
+            <p className="text-dim text-sm mb-3">View and manage all leagues on the site</p>
+            <p className="text-sm font-medium text-soft">{leagueCount} leagues</p>
           </Link>
         )}
         {adminCards.map((card) => (
@@ -105,8 +105,8 @@ export default async function AdminPage() {
               </div>
             </div>
             <h3 className="text-lg font-semibold mb-2">{card.title}</h3>
-            <p className="text-gray-400 text-sm mb-3">{card.description}</p>
-            <p className="text-sm font-medium text-gray-300">{card.stat}</p>
+            <p className="text-dim text-sm mb-3">{card.description}</p>
+            <p className="text-sm font-medium text-soft">{card.stat}</p>
           </Link>
         ))}
       </div>

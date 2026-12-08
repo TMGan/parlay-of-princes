@@ -14,7 +14,7 @@ export default async function AdminBonusBetsPage() {
         <h1 className="text-4xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
           Bonus Picks
         </h1>
-        <p className="text-gray-400 mt-2">
+        <p className="text-dim mt-2">
           Create weekly bonus picks that users can claim as an optional 5th bet.
         </p>
       </div>

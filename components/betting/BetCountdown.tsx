@@ -37,7 +37,7 @@ export function BetCountdown({ gameStartTime }: { gameStartTime: Date }) {
       className={`inline-flex items-center gap-1 text-xs font-medium px-2 py-0.5 rounded ${
         isUrgent
           ? 'bg-amber-500/15 text-amber-400'
-          : 'bg-gray-700/60 text-gray-400'
+          : 'bg-raised-strong/60 text-dim'
       }`}
     >
       <Clock size={11} />

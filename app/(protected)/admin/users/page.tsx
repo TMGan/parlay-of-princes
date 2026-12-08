@@ -14,7 +14,7 @@ export default async function ManageUsersPage() {
         <h1 className="text-4xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
           Manage Users
         </h1>
-        <p className="text-gray-400 mt-2">
+        <p className="text-dim mt-2">
           {adminIsSuperAdmin ? 'Super Admin' : 'Admin'} • {users.length} total users
         </p>
       </div>

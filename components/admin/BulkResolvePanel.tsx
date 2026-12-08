@@ -71,7 +71,7 @@ export function BulkResolvePanel({ bets }: { bets: Bet[] }) {
         <div className="flex gap-2">
           <button
             onClick={toggleAll}
-            className="text-xs text-gray-400 hover:text-white transition-colors flex items-center gap-1"
+            className="text-xs text-dim hover:text-white transition-colors flex items-center gap-1"
           >
             {selected.size === bets.length ? <CheckSquare size={14} /> : <Square size={14} />}
             {selected.size === bets.length ? 'Deselect all' : 'Select all'}
@@ -86,7 +86,7 @@ export function BulkResolvePanel({ bets }: { bets: Bet[] }) {
             className={`flex items-start gap-3 p-3 rounded-lg border cursor-pointer transition-colors ${
               selected.has(bet.id)
                 ? 'border-secondary/50 bg-secondary/10'
-                : 'border-gray-800 hover:border-gray-700'
+                : 'border-line hover:border-line-strong'
             }`}
           >
             <input
@@ -98,19 +98,19 @@ export function BulkResolvePanel({ bets }: { bets: Bet[] }) {
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
                 <span className="text-xs text-secondary font-medium">{bet.sport}</span>
-                <span className="text-xs text-gray-400">@{bet.user.username}</span>
+                <span className="text-xs text-dim">@{bet.user.username}</span>
                 {bet.isKingLock && <span className="text-xs text-primary">👑</span>}
               </div>
               <p className="text-sm mt-0.5 truncate">{bet.description}</p>
-              <p className="text-xs text-gray-500">{formatOdds(bet.oddsLocked)}</p>
+              <p className="text-xs text-faint">{formatOdds(bet.oddsLocked)}</p>
             </div>
           </label>
         ))}
       </div>
 
       {selected.size > 0 && (
-        <div className="flex gap-2 pt-2 border-t border-gray-800">
-          <span className="text-sm text-gray-400 flex items-center mr-2">Resolve {selected.size} as:</span>
+        <div className="flex gap-2 pt-2 border-t border-line">
+          <span className="text-sm text-dim flex items-center mr-2">Resolve {selected.size} as:</span>
           {(['WON', 'LOST', 'VOIDED'] as const).map((s) => (
             <button
               key={s}
@@ -119,7 +119,7 @@ export function BulkResolvePanel({ bets }: { bets: Bet[] }) {
               className={`px-4 py-1.5 rounded text-sm font-medium transition-colors disabled:opacity-50 flex items-center gap-1.5 ${
                 s === 'WON' ? 'bg-green-500/10 text-green-500 hover:bg-green-500/20'
                 : s === 'LOST' ? 'bg-red-500/10 text-red-500 hover:bg-red-500/20'
-                : 'bg-gray-500/10 text-gray-400 hover:bg-gray-500/20'
+                : 'bg-faint/10 text-dim hover:bg-faint/20'
               }`}
             >
               {isLoading && <Loader2 size={13} className="animate-spin" />}

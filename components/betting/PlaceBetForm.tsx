@@ -135,7 +135,7 @@ export function PlaceBetForm({
           min="100"
           required
         />
-        <p className="text-xs text-gray-500 mt-1">Enter odds as a positive number (e.g., 150 for +150)</p>
+        <p className="text-xs text-faint mt-1">Enter odds as a positive number (e.g., 150 for +150)</p>
       </div>
 
       <div>

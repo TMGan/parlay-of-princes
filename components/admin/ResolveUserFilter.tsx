@@ -39,9 +39,9 @@ export function ResolveUserFilter({ usernames, selectedUser, selectedWeek }: Pro
 
   return (
     <form onSubmit={handleSubmit} className="relative flex items-center gap-2">
-      <label className="text-sm text-gray-400 whitespace-nowrap">Filter by user:</label>
+      <label className="text-sm text-dim whitespace-nowrap">Filter by user:</label>
       <div className="relative">
-        <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 pointer-events-none" />
+        <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-faint pointer-events-none" />
         <input
           type="text"
           value={query}
@@ -49,13 +49,13 @@ export function ResolveUserFilter({ usernames, selectedUser, selectedWeek }: Pro
           onFocus={() => setShowSuggestions(true)}
           onBlur={() => setTimeout(() => setShowSuggestions(false), 150)}
           placeholder="Search username…"
-          className="pl-8 pr-7 py-1.5 bg-background border border-gray-700 rounded-full text-sm focus:border-primary focus:outline-none w-44"
+          className="pl-8 pr-7 py-1.5 bg-background border border-line-strong rounded-full text-sm focus:border-primary focus:outline-none w-44"
         />
         {query && (
           <button
             type="button"
             onClick={clear}
-            className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-500 hover:text-white"
+            className="absolute right-2.5 top-1/2 -translate-y-1/2 text-faint hover:text-white"
           >
             <X size={12} />
           </button>
@@ -63,13 +63,13 @@ export function ResolveUserFilter({ usernames, selectedUser, selectedWeek }: Pro
 
         {/* Autocomplete dropdown */}
         {showSuggestions && filtered.length > 0 && (
-          <ul className="absolute z-50 top-full mt-1 left-0 w-44 bg-background-light border border-gray-700 rounded-xl shadow-xl overflow-hidden text-sm">
+          <ul className="absolute z-50 top-full mt-1 left-0 w-44 bg-background-light border border-line-strong rounded-xl shadow-xl overflow-hidden text-sm">
             {filtered.slice(0, 8).map((u) => (
               <li key={u}>
                 <button
                   type="button"
                   onMouseDown={() => { setQuery(u); setShowSuggestions(false); navigate(u); }}
-                  className="w-full text-left px-3 py-2 hover:bg-white/5 text-gray-300"
+                  className="w-full text-left px-3 py-2 hover:bg-white/5 text-soft"
                 >
                   @{u}
                 </button>

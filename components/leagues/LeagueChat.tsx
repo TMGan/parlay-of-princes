@@ -127,11 +127,11 @@ export function LeagueChat({ leagueId, currentUserId, isLeagueAdmin }: LeagueCha
   };
 
   return (
-    <div className="card flex flex-col h-[600px]">
+    <div className="card p-0 flex flex-col h-[600px]">
       {/* Header */}
-      <div className="border-b border-gray-800 px-6 py-4 shrink-0">
+      <div className="border-b border-line px-6 py-4 shrink-0">
         <h2 className="text-xl font-bold">League Chat</h2>
-        <p className="text-sm text-gray-400">
+        <p className="text-sm text-dim">
           {messages.length} message{messages.length !== 1 ? 's' : ''}
         </p>
       </div>
@@ -139,7 +139,7 @@ export function LeagueChat({ leagueId, currentUserId, isLeagueAdmin }: LeagueCha
       {/* Messages */}
       <div ref={messagesContainerRef} className="flex-1 overflow-y-auto px-6 py-4 space-y-4 min-h-0">
         {isLoading ? (
-          <div className="text-center text-gray-400 py-8">Loading messages...</div>
+          <div className="text-center text-dim py-8">Loading messages...</div>
         ) : error && messages.length === 0 ? (
           <div className="text-center py-8">
             <p className="text-accent mb-2">{error}</p>
@@ -148,7 +148,7 @@ export function LeagueChat({ leagueId, currentUserId, isLeagueAdmin }: LeagueCha
             </button>
           </div>
         ) : messages.length === 0 ? (
-          <div className="text-center text-gray-400 py-8">
+          <div className="text-center text-dim py-8">
             No messages yet. Start the conversation! 🎉
           </div>
         ) : (
@@ -172,7 +172,7 @@ export function LeagueChat({ leagueId, currentUserId, isLeagueAdmin }: LeagueCha
                     }`}
                   >
                     <span className="text-sm font-medium">{message.user.username}</span>
-                    <span className="text-xs text-gray-500 shrink-0">
+                    <span className="text-xs text-faint shrink-0">
                       {formatDistanceToNow(new Date(message.createdAt), { addSuffix: true })}
                     </span>
                   </div>
@@ -188,7 +188,7 @@ export function LeagueChat({ leagueId, currentUserId, isLeagueAdmin }: LeagueCha
                   {canDelete && (
                     <button
                       onClick={() => handleDelete(message.id)}
-                      className="text-xs text-gray-600 hover:text-red-500 transition-colors mt-1 inline-flex items-center gap-1"
+                      className="text-xs text-ghost hover:text-red-500 transition-colors mt-1 inline-flex items-center gap-1"
                       aria-label="Delete message"
                     >
                       <Trash2 size={12} />
@@ -204,7 +204,7 @@ export function LeagueChat({ leagueId, currentUserId, isLeagueAdmin }: LeagueCha
       </div>
 
       {/* Input */}
-      <form onSubmit={handleSubmit} className="border-t border-gray-800 px-6 py-4 shrink-0">
+      <form onSubmit={handleSubmit} className="border-t border-line px-6 py-4 shrink-0">
         <div className="flex items-end gap-2">
           <div className="relative">
             <button
@@ -213,7 +213,7 @@ export function LeagueChat({ leagueId, currentUserId, isLeagueAdmin }: LeagueCha
               className="p-2 hover:bg-background-light rounded transition-colors"
               aria-label="Insert emoji"
             >
-              <Smile size={20} className="text-gray-400" />
+              <Smile size={20} className="text-dim" />
             </button>
 
             {showEmojiPicker && (
@@ -223,7 +223,7 @@ export function LeagueChat({ leagueId, currentUserId, isLeagueAdmin }: LeagueCha
                   onClick={() => setShowEmojiPicker(false)}
                   aria-hidden="true"
                 />
-                <div className="absolute bottom-full left-0 mb-2 p-3 bg-background-light border border-gray-800 rounded-lg shadow-xl z-50 min-w-[240px]">
+                <div className="absolute bottom-full left-0 mb-2 p-3 bg-background-light border border-line rounded-lg shadow-xl z-50 min-w-[240px]">
                   <div className="grid grid-cols-5 gap-2">
                     {EMOJI_OPTIONS.map((emoji) => (
                       <button
@@ -254,7 +254,7 @@ export function LeagueChat({ leagueId, currentUserId, isLeagueAdmin }: LeagueCha
             placeholder="Type a message… (Enter to send, Shift+Enter for new line)"
             maxLength={MAX_MESSAGE_LENGTH}
             rows={2}
-            className="flex-1 px-4 py-2 bg-background border border-gray-800 rounded focus:border-primary focus:outline-none resize-none text-sm"
+            className="flex-1 px-4 py-2 bg-background border border-line rounded focus:border-primary focus:outline-none resize-none text-sm"
             aria-label="Message input"
           />
 
@@ -273,7 +273,7 @@ export function LeagueChat({ leagueId, currentUserId, isLeagueAdmin }: LeagueCha
         </div>
 
         <div className="flex items-center justify-between mt-1.5">
-          <p className="text-xs text-gray-600">
+          <p className="text-xs text-ghost">
             {newMessage.length}/{MAX_MESSAGE_LENGTH}
           </p>
           {error && (

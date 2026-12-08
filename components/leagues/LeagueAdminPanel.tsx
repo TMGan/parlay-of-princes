@@ -98,18 +98,18 @@ export function LeagueAdminPanel({ leagueId }: LeagueAdminPanelProps) {
       )}
 
       {isLoading ? (
-        <p className="text-sm text-gray-400 py-4 text-center">Loading...</p>
+        <p className="text-sm text-dim py-4 text-center">Loading...</p>
       ) : requests.length === 0 ? (
-        <p className="text-sm text-gray-400 py-4 text-center">No pending requests</p>
+        <p className="text-sm text-dim py-4 text-center">No pending requests</p>
       ) : (
-        <ul className="divide-y divide-gray-800">
+        <ul className="divide-y divide-line">
           {requests.map((req) => {
             const isActing = actionInProgress === req.user.id;
             return (
               <li key={req.id} className="flex items-center justify-between py-4 gap-4">
                 <div className="min-w-0">
                   <p className="font-medium truncate">{req.user.username}</p>
-                  <p className="text-xs text-gray-400 mt-0.5">
+                  <p className="text-xs text-dim mt-0.5">
                     Requested {formatDistanceToNow(new Date(req.joinedAt), { addSuffix: true })}
                   </p>
                 </div>

@@ -43,7 +43,7 @@ export function BetResolutionForm({ betId }: { betId: string }) {
     <div className="flex gap-2 flex-shrink-0">
       {btn('Won', 'WON', 'bg-green-500/10 text-green-500 hover:bg-green-500/20')}
       {btn('Lost', 'LOST', 'bg-red-500/10 text-red-500 hover:bg-red-500/20')}
-      {btn('Void', 'VOIDED', 'bg-gray-500/10 text-gray-400 hover:bg-gray-500/20')}
+      {btn('Void', 'VOIDED', 'bg-faint/10 text-dim hover:bg-faint/20')}
     </div>
   );
 }

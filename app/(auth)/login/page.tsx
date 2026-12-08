@@ -54,7 +54,7 @@ export default function LoginPage() {
           <h1 className="text-4xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
             Parlay of Princes
           </h1>
-          <p className="mt-2 text-gray-400">Sign in to your account</p>
+          <p className="mt-2 text-dim">Sign in to your account</p>
         </div>
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
@@ -102,7 +102,7 @@ export default function LoginPage() {
             {isLoading ? "Signing in..." : "Sign In"}
           </button>
 
-          <p className="text-center text-sm text-gray-400">
+          <p className="text-center text-sm text-dim">
             {"Don't have an account?"}{" "}
             <Link href="/register" className="text-secondary hover:text-secondary-light">
               Register here

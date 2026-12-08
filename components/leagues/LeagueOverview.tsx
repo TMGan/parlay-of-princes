@@ -40,9 +40,9 @@ export function LeagueOverview({ league, currentUserId }: LeagueOverviewProps) {
           {league.name}
         </h1>
         {league.description && (
-          <p className="text-gray-400 mt-2">{league.description}</p>
+          <p className="text-dim mt-2">{league.description}</p>
         )}
-        <div className="flex items-center space-x-4 mt-4 text-sm text-gray-400">
+        <div className="flex items-center space-x-4 mt-4 text-sm text-dim">
           <span>Created by {league.creator.username}</span>
           <span>•</span>
           <span>{league.isPublic ? 'Public' : 'Private'} League</span>
@@ -56,7 +56,7 @@ export function LeagueOverview({ league, currentUserId }: LeagueOverviewProps) {
               <Users className="text-primary" size={24} />
             </div>
             <div>
-              <p className="text-sm text-gray-400">Members</p>
+              <p className="text-sm text-dim">Members</p>
               <p className="text-2xl font-bold">
                 {activeMemberCount}/{league.maxMembers}
               </p>
@@ -67,7 +67,7 @@ export function LeagueOverview({ league, currentUserId }: LeagueOverviewProps) {
         <div className="card bg-secondary/5 border-secondary/20">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm text-gray-400 mb-1">Join Code</p>
+              <p className="text-sm text-dim mb-1">Join Code</p>
               <p className="text-2xl font-bold font-mono tracking-wider">
                 {league.joinCode}
               </p>
@@ -81,7 +81,7 @@ export function LeagueOverview({ league, currentUserId }: LeagueOverviewProps) {
               {copied ? (
                 <Check className="text-green-500" size={20} />
               ) : (
-                <Copy className="text-gray-400" size={20} />
+                <Copy className="text-dim" size={20} />
               )}
             </button>
           </div>
@@ -89,15 +89,15 @@ export function LeagueOverview({ league, currentUserId }: LeagueOverviewProps) {
 
         <div className="card bg-background-light">
           <div className="flex items-center space-x-3">
-            <div className={`p-3 rounded-lg ${isAdmin ? 'bg-secondary/20' : 'bg-gray-700'}`}>
+            <div className={`p-3 rounded-lg ${isAdmin ? 'bg-secondary/20' : 'bg-raised-strong'}`}>
               {isAdmin ? (
                 <Crown className="text-secondary" size={24} />
               ) : (
-                <Users className="text-gray-400" size={24} />
+                <Users className="text-dim" size={24} />
               )}
             </div>
             <div>
-              <p className="text-sm text-gray-400">Your Role</p>
+              <p className="text-sm text-dim">Your Role</p>
               <p className="text-xl font-bold">{isAdmin ? 'Admin' : 'Member'}</p>
             </div>
           </div>
@@ -107,7 +107,7 @@ export function LeagueOverview({ league, currentUserId }: LeagueOverviewProps) {
       <div className="card bg-background-light/50 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <p className="text-sm font-medium">Invite friends</p>
-          <p className="text-xs text-gray-400 mt-0.5">Share the link or code <span className="font-mono text-secondary">{league.joinCode}</span></p>
+          <p className="text-xs text-dim mt-0.5">Share the link or code <span className="font-mono text-secondary">{league.joinCode}</span></p>
         </div>
         <button
           onClick={copyInviteLink}

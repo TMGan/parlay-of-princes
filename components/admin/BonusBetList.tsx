@@ -104,7 +104,7 @@ export function BonusBetList({ bonusBets }: Props) {
 
   if (bonusBets.length === 0) {
     return (
-      <p className="text-gray-400 text-sm py-4">
+      <p className="text-dim text-sm py-4">
         No bonus picks created yet. Create one above to make it available to users.
       </p>
     );
@@ -120,7 +120,7 @@ export function BonusBetList({ bonusBets }: Props) {
         const isEditing = editingId === bet.id;
 
         return (
-          <div key={bet.id} className="p-4 bg-background rounded border border-gray-800 space-y-3">
+          <div key={bet.id} className="p-4 bg-background rounded border border-line space-y-3">
             {/* Header row */}
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-center gap-2 flex-wrap">
@@ -129,7 +129,7 @@ export function BonusBetList({ bonusBets }: Props) {
                   <span className="text-xs px-2 py-0.5 rounded-full bg-green-500/10 text-green-500">Active</span>
                 )}
                 {isExpired && (
-                  <span className="text-xs px-2 py-0.5 rounded-full bg-gray-700 text-gray-400">Expired</span>
+                  <span className="text-xs px-2 py-0.5 rounded-full bg-raised-strong text-dim">Expired</span>
                 )}
                 {!isActive && !isExpired && (
                   <span className="text-xs px-2 py-0.5 rounded-full bg-yellow-500/10 text-yellow-500">Upcoming</span>
@@ -139,21 +139,21 @@ export function BonusBetList({ bonusBets }: Props) {
                 {!isEditing && (
                   <button
                     onClick={() => startEdit(bet)}
-                    className="p-1.5 text-gray-400 hover:text-primary transition-colors"
+                    className="p-1.5 text-dim hover:text-primary transition-colors"
                     title="Edit bonus pick"
                   >
                     <Pencil size={15} />
                   </button>
                 )}
                 {isEditing && (
-                  <button onClick={cancelEdit} className="p-1.5 text-gray-400 hover:text-white transition-colors" title="Cancel">
+                  <button onClick={cancelEdit} className="p-1.5 text-dim hover:text-white transition-colors" title="Cancel">
                     <X size={15} />
                   </button>
                 )}
                 <button
                   onClick={() => handleDelete(bet.id)}
                   disabled={deletingId === bet.id}
-                  className="p-1.5 text-gray-500 hover:text-red-400 transition-colors disabled:opacity-40"
+                  className="p-1.5 text-faint hover:text-red-400 transition-colors disabled:opacity-40"
                   title="Delete bonus pick"
                 >
                   <Trash2 size={15} />
@@ -164,9 +164,9 @@ export function BonusBetList({ bonusBets }: Props) {
             {/* Summary (non-editing) */}
             {!isEditing && (
               <>
-                <p className="text-sm text-gray-400">{bet.description}</p>
-                <div className="flex items-center gap-3 text-xs text-gray-500 flex-wrap">
-                  <span className="font-medium text-gray-400">{bet.sport}</span>
+                <p className="text-sm text-dim">{bet.description}</p>
+                <div className="flex items-center gap-3 text-xs text-faint flex-wrap">
+                  <span className="font-medium text-dim">{bet.sport}</span>
                   <span>
                     Available: {formatDateET(bet.availableDate, { month: 'short', day: 'numeric' })} –{' '}
                     {formatDateET(bet.expiryDate, { month: 'short', day: 'numeric' })}
@@ -184,19 +184,19 @@ export function BonusBetList({ bonusBets }: Props) {
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-xs font-medium text-gray-400 mb-1">Theme / Name</label>
+                    <label className="block text-xs font-medium text-dim mb-1">Theme / Name</label>
                     <input
                       type="text" value={editName} onChange={(e) => setEditName(e.target.value)}
-                      className="w-full px-3 py-1.5 bg-background-light border border-gray-700 rounded text-sm focus:border-primary focus:outline-none"
+                      className="w-full px-3 py-1.5 bg-background-light border border-line-strong rounded text-sm focus:border-primary focus:outline-none"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-medium text-gray-400 mb-1">Sport / Category</label>
+                    <label className="block text-xs font-medium text-dim mb-1">Sport / Category</label>
                     <div className="flex gap-2">
                       <select
                         value={SPORT_OPTIONS.includes(editSport) ? editSport : ''}
                         onChange={(e) => setEditSport(e.target.value)}
-                        className="flex-1 px-2 py-1.5 bg-background-light border border-gray-700 rounded text-sm focus:border-primary focus:outline-none"
+                        className="flex-1 px-2 py-1.5 bg-background-light border border-line-strong rounded text-sm focus:border-primary focus:outline-none"
                       >
                         <option value="">Select…</option>
                         {SPORT_OPTIONS.map((s) => <option key={s} value={s}>{s}</option>)}
@@ -204,16 +204,16 @@ export function BonusBetList({ bonusBets }: Props) {
                       <input
                         type="text" value={editSport} onChange={(e) => setEditSport(e.target.value)}
                         placeholder="custom"
-                        className="flex-1 px-2 py-1.5 bg-background-light border border-gray-700 rounded text-sm focus:border-primary focus:outline-none"
+                        className="flex-1 px-2 py-1.5 bg-background-light border border-line-strong rounded text-sm focus:border-primary focus:outline-none"
                       />
                     </div>
                   </div>
                   <div className="md:col-span-2">
-                    <label className="block text-xs font-medium text-gray-400 mb-1">Description</label>
+                    <label className="block text-xs font-medium text-dim mb-1">Description</label>
                     <textarea
                       value={editDescription} onChange={(e) => setEditDescription(e.target.value)}
                       rows={2}
-                      className="w-full px-3 py-1.5 bg-background-light border border-gray-700 rounded text-sm focus:border-primary focus:outline-none resize-none"
+                      className="w-full px-3 py-1.5 bg-background-light border border-line-strong rounded text-sm focus:border-primary focus:outline-none resize-none"
                     />
                   </div>
                 </div>
@@ -221,27 +221,27 @@ export function BonusBetList({ bonusBets }: Props) {
                 {/* Date/time pickers */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-xs font-medium text-gray-400 mb-1">Available From</label>
+                    <label className="block text-xs font-medium text-dim mb-1">Available From</label>
                     <div className="grid grid-cols-2 gap-1.5">
                       <input type="date" value={editAvailDate} onChange={(e) => setEditAvailDate(e.target.value)}
-                        className="px-2 py-1.5 bg-background-light border border-gray-700 rounded text-xs focus:border-primary focus:outline-none" />
+                        className="px-2 py-1.5 bg-background-light border border-line-strong rounded text-xs focus:border-primary focus:outline-none" />
                       <input type="time" value={editAvailTime} onChange={(e) => setEditAvailTime(e.target.value)}
-                        className="px-2 py-1.5 bg-background-light border border-gray-700 rounded text-xs focus:border-primary focus:outline-none" />
+                        className="px-2 py-1.5 bg-background-light border border-line-strong rounded text-xs focus:border-primary focus:outline-none" />
                     </div>
                   </div>
                   <div>
-                    <label className="block text-xs font-medium text-gray-400 mb-1">Expires At</label>
+                    <label className="block text-xs font-medium text-dim mb-1">Expires At</label>
                     <div className="grid grid-cols-2 gap-1.5">
                       <input type="date" value={editExpiryDate} onChange={(e) => setEditExpiryDate(e.target.value)}
-                        className="px-2 py-1.5 bg-background-light border border-gray-700 rounded text-xs focus:border-primary focus:outline-none" />
+                        className="px-2 py-1.5 bg-background-light border border-line-strong rounded text-xs focus:border-primary focus:outline-none" />
                       <input type="time" value={editExpiryTime} onChange={(e) => setEditExpiryTime(e.target.value)}
-                        className="px-2 py-1.5 bg-background-light border border-gray-700 rounded text-xs focus:border-primary focus:outline-none" />
+                        className="px-2 py-1.5 bg-background-light border border-line-strong rounded text-xs focus:border-primary focus:outline-none" />
                     </div>
                   </div>
                 </div>
 
                 <div className="flex justify-end gap-2">
-                  <button onClick={cancelEdit} className="px-3 py-1.5 text-sm text-gray-400 hover:text-white border border-gray-700 rounded transition-colors">
+                  <button onClick={cancelEdit} className="px-3 py-1.5 text-sm text-dim hover:text-white border border-line-strong rounded transition-colors">
                     Cancel
                   </button>
                   <button

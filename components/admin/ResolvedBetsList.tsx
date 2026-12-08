@@ -60,7 +60,7 @@ export function ResolvedBetsList({ bets }: { bets: ResolvedBet[] }) {
   if (bets.length === 0) {
     return (
       <div className="card text-center py-8">
-        <p className="text-gray-400 text-sm">No recently resolved bets.</p>
+        <p className="text-dim text-sm">No recently resolved bets.</p>
       </div>
     );
   }
@@ -73,11 +73,11 @@ export function ResolvedBetsList({ bets }: { bets: ResolvedBet[] }) {
             <div className="flex-1">
               <div className="flex items-center space-x-2 mb-1">
                 <span className="text-sm font-semibold text-secondary">{bet.sport}</span>
-                <span className="text-xs text-gray-500">Week {bet.weekNumber}</span>
+                <span className="text-xs text-faint">Week {bet.weekNumber}</span>
                 {bet.isKingLock && <span className="text-xs">👑 King Lock</span>}
               </div>
               <p className="text-sm">{bet.description}</p>
-              <p className="text-xs text-gray-400 mt-1">
+              <p className="text-xs text-dim mt-1">
                 {bet.user.username} • {formatOdds(bet.oddsAmerican)} •{' '}
                 {formatDateTimeET(bet.gameStartTime)}
               </p>

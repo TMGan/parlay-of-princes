@@ -44,7 +44,7 @@ export function LeagueSwitcher({ leagues, currentLeagueId }: LeagueSwitcherProps
     <div className="relative">
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="flex items-center space-x-2 px-3 py-1.5 bg-background border border-gray-800 rounded hover:border-primary transition-colors"
+        className="flex items-center space-x-2 px-3 py-1.5 bg-background border border-line rounded hover:border-primary transition-colors"
         aria-label="Select league"
         aria-expanded={isOpen}
         aria-haspopup="listbox"
@@ -55,7 +55,7 @@ export function LeagueSwitcher({ leagues, currentLeagueId }: LeagueSwitcherProps
         </span>
         <ChevronDown
           size={14}
-          className={`text-gray-400 transition-transform ${isOpen ? 'rotate-180' : ''}`}
+          className={`text-dim transition-transform ${isOpen ? 'rotate-180' : ''}`}
           aria-hidden="true"
         />
       </button>
@@ -68,12 +68,12 @@ export function LeagueSwitcher({ leagues, currentLeagueId }: LeagueSwitcherProps
             aria-hidden="true"
           />
           <div
-            className="absolute right-0 mt-2 w-64 bg-background-light border border-gray-700 rounded-lg shadow-[0_8px_32px_rgba(0,0,0,0.8)] z-50 ring-1 ring-white/5"
+            className="absolute right-0 mt-2 w-64 bg-background-light border border-line-strong rounded-lg shadow-[0_8px_32px_rgba(0,0,0,0.8)] z-50 ring-1 ring-white/5"
             role="listbox"
             aria-label="Your leagues"
           >
             <div className="py-2">
-              <div className="px-4 py-1.5 text-xs text-gray-400 uppercase tracking-wide">
+              <div className="px-4 py-1.5 text-xs text-dim uppercase tracking-wide">
                 My Leagues
               </div>
 
@@ -84,7 +84,7 @@ export function LeagueSwitcher({ leagues, currentLeagueId }: LeagueSwitcherProps
                   className={`w-full px-4 py-2 text-left text-sm hover:bg-background transition-colors ${
                     membership.league.id === selectedLeagueId
                       ? 'bg-primary/10 text-primary'
-                      : 'text-gray-200'
+                      : 'text-soft'
                   }`}
                   role="option"
                   aria-selected={membership.league.id === selectedLeagueId}
@@ -97,13 +97,13 @@ export function LeagueSwitcher({ leagues, currentLeagueId }: LeagueSwitcherProps
                       </span>
                     )}
                   </div>
-                  <div className="text-xs text-gray-400 mt-0.5">
+                  <div className="text-xs text-dim mt-0.5">
                     {membership.league._count.members} members
                   </div>
                 </button>
               ))}
 
-              <div className="border-t border-gray-800 mt-1 pt-1">
+              <div className="border-t border-line mt-1 pt-1">
                 <Link
                   href="/leagues/create"
                   onClick={() => setIsOpen(false)}
@@ -115,7 +115,7 @@ export function LeagueSwitcher({ leagues, currentLeagueId }: LeagueSwitcherProps
                 <Link
                   href="/leagues/join"
                   onClick={() => setIsOpen(false)}
-                  className="block w-full px-4 py-2 text-sm text-gray-400 hover:bg-background hover:text-white transition-colors"
+                  className="block w-full px-4 py-2 text-sm text-dim hover:bg-background hover:text-white transition-colors"
                 >
                   Join League
                 </Link>

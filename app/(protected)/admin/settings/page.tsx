@@ -69,7 +69,7 @@ export default async function AdminStatsPage() {
         <h1 className="text-4xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
           Platform Stats
         </h1>
-        <p className="text-gray-400 mt-2">Week {currentWeek} • Site-wide performance overview</p>
+        <p className="text-dim mt-2">Week {currentWeek} • Site-wide performance overview</p>
       </div>
 
       {/* Stat cards */}
@@ -80,7 +80,7 @@ export default async function AdminStatsPage() {
               <s.icon className={s.color} size={22} />
             </div>
             <div>
-              <p className="text-xs text-gray-400">{s.label}</p>
+              <p className="text-xs text-dim">{s.label}</p>
               <p className="text-2xl font-bold">{s.value}</p>
             </div>
           </div>
@@ -95,7 +95,7 @@ export default async function AdminStatsPage() {
             Most Bet Sports
           </h2>
           {sportBreakdown.length === 0 ? (
-            <p className="text-gray-500 text-sm">No bets yet.</p>
+            <p className="text-faint text-sm">No bets yet.</p>
           ) : (
             <div className="space-y-3">
               {sportBreakdown.map((row, i) => {
@@ -106,9 +106,9 @@ export default async function AdminStatsPage() {
                       <span className="font-medium">
                         {i === 0 ? '🔥 ' : ''}{row.sport}
                       </span>
-                      <span className="text-gray-400">{row._count.id} bets · {pct}%</span>
+                      <span className="text-dim">{row._count.id} bets · {pct}%</span>
                     </div>
-                    <div className="h-2 bg-gray-800 rounded-full overflow-hidden">
+                    <div className="h-2 bg-raised rounded-full overflow-hidden">
                       <div
                         className="h-full bg-gradient-to-r from-primary to-secondary rounded-full"
                         style={{ width: `${pct}%` }}
@@ -125,7 +125,7 @@ export default async function AdminStatsPage() {
         <div className="card space-y-4">
           <h2 className="text-lg font-bold">Bets per Week (last 8 weeks)</h2>
           {weeklyActivity.length === 0 ? (
-            <p className="text-gray-500 text-sm">No data yet.</p>
+            <p className="text-faint text-sm">No data yet.</p>
           ) : (
             <div className="space-y-2">
               {weeklyActivity.map((row) => {
@@ -133,14 +133,14 @@ export default async function AdminStatsPage() {
                 const pct = max > 0 ? Math.round((row._count.id / max) * 100) : 0;
                 return (
                   <div key={row.weekNumber} className="flex items-center gap-3">
-                    <span className="text-xs text-gray-400 w-12 shrink-0">Wk {row.weekNumber}</span>
-                    <div className="flex-1 h-2 bg-gray-800 rounded-full overflow-hidden">
+                    <span className="text-xs text-dim w-12 shrink-0">Wk {row.weekNumber}</span>
+                    <div className="flex-1 h-2 bg-raised rounded-full overflow-hidden">
                       <div
                         className="h-full bg-primary rounded-full"
                         style={{ width: `${pct}%` }}
                       />
                     </div>
-                    <span className="text-xs text-gray-300 w-8 text-right shrink-0">{row._count.id}</span>
+                    <span className="text-xs text-soft w-8 text-right shrink-0">{row._count.id}</span>
                   </div>
                 );
               })}
@@ -159,7 +159,7 @@ export default async function AdminStatsPage() {
               <div>
                 <p className="text-xl font-bold">{topUser.username}</p>
                 <p className="text-primary font-bold text-lg">{formatPoints(topUser.totalPoints)} pts</p>
-                <p className="text-sm text-gray-400">{topUser.betsWon}W / {topUser.betsLost}L</p>
+                <p className="text-sm text-dim">{topUser.betsWon}W / {topUser.betsLost}L</p>
               </div>
             </div>
           </div>
@@ -169,7 +169,7 @@ export default async function AdminStatsPage() {
         <div className="card space-y-3">
           <h2 className="text-lg font-bold">Recent Signups</h2>
           {recentSignups.length === 0 ? (
-            <p className="text-gray-500 text-sm">No users yet.</p>
+            <p className="text-faint text-sm">No users yet.</p>
           ) : (
             <div className="space-y-2">
               {recentSignups.map((u) => (
@@ -177,7 +177,7 @@ export default async function AdminStatsPage() {
                   <span className="font-medium">{u.username}</span>
                   <div className="text-right">
                     <p className="text-primary font-semibold">{formatPoints(u.totalPoints)} pts</p>
-                    <p className="text-xs text-gray-500">
+                    <p className="text-xs text-faint">
                       {formatDateET(u.createdAt, { month: 'short', day: 'numeric' })}
                     </p>
                   </div>

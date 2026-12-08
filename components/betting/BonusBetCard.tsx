@@ -24,7 +24,7 @@ interface ActiveBonusBet {
 const STATUS_STYLES: Record<BonusBetStatus, string> = {
   WON: 'text-green-500',
   LOST: 'text-accent',
-  VOIDED: 'text-gray-400',
+  VOIDED: 'text-dim',
   PENDING: 'text-yellow-500',
 };
 
@@ -79,15 +79,15 @@ export function BonusBetCard() {
 
       <div>
         <p className="font-semibold">{bonusBet.name}</p>
-        <p className="text-sm text-gray-400 mt-1">{bonusBet.description}</p>
+        <p className="text-sm text-dim mt-1">{bonusBet.description}</p>
       </div>
 
       <div className="flex items-center justify-between text-sm">
-        <span className="text-gray-400">{bonusBet.parameters.sport}</span>
+        <span className="text-dim">{bonusBet.parameters.sport}</span>
         <span className="font-bold text-primary">+{bonusBet.parameters.oddsAmerican}</span>
       </div>
 
-      <p className="text-xs text-gray-500">
+      <p className="text-xs text-faint">
         Game: {formatDateTimeET(bonusBet.parameters.gameStartTime)}
       </p>
 
@@ -95,13 +95,13 @@ export function BonusBetCard() {
 
       {bonusBet.claimed && claimStatus ? (
         <div className="flex items-center justify-between text-sm">
-          <span className="text-gray-400">Claimed</span>
+          <span className="text-dim">Claimed</span>
           <span className={`font-bold ${STATUS_STYLES[claimStatus]}`}>
             {claimStatus.charAt(0) + claimStatus.slice(1).toLowerCase()}
           </span>
         </div>
       ) : bonusBet.claimed ? (
-        <p className="text-sm text-gray-400">Claimed — awaiting resolution</p>
+        <p className="text-sm text-dim">Claimed — awaiting resolution</p>
       ) : (
         <button
           onClick={handleClaim}

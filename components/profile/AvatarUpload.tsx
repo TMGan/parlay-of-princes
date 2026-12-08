@@ -135,7 +135,7 @@ export function AvatarUpload({ username, currentAvatarUrl }: Props) {
           type="button"
           onClick={() => inputRef.current?.click()}
           disabled={isUploading}
-          className="flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-gray-700 text-sm text-gray-300 hover:text-white hover:border-gray-500 transition-all disabled:opacity-50"
+          className="flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-line-strong text-sm text-soft hover:text-white hover:border-line-hover transition-all disabled:opacity-50"
         >
           <Camera size={13} />
           {preview ? 'Change' : 'Upload photo'}
@@ -145,7 +145,7 @@ export function AvatarUpload({ username, currentAvatarUrl }: Props) {
             type="button"
             onClick={handleRemove}
             disabled={isUploading}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-gray-700 text-sm text-red-400 hover:border-red-400/50 transition-all disabled:opacity-50"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-line-strong text-sm text-red-400 hover:border-red-400/50 transition-all disabled:opacity-50"
           >
             <Trash2 size={13} />
             Remove
@@ -154,7 +154,7 @@ export function AvatarUpload({ username, currentAvatarUrl }: Props) {
       </div>
 
       {error && <p className="text-xs text-red-400">{error}</p>}
-      {!error && <p className="text-xs text-gray-500">JPG/PNG · auto-cropped to square</p>}
+      {!error && <p className="text-xs text-faint">JPG/PNG · auto-cropped to square</p>}
 
       <input
         ref={inputRef}

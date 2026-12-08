@@ -79,7 +79,7 @@ export function ProfileEditForm({ currentUsername }: { currentUsername: string }
       )}
 
       {/* Change Username */}
-      <div className="border border-gray-800 rounded-lg overflow-hidden">
+      <div className="border border-line rounded-lg overflow-hidden">
         <button
           type="button"
           onClick={() => toggle('username')}
@@ -87,13 +87,13 @@ export function ProfileEditForm({ currentUsername }: { currentUsername: string }
         >
           <div>
             <p className="font-medium">Change Username</p>
-            <p className="text-sm text-gray-400">Current: @{currentUsername}</p>
+            <p className="text-sm text-dim">Current: @{currentUsername}</p>
           </div>
-          {open === 'username' ? <ChevronUp size={16} className="text-gray-400" /> : <ChevronDown size={16} className="text-gray-400" />}
+          {open === 'username' ? <ChevronUp size={16} className="text-dim" /> : <ChevronDown size={16} className="text-dim" />}
         </button>
 
         {open === 'username' && (
-          <form onSubmit={handleSubmit} className="px-4 pb-4 space-y-4 border-t border-gray-800 pt-4">
+          <form onSubmit={handleSubmit} className="px-4 pb-4 space-y-4 border-t border-line pt-4">
             {error && <p className="text-sm text-accent">{error}</p>}
             <div>
               <label className="block text-sm font-medium mb-1">New Username</label>
@@ -105,9 +105,9 @@ export function ProfileEditForm({ currentUsername }: { currentUsername: string }
                 minLength={3}
                 maxLength={30}
                 required
-                className="w-full px-4 py-2 bg-background border border-gray-800 rounded focus:border-primary focus:outline-none"
+                className="w-full px-4 py-2 bg-background border border-line rounded focus:border-primary focus:outline-none"
               />
-              <p className="text-xs text-gray-500 mt-1">Letters, numbers, underscores and hyphens only</p>
+              <p className="text-xs text-faint mt-1">Letters, numbers, underscores and hyphens only</p>
             </div>
             <div>
               <label className="block text-sm font-medium mb-1">Current Password</label>
@@ -117,7 +117,7 @@ export function ProfileEditForm({ currentUsername }: { currentUsername: string }
                 onChange={(e) => setCurrentPassword(e.target.value)}
                 placeholder="Confirm your password"
                 required
-                className="w-full px-4 py-2 bg-background border border-gray-800 rounded focus:border-primary focus:outline-none"
+                className="w-full px-4 py-2 bg-background border border-line rounded focus:border-primary focus:outline-none"
               />
             </div>
             <button type="submit" disabled={isSubmitting} className="btn-primary w-full disabled:opacity-50">
@@ -128,7 +128,7 @@ export function ProfileEditForm({ currentUsername }: { currentUsername: string }
       </div>
 
       {/* Change Password */}
-      <div className="border border-gray-800 rounded-lg overflow-hidden">
+      <div className="border border-line rounded-lg overflow-hidden">
         <button
           type="button"
           onClick={() => toggle('password')}
@@ -136,13 +136,13 @@ export function ProfileEditForm({ currentUsername }: { currentUsername: string }
         >
           <div>
             <p className="font-medium">Change Password</p>
-            <p className="text-sm text-gray-400">Update your login password</p>
+            <p className="text-sm text-dim">Update your login password</p>
           </div>
-          {open === 'password' ? <ChevronUp size={16} className="text-gray-400" /> : <ChevronDown size={16} className="text-gray-400" />}
+          {open === 'password' ? <ChevronUp size={16} className="text-dim" /> : <ChevronDown size={16} className="text-dim" />}
         </button>
 
         {open === 'password' && (
-          <form onSubmit={handleSubmit} className="px-4 pb-4 space-y-4 border-t border-gray-800 pt-4">
+          <form onSubmit={handleSubmit} className="px-4 pb-4 space-y-4 border-t border-line pt-4">
             {error && <p className="text-sm text-accent">{error}</p>}
             <div>
               <label className="block text-sm font-medium mb-1">Current Password</label>
@@ -152,7 +152,7 @@ export function ProfileEditForm({ currentUsername }: { currentUsername: string }
                 onChange={(e) => setCurrentPassword(e.target.value)}
                 placeholder="Your current password"
                 required
-                className="w-full px-4 py-2 bg-background border border-gray-800 rounded focus:border-primary focus:outline-none"
+                className="w-full px-4 py-2 bg-background border border-line rounded focus:border-primary focus:outline-none"
               />
             </div>
             <div>
@@ -164,7 +164,7 @@ export function ProfileEditForm({ currentUsername }: { currentUsername: string }
                 placeholder="At least 8 characters"
                 minLength={8}
                 required
-                className="w-full px-4 py-2 bg-background border border-gray-800 rounded focus:border-primary focus:outline-none"
+                className="w-full px-4 py-2 bg-background border border-line rounded focus:border-primary focus:outline-none"
               />
             </div>
             <div>
@@ -176,7 +176,7 @@ export function ProfileEditForm({ currentUsername }: { currentUsername: string }
                 placeholder="Repeat new password"
                 minLength={8}
                 required
-                className="w-full px-4 py-2 bg-background border border-gray-800 rounded focus:border-primary focus:outline-none"
+                className="w-full px-4 py-2 bg-background border border-line rounded focus:border-primary focus:outline-none"
               />
             </div>
             <button type="submit" disabled={isSubmitting} className="btn-primary w-full disabled:opacity-50">

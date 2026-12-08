@@ -1,12 +1,12 @@
 export function Skeleton({ className = '' }: { className?: string }) {
   return (
-    <div className={`animate-pulse bg-gray-800 rounded ${className}`} />
+    <div className={`animate-pulse bg-raised rounded ${className}`} />
   );
 }
 
 export function BetCardSkeleton() {
   return (
-    <div className="bg-background p-4 rounded-lg border border-gray-800 space-y-3">
+    <div className="bg-background p-4 rounded-lg border border-line space-y-3">
       <div className="flex items-center gap-2">
         <Skeleton className="h-6 w-16" />
         <Skeleton className="h-6 w-20" />

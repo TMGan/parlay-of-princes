@@ -54,7 +54,7 @@ export default function RegisterPage() {
           <h1 className="text-4xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
             Join the Arena
           </h1>
-          <p className="mt-2 text-gray-400">Create your account</p>
+          <p className="mt-2 text-dim">Create your account</p>
         </div>
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
@@ -124,7 +124,7 @@ export default function RegisterPage() {
             {errors.password && (
               <p className="mt-1 text-sm text-accent">{errors.password.message}</p>
             )}
-            <p className="mt-1 text-xs text-gray-500">
+            <p className="mt-1 text-xs text-faint">
               Must be 8+ characters with uppercase, lowercase, and number
             </p>
           </div>
@@ -137,7 +137,7 @@ export default function RegisterPage() {
             {isLoading ? "Creating Account..." : "Create Account"}
           </button>
 
-          <p className="text-center text-sm text-gray-400">
+          <p className="text-center text-sm text-dim">
             Already have an account?{" "}
             <Link href="/login" className="text-secondary hover:text-secondary-light">
               Sign in

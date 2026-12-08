@@ -28,7 +28,7 @@ export function WeekSelector({ currentWeek, selectedWeek, weekOptions }: WeekSel
       <select
         value={selectedWeek}
         onChange={(e) => go(Number(e.target.value))}
-        className="px-3 py-1.5 bg-background border border-gray-800 rounded text-sm focus:border-primary focus:outline-none"
+        className="px-3 py-1.5 bg-background border border-line rounded text-sm focus:border-primary focus:outline-none"
       >
         {weekOptions.map((w) => (
           <option key={w} value={w}>

@@ -26,8 +26,8 @@ export default async function ProfilePage() {
         <AvatarUpload username={user.username} currentAvatarUrl={user.avatarUrl ?? null} />
         <div className="pt-1">
           <h1 className="text-3xl font-bold">{user.username}</h1>
-          <p className="text-gray-400 text-sm mt-1">{user.email}</p>
-          <p className="text-gray-500 text-xs mt-0.5">
+          <p className="text-dim text-sm mt-1">{user.email}</p>
+          <p className="text-faint text-xs mt-0.5">
             {user.role === 'ADMIN' ? '👑 Admin' : 'Member'} · Joined {formatDateET(user.createdAt)}
           </p>
         </div>
@@ -44,16 +44,16 @@ export default async function ProfilePage() {
               return (
                 <div
                   key={membership.league.id}
-                  className="bg-background rounded-xl p-4 border border-gray-800"
+                  className="bg-background rounded-xl p-4 border border-line"
                 >
-                  <p className="text-sm font-semibold text-gray-300 mb-3">{membership.league.name}</p>
+                  <p className="text-sm font-semibold text-soft mb-3">{membership.league.name}</p>
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
                     <div className="flex items-center gap-2">
                       <div className="p-2 rounded-lg bg-primary/10">
                         <TrendingUp className="text-primary" size={16} />
                       </div>
                       <div>
-                        <p className="text-xs text-gray-400">Points</p>
+                        <p className="text-xs text-dim">Points</p>
                         <p className="font-bold text-primary">{formatPoints(membership.leaguePoints)}</p>
                       </div>
                     </div>
@@ -62,18 +62,18 @@ export default async function ProfilePage() {
                         <Trophy className="text-green-500" size={16} />
                       </div>
                       <div>
-                        <p className="text-xs text-gray-400">W / L</p>
+                        <p className="text-xs text-dim">W / L</p>
                         <p className="font-bold">
                           <span className="text-green-500">{membership.leagueBetsWon}</span>
-                          <span className="text-gray-500 mx-1">/</span>
+                          <span className="text-faint mx-1">/</span>
                           <span className="text-red-500">{membership.leagueBetsLost}</span>
                         </p>
                       </div>
                     </div>
                     <div>
-                      <p className="text-xs text-gray-400 mb-1">Win Rate</p>
+                      <p className="text-xs text-dim mb-1">Win Rate</p>
                       <div className="flex items-center gap-2">
-                        <div className="flex-1 h-1.5 bg-gray-800 rounded-full overflow-hidden">
+                        <div className="flex-1 h-1.5 bg-raised rounded-full overflow-hidden">
                           <div
                             className="h-full bg-gradient-to-r from-green-500 to-primary rounded-full"
                             style={{ width: `${winRate}%` }}
@@ -87,7 +87,7 @@ export default async function ProfilePage() {
                         <Flame className="text-amber-400" size={16} />
                       </div>
                       <div>
-                        <p className="text-xs text-gray-400">Best Hit</p>
+                        <p className="text-xs text-dim">Best Hit</p>
                         <p className="font-bold text-amber-400">
                           {membership.leagueBiggestHit > 0 ? `+${membership.leagueBiggestHit}` : '—'}
                         </p>
@@ -100,7 +100,7 @@ export default async function ProfilePage() {
           </div>
         </div>
       ) : (
-        <div className="card text-center py-8 text-gray-400">
+        <div className="card text-center py-8 text-dim">
           <p>Join a league to see your stats here.</p>
         </div>
       )}
@@ -128,9 +128,9 @@ export default async function ProfilePage() {
             ].map(({ label, value }) => (
               <div
                 key={label}
-                className="flex justify-between items-center border-b border-gray-800 pb-2 last:border-0 last:pb-0"
+                className="flex justify-between items-center border-b border-line pb-2 last:border-0 last:pb-0"
               >
-                <span className="text-gray-400">{label}</span>
+                <span className="text-dim">{label}</span>
                 <span className="font-medium">{value}</span>
               </div>
             ))}

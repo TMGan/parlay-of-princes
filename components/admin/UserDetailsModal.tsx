@@ -45,12 +45,12 @@ export function UserDetailsModal({ user, onClose }: { user: User; onClose: () =>
 
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-      <div className="bg-background-light border border-gray-800 rounded-lg max-w-4xl w-full max-h-[80vh] overflow-y-auto">
-        <div className="sticky top-0 bg-background-light border-b border-gray-800 px-6 py-4 flex items-center justify-between">
+      <div className="bg-background-light border border-line rounded-lg max-w-4xl w-full max-h-[80vh] overflow-y-auto">
+        <div className="sticky top-0 bg-background-light border-b border-line px-6 py-4 flex items-center justify-between">
           <h2 className="text-2xl font-bold">{user.username}&apos;s Details</h2>
           <button
             onClick={onClose}
-            className="text-gray-400 hover:text-white transition-colors"
+            className="text-dim hover:text-white transition-colors"
           >
             ✕
           </button>
@@ -59,11 +59,11 @@ export function UserDetailsModal({ user, onClose }: { user: User; onClose: () =>
         <div className="p-6 space-y-6">
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <p className="text-sm text-gray-400">Email</p>
+              <p className="text-sm text-dim">Email</p>
               <p className="font-medium">{user.email}</p>
             </div>
             <div>
-              <p className="text-sm text-gray-400">Total Bets</p>
+              <p className="text-sm text-dim">Total Bets</p>
               <p className="font-medium">{bets.length}</p>
             </div>
           </div>
@@ -76,25 +76,25 @@ export function UserDetailsModal({ user, onClose }: { user: User; onClose: () =>
                 <Loader2 className="animate-spin text-primary" size={32} />
               </div>
             ) : bets.length === 0 ? (
-              <p className="text-gray-400 text-center py-8">No bets placed yet</p>
+              <p className="text-dim text-center py-8">No bets placed yet</p>
             ) : (
               <div className="space-y-2">
                 {bets.map((bet) => (
                   <div
                     key={bet.id}
-                    className="bg-background p-4 rounded border border-gray-800"
+                    className="bg-background p-4 rounded border border-line"
                   >
                     <div className="flex items-start justify-between">
                       <div className="flex-1">
                         <div className="flex items-center space-x-2 mb-1">
                           <span className="text-sm font-semibold text-secondary">{bet.sport}</span>
-                          <span className="text-xs text-gray-500">Week {bet.weekNumber}</span>
+                          <span className="text-xs text-faint">Week {bet.weekNumber}</span>
                           {bet.isKingLock && (
                             <span className="text-xs">👑 King Lock</span>
                           )}
                         </div>
                         <p className="text-sm">{bet.description}</p>
-                        <p className="text-xs text-gray-400 mt-1">
+                        <p className="text-xs text-dim mt-1">
                           {formatDateET(bet.gameStartTime)}
                         </p>
                       </div>

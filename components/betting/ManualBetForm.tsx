@@ -188,7 +188,7 @@ export function ManualBetForm(props: ManualBetFormProps) {
     return (
       <button
         onClick={() => setIsExpanded(true)}
-        className="w-full px-4 py-3 bg-background border border-gray-800 rounded-full hover:border-primary transition-colors text-sm font-medium"
+        className="w-full px-4 py-3 bg-background border border-line rounded-full hover:border-primary transition-colors text-sm font-medium"
       >
         📝 Enter Bet Manually
       </button>
@@ -198,11 +198,11 @@ export function ManualBetForm(props: ManualBetFormProps) {
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       <div className="flex items-center justify-between mb-2">
-        <h3 className="text-sm font-semibold text-gray-300">Manual Entry</h3>
+        <h3 className="text-sm font-semibold text-soft">Manual Entry</h3>
         <button
           type="button"
           onClick={() => setIsExpanded(false)}
-          className="text-xs text-gray-400 hover:text-white"
+          className="text-xs text-dim hover:text-white"
         >
           ✕ Close
         </button>
@@ -243,7 +243,7 @@ export function ManualBetForm(props: ManualBetFormProps) {
           </p>
         )}
         {!slipError && !slipSuccess && !isParsingSlip && (
-          <p className="text-xs text-gray-500 mt-1 text-center">AI will auto-fill the fields below</p>
+          <p className="text-xs text-faint mt-1 text-center">AI will auto-fill the fields below</p>
         )}
       </div>
 
@@ -262,7 +262,7 @@ export function ManualBetForm(props: ManualBetFormProps) {
           id="sport"
           value={sport}
           onChange={(e) => setSport(e.target.value)}
-          className="w-full px-4 py-2 bg-background border border-gray-800 rounded-xl focus:border-primary focus:outline-none"
+          className="w-full px-4 py-2 bg-background border border-line rounded-xl focus:border-primary focus:outline-none"
           required
         >
           <option value="">Select sport...</option>
@@ -279,7 +279,7 @@ export function ManualBetForm(props: ManualBetFormProps) {
             placeholder="Enter sport name..."
             maxLength={50}
             required
-            className="w-full mt-2 px-4 py-2 bg-background border border-gray-800 rounded-xl focus:border-primary focus:outline-none"
+            className="w-full mt-2 px-4 py-2 bg-background border border-line rounded-xl focus:border-primary focus:outline-none"
           />
         )}
       </div>
@@ -296,10 +296,10 @@ export function ManualBetForm(props: ManualBetFormProps) {
           onChange={(e) => setDescription(e.target.value)}
           placeholder="e.g., Patrick Mahomes Over 2.5 TD Passes"
           maxLength={500}
-          className="w-full px-4 py-2 bg-background border border-gray-800 rounded-xl focus:border-primary focus:outline-none"
+          className="w-full px-4 py-2 bg-background border border-line rounded-xl focus:border-primary focus:outline-none"
           required
         />
-        <p className="text-xs text-gray-500 mt-1">{description.length}/500 characters</p>
+        <p className="text-xs text-faint mt-1">{description.length}/500 characters</p>
       </div>
 
       {/* Odds */}
@@ -308,7 +308,7 @@ export function ManualBetForm(props: ManualBetFormProps) {
           Odds (American) *
         </label>
         <div className="relative">
-          <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400">+</span>
+          <span className="absolute left-4 top-1/2 -translate-y-1/2 text-dim">+</span>
           <input
             id="odds"
             type="number"
@@ -317,11 +317,11 @@ export function ManualBetForm(props: ManualBetFormProps) {
             placeholder="150"
             min={100}
             max={10000}
-            className="w-full pl-8 pr-4 py-2 bg-background border border-gray-800 rounded-xl focus:border-primary focus:outline-none"
+            className="w-full pl-8 pr-4 py-2 bg-background border border-line rounded-xl focus:border-primary focus:outline-none"
             required
           />
         </div>
-        <p className="text-xs text-gray-500 mt-1">Must be between +100 and +10000</p>
+        <p className="text-xs text-faint mt-1">Must be between +100 and +10000</p>
       </div>
 
       {/* Game Date + Time (split for better UX) */}
@@ -332,14 +332,14 @@ export function ManualBetForm(props: ManualBetFormProps) {
             type="date"
             value={gameDate}
             onChange={(e) => setGameDate(e.target.value)}
-            className="px-3 py-2 bg-background border border-gray-800 rounded-xl text-sm focus:border-primary focus:outline-none"
+            className="px-3 py-2 bg-background border border-line rounded-xl text-sm focus:border-primary focus:outline-none"
             required
           />
           <input
             type="time"
             value={gameTime}
             onChange={(e) => setGameTime(e.target.value)}
-            className="px-3 py-2 bg-background border border-gray-800 rounded-xl text-sm focus:border-primary focus:outline-none"
+            className="px-3 py-2 bg-background border border-line rounded-xl text-sm focus:border-primary focus:outline-none"
             required
           />
         </div>

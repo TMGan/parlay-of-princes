@@ -1,5 +1,12 @@
 @import "tailwindcss";
 
+/*
+ * Theme
+ * Every color the app uses should come from here. Components use the
+ * Tailwind names on the right (text-dim, border-line, bg-raised...), never
+ * raw palette classes like text-dim, so the redesign can retune colors
+ * in one place.
+ */
 :root {
   --background: #000000;
   --background-light: #111118;
@@ -8,6 +15,7 @@
   --border: #1f1f2b;
   --primary: #7c3aed;
   --secondary: #d4af37;
+  --secondary-light: #f9d976;
   --accent: #ef4444;
 }
 
@@ -19,7 +27,29 @@
   --color-border: var(--border);
   --color-primary: var(--primary);
   --color-secondary: var(--secondary);
+  --color-secondary-light: var(--secondary-light);
   --color-accent: var(--accent);
+
+  /* Text, brightest to dimmest */
+  --color-soft: var(--color-gray-300);
+  --color-dim: var(--color-gray-400);
+  --color-faint: var(--color-gray-500);
+  --color-ghost: var(--color-gray-600);
+
+  /* Lines (borders, dividers), quietest to loudest */
+  --color-line: var(--color-gray-800);
+  --color-line-strong: var(--color-gray-700);
+  --color-line-hover: var(--color-gray-500);
+
+  /* Raised surfaces (chips, avatars, empty-state circles) */
+  --color-raised: var(--color-gray-800);
+  --color-raised-strong: var(--color-gray-700);
+
+  /* Bet results */
+  --color-win: var(--color-green-500);
+  --color-loss: var(--color-red-500);
+  --color-pending: var(--color-yellow-500);
+
   --font-sans: var(--font-display);
   --font-mono: var(--font-code);
 }
@@ -45,55 +75,94 @@ a {
   text-decoration: none;
 }
 
-.card {
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  background: color-mix(in srgb, var(--muted) 80%, transparent);
-  box-shadow: 0 16px 70px rgba(0, 0, 0, 0.35);
-}
+/*
+ * Shared component classes.
+ * They live in the components layer so a utility on the same element wins,
+ * e.g. `card p-0` or `btn-primary px-8` behave the way they read.
+ */
+@layer components {
+  .card {
+    padding: 1.5rem;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    background: color-mix(in srgb, var(--muted) 80%, transparent);
+    box-shadow: 0 16px 70px rgba(0, 0, 0, 0.35);
+  }
 
-.glass {
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  backdrop-filter: blur(12px);
-}
+  .glass {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(12px);
+  }
 
-.btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  padding: 0.75rem 1.1rem;
-  border-radius: 9999px;
-  font-weight: 600;
-  border: 1px solid transparent;
-  transition: transform 150ms ease, box-shadow 150ms ease, border-color 150ms ease;
-}
+  /* .btn-primary and .btn-secondary carry the base button styles themselves,
+     so `btn-primary` alone is a complete button. */
+  .btn,
+  .btn-primary,
+  .btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1.1rem;
+    border-radius: 9999px;
+    font-weight: 600;
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: transform 150ms ease, box-shadow 150ms ease, border-color 150ms ease,
+      opacity 150ms ease;
+  }
 
-.btn-primary {
-  background: linear-gradient(135deg, var(--primary), #9b5cf9);
-  color: #f5f3ff;
-  box-shadow: 0 12px 40px rgba(124, 58, 237, 0.35);
-}
+  .btn-primary {
+    background: linear-gradient(135deg, var(--primary), #9b5cf9);
+    color: #f5f3ff;
+    box-shadow: 0 12px 40px rgba(124, 58, 237, 0.35);
+  }
 
-.btn-primary:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 16px 45px rgba(124, 58, 237, 0.45);
-}
+  .btn-primary:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 16px 45px rgba(124, 58, 237, 0.45);
+  }
 
-.btn-secondary {
-  background: linear-gradient(135deg, var(--secondary), #f9d976);
-  color: #0a0a0a;
-  box-shadow: 0 12px 40px rgba(212, 175, 55, 0.35);
-}
+  .btn-secondary {
+    background: linear-gradient(135deg, var(--secondary), var(--secondary-light));
+    color: #0a0a0a;
+    box-shadow: 0 12px 40px rgba(212, 175, 55, 0.35);
+  }
 
-.pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  padding: 0.35rem 0.7rem;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--muted) 60%, transparent);
-  border: 1px solid var(--border);
-  font-size: 0.85rem;
+  .btn-secondary:hover:not(:disabled) {
+    transform: translateY(-2px);
+  }
+
+  .input {
+    display: block;
+    padding: 0.7rem 0.9rem;
+    border-radius: 12px;
+    border: 1px solid var(--color-line-strong);
+    background: var(--background);
+    color: var(--foreground);
+    font-size: 0.95rem;
+    transition: border-color 150ms ease, box-shadow 150ms ease;
+  }
+
+  .input::placeholder {
+    color: var(--color-faint);
+  }
+
+  .input:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 30%, transparent);
+  }
+
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.35rem 0.7rem;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--muted) 60%, transparent);
+    border: 1px solid var(--border);
+    font-size: 0.85rem;
+  }
 }
