@@ -1,90 +1,105 @@
 import Link from 'next/link';
+import { ChevronRight } from 'lucide-react';
 import { requireAuth } from '@/lib/auth/session';
 import { getUserLeagues } from '@/lib/db/queries';
-import { formatPoints } from '@/lib/utils/format';
-import { Trophy, Users, TrendingUp, ArrowRight } from 'lucide-react';
+import { getLeagueLeaderboard } from '@/lib/db/league-queries';
+import { prisma } from '@/lib/db/client';
+import { getWeekNumber } from '@/lib/utils/format';
+import { cn } from '@/lib/utils/cn';
+import { StandingsTable, type StandingsRow } from '@/components/leagues/StandingsTable';
 
-export default async function LeaderboardPage() {
+const FORM_WEEKS = 6;
+
+export default async function StandingsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ leagueId?: string }>;
+}) {
   const user = await requireAuth();
   const userLeagues = await getUserLeagues(user.id);
 
-  return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-4xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
-          Leaderboards
-        </h1>
-        <p className="text-dim mt-2">
-          Points are tracked per league — select one to see the standings.
-        </p>
+  if (userLeagues.length === 0) {
+    return (
+      <div className="mx-auto max-w-sm py-16 text-center">
+        <h1 className="text-2xl font-medium tracking-tight">Standings</h1>
+        <p className="mt-2 text-sm text-dim">Join a league to see where you stand</p>
+        <Link href="/leagues/join" className="btn-primary mt-6">
+          Find a league
+        </Link>
       </div>
+    );
+  }
 
-      {userLeagues.length === 0 ? (
-        <div className="card text-center py-16 space-y-4">
-          <div className="w-16 h-16 rounded-full bg-raised flex items-center justify-center mx-auto">
-            <Trophy className="text-ghost" size={28} />
-          </div>
-          <h2 className="text-xl font-bold text-dim">No leagues yet</h2>
-          <p className="text-faint text-sm max-w-xs mx-auto">
-            Join or create a league to compete on the leaderboard.
+  const { leagueId: param } = await searchParams;
+  const membership = (param ? userLeagues.find((m) => m.league.id === param) : null) ?? userLeagues[0]!;
+  const league = membership.league;
+
+  // Last FORM_WEEKS finished weeks, oldest first
+  const currentWeek = getWeekNumber(new Date());
+  const formWeeks = Array.from({ length: FORM_WEEKS }, (_, i) => currentWeek - FORM_WEEKS + i).filter((w) => w >= 1);
+
+  const [standings, weekly] = await Promise.all([
+    getLeagueLeaderboard(league.id),
+    prisma.bet.groupBy({
+      by: ['userId', 'weekNumber'],
+      where: { leagueId: league.id, weekNumber: { in: formWeeks }, status: 'WON' },
+      _sum: { pointsAwarded: true },
+    }),
+  ]);
+
+  const weekPoints = new Map(weekly.map((w) => [`${w.userId}:${w.weekNumber}`, w._sum.pointsAwarded ?? 0]));
+  const rows: StandingsRow[] = standings.map((s) => ({
+    userId: s.userId,
+    username: s.username,
+    points: s.totalPoints,
+    won: s.betsWon,
+    lost: s.betsLost,
+    biggestOdds: s.biggestOdds,
+    form: formWeeks.map((w) => weekPoints.get(`${s.userId}:${w}`) ?? 0),
+  }));
+
+  return (
+    <div>
+      <header className="mb-6 flex items-end justify-between gap-4 md:mb-8">
+        <div className="min-w-0">
+          <p className="font-mono text-xs text-faint">
+            {league.name} · {rows.length} players
           </p>
-          <Link href="/leagues/join" className="btn-primary mt-2">
-            Find a League
-          </Link>
+          <h1 className="mt-2 text-2xl font-medium tracking-tight">Standings</h1>
         </div>
-      ) : (
-        <div className="space-y-3">
-          {userLeagues.map((membership) => {
-            const total = membership.leagueBetsWon + membership.leagueBetsLost;
-            const winRate = total > 0 ? Math.round((membership.leagueBetsWon / total) * 100) : 0;
-            const memberCount = membership.league._count.members;
+        <Link
+          href={`/leagues/${league.id}`}
+          className="inline-flex h-8 shrink-0 items-center gap-1 text-xs text-dim transition-colors hover:text-foreground"
+        >
+          League page
+          <ChevronRight size={14} strokeWidth={1.5} aria-hidden="true" />
+        </Link>
+      </header>
 
+      {userLeagues.length > 1 && (
+        <nav aria-label="League" className="-mt-2 mb-6 flex gap-1 overflow-x-auto">
+          {userLeagues.map((m) => {
+            const active = m.league.id === league.id;
             return (
               <Link
-                key={membership.league.id}
-                href={`/leagues/${membership.league.id}`}
-                className="card flex items-center justify-between gap-4 hover:border-primary transition-colors group"
+                key={m.league.id}
+                href={`/leaderboard?leagueId=${m.league.id}`}
+                aria-current={active ? 'page' : undefined}
+                className={cn(
+                  'h-8 shrink-0 rounded-lg px-3 text-sm leading-8 transition-colors',
+                  active
+                    ? 'bg-raised text-foreground shadow-[inset_0_1px_0_rgb(255_255_255/0.06)]'
+                    : 'text-dim hover:text-foreground'
+                )}
               >
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2 flex-wrap mb-1">
-                    <h2 className="text-lg font-bold group-hover:text-primary transition-colors">
-                      {membership.league.name}
-                    </h2>
-                    {membership.role === 'ADMIN' && (
-                      <span className="text-xs px-2 py-0.5 rounded-full bg-secondary/10 text-secondary font-medium">
-                        Admin
-                      </span>
-                    )}
-                  </div>
-
-                  <div className="flex items-center gap-4 text-sm text-dim">
-                    <span className="flex items-center gap-1">
-                      <Users size={13} />
-                      {memberCount} member{memberCount !== 1 ? 's' : ''}
-                    </span>
-                    <span className="flex items-center gap-1">
-                      <TrendingUp size={13} />
-                      {winRate}% win rate
-                    </span>
-                  </div>
-                </div>
-
-                {/* Your stats in this league */}
-                <div className="text-right shrink-0">
-                  <p className="text-2xl font-bold text-primary">{formatPoints(membership.leaguePoints)}</p>
-                  <p className="text-xs text-dim">
-                    <span className="text-green-500">{membership.leagueBetsWon}W</span>
-                    {' / '}
-                    <span className="text-red-500">{membership.leagueBetsLost}L</span>
-                  </p>
-                </div>
-
-                <ArrowRight size={18} className="text-ghost group-hover:text-primary transition-colors shrink-0" />
+                {m.league.name}
               </Link>
             );
           })}
-        </div>
+        </nav>
       )}
+
+      <StandingsTable rows={rows} meId={user.id} formWeeks={formWeeks} />
     </div>
   );
 }
