@@ -1,13 +1,27 @@
+import "dotenv/config";
+import { randomBytes } from "crypto";
 import bcrypt from "bcryptjs";
 import { PrismaClient } from "@prisma/client";
 
 const prisma = new PrismaClient();
 
+// Passwords come from .env so they never live in this (public) repo.
+function requirePassword(name: string): string {
+  const value = process.env[name];
+  if (!value || value.length < 8) {
+    throw new Error(`Set ${name} in .env (at least 8 characters) before running the seed.`);
+  }
+  return value;
+}
+
 async function main() {
+  const adminPlain = requirePassword("SEED_ADMIN_PASSWORD");
+  const testPlain = requirePassword("SEED_TEST_PASSWORD");
+
   console.log("🌱 Seeding database...");
 
   // Create admin user
-  const adminPassword = await bcrypt.hash("admin123", 10);
+  const adminPassword = await bcrypt.hash(adminPlain, 10);
   const admin = await prisma.user.upsert({
     where: { email: "admin@parlayofprinces.com" },
     update: {},
@@ -22,7 +36,7 @@ async function main() {
   console.log("✅ Admin user created:", admin.username);
 
   // Create test users
-  const testPassword = await bcrypt.hash("test123", 10);
+  const testPassword = await bcrypt.hash(testPlain, 10);
   const users = [];
 
   for (let i = 1; i <= 5; i += 1) {
@@ -45,8 +59,8 @@ async function main() {
     console.log(`✅ Test user created: ${user.username}`);
   }
 
-  // Create invite codes
-  const inviteCodes = ["PARLAY2024", "PRINCE123", "BETA001", "BETA002", "BETA003"];
+  // Create invite codes. Random each run, so the codes aren't readable in the repo.
+  const inviteCodes = Array.from({ length: 5 }, () => randomBytes(4).toString("hex").toUpperCase());
   for (const code of inviteCodes) {
     await prisma.inviteCode.upsert({
       where: { code },
