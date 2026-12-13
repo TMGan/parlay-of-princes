@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { formatPoints } from '@/lib/utils/format';
 import { UserDetailsModal } from './UserDetailsModal';
 import { PointAdjustmentModal } from './PointAdjustmentModal';
+import { ResetLinkModal } from './ResetLinkModal';
 
 interface User {
   id: string;
@@ -28,6 +29,7 @@ export function UserManagementTable({ users, adminEmail, isSuperAdmin }: UserMan
   const [selectedUser, setSelectedUser] = useState<User | null>(null);
   const [showDetails, setShowDetails] = useState(false);
   const [showAdjustPoints, setShowAdjustPoints] = useState(false);
+  const [showResetLink, setShowResetLink] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
 
   const filteredUsers = users.filter(
@@ -169,6 +171,16 @@ export function UserManagementTable({ users, adminEmail, isSuperAdmin }: UserMan
                               Adjust Points
                             </button>
 
+                            <button
+                              onClick={() => {
+                                setSelectedUser(user);
+                                setShowResetLink(true);
+                              }}
+                              className="text-xs px-3 py-1 bg-background border border-line-strong rounded hover:border-primary transition-colors whitespace-nowrap"
+                            >
+                              Reset Password
+                            </button>
+
                             {(canPromote(user) || canDemote(user)) && (
                               <button
                                 onClick={() => handleRoleChange(user.id, user.role)}
@@ -204,6 +216,10 @@ export function UserManagementTable({ users, adminEmail, isSuperAdmin }: UserMan
 
       {selectedUser && showDetails && (
         <UserDetailsModal user={selectedUser} onClose={() => setShowDetails(false)} />
+      )}
+
+      {selectedUser && showResetLink && (
+        <ResetLinkModal user={selectedUser} onClose={() => setShowResetLink(false)} />
       )}
 
       {selectedUser && showAdjustPoints && (

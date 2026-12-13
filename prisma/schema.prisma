@@ -39,6 +39,7 @@ model User {
   leagueMemberships LeagueMember[] @relation("LeagueMemberships")
   createdLeagues    League[]       @relation("LeagueCreator")
   messages          Message[]      @relation("UserMessages")
+  passwordResetTokens PasswordResetToken[]
 
   @@index([totalPoints])
   @@index([username])
@@ -208,4 +209,19 @@ model PointAdjustment {
 
   @@index([userId])
   @@index([leagueId])
+}
+
+// One-time password reset links, created by an admin.
+// Only a SHA-256 hash of the token is stored, so a database leak can't be used to reset passwords.
+model PasswordResetToken {
+  id        String    @id @default(cuid())
+  tokenHash String    @unique
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdBy String // admin user id
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId])
 }

@@ -1,7 +1,7 @@
 import { auth } from '@/lib/auth/config';
 import { NextResponse } from 'next/server';
 
-const PUBLIC_ROUTES = new Set(['/', '/login', '/register']);
+const PUBLIC_ROUTES = new Set(['/', '/login', '/register', '/reset-password']);
 
 export default auth((req) => {
   const { pathname } = req.nextUrl;

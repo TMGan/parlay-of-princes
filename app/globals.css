@@ -52,6 +52,9 @@
 
   --font-sans: var(--font-display);
   --font-mono: var(--font-code);
+  /* font-heading: Cinzel, titles only. font-body: Space Grotesk, readable text. */
+  --font-heading: var(--font-display);
+  --font-body: var(--font-sans-fallback);
 }
 
 * {
