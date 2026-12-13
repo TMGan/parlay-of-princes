@@ -33,27 +33,27 @@ export function BetRow({ bet, compact = false, extra, actions }: BetRowProps) {
   return (
     <div
       className={cn(
-        'flex items-start justify-between gap-3 border border-line bg-background',
-        compact ? 'rounded-lg p-3' : 'rounded-xl p-4'
+        'flex items-start justify-between gap-3 rounded-xl border border-line bg-background',
+        compact ? 'p-3' : 'p-4'
       )}
     >
       <div className="min-w-0 flex-1">
-        <div className="mb-1.5 flex flex-wrap items-center gap-1.5">
+        <div className="mb-2 flex flex-wrap items-center gap-1.5">
           {bet.weekNumber !== undefined && (
-            <span className="text-xs font-medium text-faint">Wk {bet.weekNumber}</span>
+            <span className="font-mono text-xs text-faint">Wk {bet.weekNumber}</span>
           )}
           <SportBadge sport={bet.sport} />
           {bet.isKingLock && <KingLockBadge compact={compact} />}
           {bet.isBonusBet && <BonusBadge name={bet.bonusBetName} compact={compact} />}
         </div>
 
-        <p className={cn('truncate font-medium', compact && 'text-sm')}>{bet.description}</p>
+        <p className={cn('truncate font-medium', compact ? 'text-sm' : 'text-[15px]')}>{bet.description}</p>
 
-        <div className={cn('mt-1 flex flex-wrap items-center gap-2 text-dim', compact ? 'text-xs' : 'text-sm')}>
-          <span>{formatOdds(bet.oddsLocked)}</span>
+        <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-dim">
+          <span className="font-mono tabular-nums text-soft">{formatOdds(bet.oddsLocked)}</span>
           {bet.gameStartTime && !compact && (
             <>
-              <span aria-hidden="true">·</span>
+              <span aria-hidden="true" className="text-faint">·</span>
               <span>{formatDateTimeET(bet.gameStartTime)}</span>
             </>
           )}
@@ -61,10 +61,10 @@ export function BetRow({ bet, compact = false, extra, actions }: BetRowProps) {
         </div>
       </div>
 
-      <div className="flex shrink-0 flex-col items-end gap-1">
+      <div className="flex shrink-0 flex-col items-end gap-1.5">
         <StatusBadge status={bet.status} />
         {points > 0 && (
-          <span className="text-xs font-medium text-win">+{formatPoints(points)} pts</span>
+          <span className="font-mono text-xs tabular-nums text-soft">+{formatPoints(points)} pts</span>
         )}
       </div>
 

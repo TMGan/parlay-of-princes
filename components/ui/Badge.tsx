@@ -1,18 +1,18 @@
+import { Star } from 'lucide-react';
 import { cn } from '@/lib/utils/cn';
+import { PadlockMark } from './PadlockMark';
 
 /*
  * One badge component for every small label in the app (sport, status,
- * King Lock, bonus). Colors come from the theme tokens in globals.css.
+ * King Lock, bonus). Quiet by default: most labels are meta, and only the
+ * King Lock carries the brass accent.
  */
 
 const TONES = {
-  primary: 'bg-primary/10 text-primary border-primary/20',
-  secondary: 'bg-secondary/10 text-secondary border-secondary/20',
-  bonus: 'bg-amber-400/10 text-amber-400 border-amber-400/20',
+  brass: 'bg-brass/10 text-brass border-brass/25',
   win: 'bg-win/10 text-win border-win/20',
   loss: 'bg-loss/10 text-loss border-loss/20',
-  pending: 'bg-pending/10 text-pending border-pending/20',
-  neutral: 'bg-faint/10 text-dim border-line',
+  neutral: 'bg-raised text-dim border-line',
 } as const;
 
 export type BadgeTone = keyof typeof TONES;
@@ -29,7 +29,7 @@ export function Badge({ tone = 'neutral', title, className, children }: BadgePro
     <span
       title={title}
       className={cn(
-        'inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-semibold whitespace-nowrap',
+        'inline-flex h-6 items-center gap-1 rounded-md border px-2 text-xs font-medium whitespace-nowrap',
         TONES[tone],
         className
       )}
@@ -39,40 +39,43 @@ export function Badge({ tone = 'neutral', title, className, children }: BadgePro
   );
 }
 
-const STATUS_TONE: Record<string, BadgeTone> = {
-  WON: 'win',
-  LOST: 'loss',
-  VOIDED: 'neutral',
-  PENDING: 'pending',
+const STATUS: Record<string, { tone: BadgeTone; label: string }> = {
+  WON: { tone: 'win', label: 'Won' },
+  LOST: { tone: 'loss', label: 'Lost' },
+  VOIDED: { tone: 'neutral', label: 'Void' },
+  PENDING: { tone: 'neutral', label: 'Pending' },
 };
 
 export function StatusBadge({ status, className }: { status: string; className?: string | undefined }) {
+  const s = STATUS[status] ?? { tone: 'neutral' as const, label: status };
   return (
-    <Badge tone={STATUS_TONE[status] ?? 'pending'} className={className}>
-      {status}
+    <Badge tone={s.tone} className={className}>
+      {s.label}
     </Badge>
   );
 }
 
 export function SportBadge({ sport }: { sport: string }) {
-  return <Badge tone="secondary">{sport}</Badge>;
+  return <Badge>{sport}</Badge>;
 }
 
-/** compact: just the crown, for dense lists. */
-export function KingLockBadge({ compact = false }: { compact?: boolean }) {
+/** compact: just the padlock, for dense lists. */
+export function KingLockBadge({ compact = false }: { compact?: boolean | undefined }) {
   return (
-    <Badge tone="primary" title="King Lock (2x points)">
-      👑{!compact && ' King Lock'}
+    <Badge tone="brass" title="King Lock: 2x points">
+      <PadlockMark size={12} title="King Lock" />
+      {!compact && 'King Lock'}
     </Badge>
   );
 }
 
 /** compact: just the star, for dense lists. */
 export function BonusBadge({ name, compact = false }: { name?: string | null | undefined; compact?: boolean | undefined }) {
-  const label = name || 'Bonus';
+  const label = name || 'Bonus pick';
   return (
-    <Badge tone="bonus" title={`Bonus Pick: ${label}`}>
-      ⭐{!compact && ` ${label}`}
+    <Badge title={`Bonus pick: ${label}`}>
+      <Star size={12} strokeWidth={1.5} aria-hidden="true" />
+      {!compact && label}
     </Badge>
   );
 }

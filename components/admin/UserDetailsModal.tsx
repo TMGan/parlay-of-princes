@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { formatPoints, formatDateET } from '@/lib/utils/format';
+import { formatOdds, formatDateET } from '@/lib/utils/format';
 import { Loader2 } from 'lucide-react';
 
 interface User {
@@ -100,7 +100,7 @@ export function UserDetailsModal({ user, onClose }: { user: User; onClose: () =>
                       </div>
                       <div className="text-right">
                         <p className="text-sm font-bold text-primary">
-                          {formatPoints(bet.oddsAmerican)}
+                          {formatOdds(bet.oddsAmerican)}
                         </p>
                         <span
                           className={`text-xs px-2 py-1 rounded ${
