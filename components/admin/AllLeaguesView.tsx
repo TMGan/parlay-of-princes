@@ -2,7 +2,6 @@
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { Users, MessageSquare } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
 
 interface League {
@@ -47,55 +46,30 @@ export function AllLeaguesView() {
   const totalMessages = leagues.reduce((s, l) => s + l._count.messages, 0);
 
   if (isLoading) {
-    return <div className="text-center py-12 text-dim">Loading leagues...</div>;
+    return <p className="py-12 text-center text-sm text-faint">Loading</p>;
   }
 
   return (
     <div className="space-y-6">
       {/* Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className="card bg-raised border-line-hover">
-          <div className="flex items-center space-x-3">
-            <div className="p-3 bg-raised rounded-lg">
-              <Users className="text-foreground" size={24} />
-            </div>
-            <div>
-              <p className="text-sm text-dim">Total Leagues</p>
-              <p className="text-2xl font-medium">{leagues.length}</p>
-            </div>
+      <dl className="grid grid-cols-3 border-y border-line">
+        {[
+          { label: 'Leagues', value: leagues.length },
+          { label: 'Members', value: totalMembers },
+          { label: 'Chat messages', value: totalMessages },
+        ].map((f, i) => (
+          <div key={f.label} className={`py-4 pr-3 ${i > 0 ? 'border-l border-line pl-4' : ''}`}>
+            <dt className="text-xs text-faint">{f.label}</dt>
+            <dd className="mt-2 font-mono text-2xl font-medium tabular-nums">{f.value.toLocaleString()}</dd>
           </div>
-        </div>
-
-        <div className="card bg-secondary/5 border-secondary/20">
-          <div className="flex items-center space-x-3">
-            <div className="p-3 bg-secondary/20 rounded-lg">
-              <Users className="text-secondary" size={24} />
-            </div>
-            <div>
-              <p className="text-sm text-dim">Total Members</p>
-              <p className="text-2xl font-medium">{totalMembers}</p>
-            </div>
-          </div>
-        </div>
-
-        <div className="card bg-background-light">
-          <div className="flex items-center space-x-3">
-            <div className="p-3 bg-raised-strong rounded-lg">
-              <MessageSquare className="text-dim" size={24} />
-            </div>
-            <div>
-              <p className="text-sm text-dim">Total Messages</p>
-              <p className="text-2xl font-medium">{totalMessages}</p>
-            </div>
-          </div>
-        </div>
-      </div>
+        ))}
+      </dl>
 
       {/* Search */}
-      <div className="card p-4">
+      <div>
         <input
           type="text"
-          placeholder="Search by league name, creator, or join code..."
+          placeholder="Search leagues"
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
           className="w-full px-4 py-2 bg-background border border-line rounded focus:border-brass focus:outline-none"
@@ -103,7 +77,7 @@ export function AllLeaguesView() {
       </div>
 
       {/* Table */}
-      <div className="card p-0 overflow-hidden">
+      <div className="overflow-hidden rounded-[14px] border border-line bg-muted">
         {filtered.length === 0 ? (
           <div className="text-center py-12 text-dim">
             {searchTerm ? `No leagues matching "${searchTerm}"` : 'No leagues created yet'}

@@ -71,10 +71,10 @@ export function BonusBetCard() {
   const claimStatus = bonusBet.claimedBet?.status;
 
   return (
-    <div className="card border border-secondary/40 bg-secondary/5 space-y-4 p-6">
+    <div className="card border border-line bg-raised space-y-4 p-6">
       <div className="flex items-center gap-2">
-        <Crown className="text-secondary" size={20} />
-        <h3 className="text-lg font-medium text-secondary">Weekly Bonus Pick</h3>
+        <Crown className="text-dim" size={20} />
+        <h3 className="text-lg font-medium text-dim">Weekly Bonus Pick</h3>
       </div>
 
       <div>

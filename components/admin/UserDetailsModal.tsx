@@ -88,7 +88,7 @@ export function UserDetailsModal({ user, onClose }: { user: User; onClose: () =>
                     <div className="flex items-start justify-between">
                       <div className="flex-1">
                         <div className="flex items-center space-x-2 mb-1">
-                          <span className="text-sm font-medium text-secondary">{bet.sport}</span>
+                          <span className="text-sm font-medium text-dim">{bet.sport}</span>
                           <span className="text-xs text-faint">Week {bet.weekNumber}</span>
                           {bet.isKingLock && (
                             <KingLockBadge compact />

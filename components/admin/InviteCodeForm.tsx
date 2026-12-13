@@ -54,14 +54,14 @@ export function InviteCodeForm() {
       )}
 
       <div>
-        <label className="block text-sm font-medium mb-2">Invite Code</label>
+        <label className="mb-1.5 block text-sm text-dim">Code</label>
         <div className="flex space-x-2">
           <input
             type="text"
             value={code}
             onChange={(e) => setCode(e.target.value.toUpperCase())}
             className="input flex-1"
-            placeholder="e.g. SPRING-CREW"
+            placeholder="SPRING-CREW"
             maxLength={20}
             required
           />
@@ -72,7 +72,7 @@ export function InviteCodeForm() {
       </div>
 
       <button type="submit" disabled={isLoading || !code} className="btn-primary w-full disabled:opacity-50">
-        {isLoading ? "Creating..." : "Create Invite Code"}
+        {isLoading ? "Creating" : "Create code"}
       </button>
     </form>
   );

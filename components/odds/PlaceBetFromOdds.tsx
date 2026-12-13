@@ -147,7 +147,7 @@ export function PlaceBetFromOdds({ sport, description, odds, gameStartTime, onCl
 
           {/* Bonus Pick — only shown if there's an active unclaimed bonus bet */}
           {activeBonusBet && (
-            <div className="flex items-start space-x-2 p-3 rounded-xl border border-secondary/30 bg-secondary/5">
+            <div className="flex items-start space-x-2 p-3 rounded-xl border border-line bg-raised">
               <input
                 type="checkbox"
                 id="bonusBetOdds"

@@ -218,7 +218,7 @@ export function HistoricalBetForm({ users }: HistoricalBetFormProps) {
           type="text"
           value={description}
           onChange={(e) => setDescription(e.target.value)}
-          placeholder="e.g., Patrick Mahomes Over 2.5 TD Passes"
+          placeholder="Patrick Mahomes over 2.5 TD passes"
           maxLength={500}
           className="w-full px-4 py-2 bg-background border border-line rounded focus:border-brass focus:outline-none"
           required

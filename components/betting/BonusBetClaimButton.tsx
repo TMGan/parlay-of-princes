@@ -158,7 +158,7 @@ export function BonusBetClaimButton({ bonusBetId, sport, claimed, claimedBet, le
     return (
       <div className="flex items-center gap-2 px-4 py-3 rounded-xl bg-win/10 border border-win/40 text-win font-medium">
         <CheckCircle2 size={18} />
-        You're in
+        You&apos;re in
       </div>
     );
   }

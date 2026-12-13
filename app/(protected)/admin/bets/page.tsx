@@ -64,20 +64,18 @@ export default async function AdminBetsPage() {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-4xl font-medium">
-          Manage Bets
+        <h1 className="text-2xl font-medium tracking-tight">
+          Picks
         </h1>
-        <p className="text-dim mt-2">
-          Week {currentWeek} • Resolve pending bets or add historical entries for past weeks.
+        <p className="mt-1.5 text-sm text-dim">
+          Week {currentWeek} · Settle open picks or add picks for past weeks
         </p>
       </div>
 
       {pendingBets.length === 0 ? (
-        <div className="card text-center py-12">
-          <h2 className="text-2xl font-medium mb-4">No Pending Bets</h2>
-          <p className="text-dim">
-            All bets have been resolved. Check back after users place new bets.
-          </p>
+        <div className="rounded-[14px] border border-dashed border-line-strong px-5 py-6">
+          <p className="font-medium">Nothing to settle</p>
+          <p className="mt-0.5 text-sm text-dim">Every pick so far has a result</p>
         </div>
       ) : (
         <div className="space-y-4">
@@ -86,7 +84,7 @@ export default async function AdminBetsPage() {
               <div className="flex items-start justify-between">
                 <div className="flex-1">
                   <div className="flex items-center space-x-2 mb-2">
-                    <span className="text-sm font-medium text-secondary px-2 py-1 bg-secondary/10 rounded">
+                    <span className="text-sm font-medium text-dim px-2 py-1 bg-raised rounded">
                       {bet.sport}
                     </span>
                     <span className="text-sm text-dim">Week {bet.weekNumber}</span>
@@ -96,7 +94,7 @@ export default async function AdminBetsPage() {
                   </div>
                   <h3 className="font-medium mb-1">{bet.description}</h3>
                   <p className="text-sm text-dim">
-                    {bet.user.username} • {formatOdds(bet.oddsLocked)} •{" "}
+                    {bet.user.username} · {formatOdds(bet.oddsLocked)} •{" "}
                     {formatDateTimeET(bet.gameStartTime)}
                   </p>
                 </div>
@@ -109,14 +107,14 @@ export default async function AdminBetsPage() {
 
       <div className="space-y-4">
         <div>
-          <h2 className="text-xl font-medium">Recently Resolved Bets</h2>
+          <h2 className="text-sm text-dim">Recently settled</h2>
           <p className="text-dim text-sm">Flip outcomes if something was resolved incorrectly.</p>
         </div>
         <ResolvedBetsList bets={resolvedBets} />
       </div>
 
       <div className="card mt-8">
-        <h2 className="text-2xl font-medium mb-6">Add Historical Bet</h2>
+        <h2 className="mb-4 font-medium">Add a pick for a past week</h2>
         <p className="text-dim text-sm mb-6">
           Add bets for past weeks (up to 6 months). Bets are added as PENDING and must be resolved separately.
         </p>

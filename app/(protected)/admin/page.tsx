@@ -1,115 +1,54 @@
-import { requireAdmin } from "@/lib/auth/session";
-import { isSuperAdmin } from "@/lib/auth/permissions";
-import { prisma } from "@/lib/db/client";
-import Link from "next/link";
-import { Users, Key, Trophy, Settings, Shield, Star } from "lucide-react";
+import Link from 'next/link';
+import { ChevronRight } from 'lucide-react';
+import { requireAdmin } from '@/lib/auth/session';
+import { isSuperAdmin } from '@/lib/auth/permissions';
+import { prisma } from '@/lib/db/client';
+import { cn } from '@/lib/utils/cn';
 
 export default async function AdminPage() {
   const admin = await requireAdmin();
+  const superAdmin = isSuperAdmin(admin.email);
 
-  const leagueCount = isSuperAdmin(admin.email)
-    ? await prisma.league.count()
-    : null;
-
-  const stats = await Promise.all([
+  const [userCount, activeInvites, pendingBets, totalBets, leagueCount] = await Promise.all([
     prisma.user.count(),
     prisma.inviteCode.count({ where: { isActive: true } }),
-    prisma.bet.count({ where: { status: "PENDING" } }),
-    prisma.bet.count()
+    prisma.bet.count({ where: { status: 'PENDING' } }),
+    prisma.bet.count(),
+    superAdmin ? prisma.league.count() : Promise.resolve(null),
   ]);
 
-  const [userCount, activeInvites, pendingBets, totalBets] = stats;
-
-  const adminCards = [
-    {
-      title: "Manage Users",
-      description: "View and manage user accounts",
-      icon: Users,
-      href: "/admin/users",
-      stat: `${userCount} users`,
-      color: "text-foreground",
-      bgColor: "bg-raised"
-    },
-    {
-      title: "Invite Codes",
-      description: "Create and manage invite codes",
-      icon: Key,
-      href: "/admin/invites",
-      stat: `${activeInvites} active`,
-      color: "text-secondary",
-      bgColor: "bg-secondary/10"
-    },
-    {
-      title: "Resolve Bets",
-      description: "Mark bets as won, lost, or voided",
-      icon: Trophy,
-      href: "/admin/resolve",
-      stat: `${pendingBets} pending`,
-      color: "text-loss",
-      bgColor: "bg-loss/10"
-    },
-    {
-      title: "Bonus Picks",
-      description: "Create weekly bonus picks for users",
-      icon: Star,
-      href: "/admin/bonus-bets",
-      stat: "Manage picks",
-      color: "text-dim",
-      bgColor: "bg-yellow-400/10"
-    },
-    {
-      title: "Platform Stats",
-      description: "Site-wide analytics and performance",
-      icon: Settings,
-      href: "/admin/settings",
-      stat: `${totalBets} total bets`,
-      color: "text-dim",
-      bgColor: "bg-dim/10"
-    }
+  // Ordered by how often each is needed; the one with work waiting is marked in brass.
+  const rows = [
+    { href: '/admin/resolve', title: 'Resolve picks', count: pendingBets, unit: 'open', urgent: pendingBets > 0 },
+    { href: '/admin/bonus-bets', title: 'Bonus picks', count: null, unit: '' },
+    { href: '/admin/users', title: 'Players', count: userCount, unit: 'accounts' },
+    { href: '/admin/invites', title: 'Invite codes', count: activeInvites, unit: 'active' },
+    ...(superAdmin ? [{ href: '/admin/leagues', title: 'All leagues', count: leagueCount, unit: 'leagues' }] : []),
+    { href: '/admin/settings', title: 'Site stats', count: totalBets, unit: 'picks all time' },
   ];
 
   return (
-    <div className="space-y-8">
-      <div>
-        <h1 className="text-4xl font-medium">
-          Admin Dashboard
-        </h1>
-        <p className="text-dim mt-2">Manage users, bets, and system settings</p>
-      </div>
+    <div className="mx-auto max-w-2xl space-y-6">
+      <header>
+        <p className="font-mono text-xs text-faint">Admin</p>
+        <h1 className="mt-2 text-2xl font-medium tracking-tight">Run the league</h1>
+      </header>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        {isSuperAdmin(admin.email) && (
-          <Link
-            href="/admin/leagues"
-            className="card hover:border-line-strong transition-colors cursor-pointer"
-          >
-            <div className="flex items-center justify-between mb-4">
-              <div className="p-3 rounded-lg bg-raised">
-                <Shield className="text-foreground" size={24} />
-              </div>
-            </div>
-            <h3 className="text-lg font-medium mb-2">All Leagues</h3>
-            <p className="text-dim text-sm mb-3">View and manage all leagues on the site</p>
-            <p className="text-sm font-medium text-soft">{leagueCount} leagues</p>
-          </Link>
-        )}
-        {adminCards.map((card) => (
-          <Link
-            key={card.href}
-            href={card.href}
-            className="card hover:border-line-strong transition-colors cursor-pointer"
-          >
-            <div className="flex items-center justify-between mb-4">
-              <div className={`p-3 rounded-lg ${card.bgColor}`}>
-                <card.icon className={card.color} size={24} />
-              </div>
-            </div>
-            <h3 className="text-lg font-medium mb-2">{card.title}</h3>
-            <p className="text-dim text-sm mb-3">{card.description}</p>
-            <p className="text-sm font-medium text-soft">{card.stat}</p>
-          </Link>
+      <ul className="divide-y divide-line overflow-hidden rounded-[14px] border border-line bg-muted">
+        {rows.map((r) => (
+          <li key={r.href}>
+            <Link href={r.href} className="flex items-center gap-4 px-4 py-3.5 transition-colors hover:bg-raised">
+              <span className="flex-1 text-[15px]">{r.title}</span>
+              {r.count !== null && (
+                <span className={cn('font-mono text-sm tabular-nums', 'urgent' in r && r.urgent ? 'text-brass' : 'text-dim')}>
+                  {r.count.toLocaleString()} <span className="text-xs text-faint">{r.unit}</span>
+                </span>
+              )}
+              <ChevronRight size={16} strokeWidth={1.5} className="shrink-0 text-faint" />
+            </Link>
+          </li>
         ))}
-      </div>
+      </ul>
     </div>
   );
 }

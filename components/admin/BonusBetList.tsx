@@ -105,7 +105,7 @@ export function BonusBetList({ bonusBets }: Props) {
   if (bonusBets.length === 0) {
     return (
       <p className="text-dim text-sm py-4">
-        No bonus picks created yet. Create one above to make it available to users.
+        No bonus events yet
       </p>
     );
   }
@@ -120,19 +120,19 @@ export function BonusBetList({ bonusBets }: Props) {
         const isEditing = editingId === bet.id;
 
         return (
-          <div key={bet.id} className="p-4 bg-background rounded border border-line space-y-3">
+          <div key={bet.id} className="space-y-3 rounded-[14px] border border-line bg-muted p-4">
             {/* Header row */}
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-center gap-2 flex-wrap">
                 <span className="font-medium">{bet.name}</span>
                 {isActive && (
-                  <span className="text-xs px-2 py-0.5 rounded-lg bg-win/10 text-win">Active</span>
+                  <span className="flex items-center gap-1.5 font-mono text-xs text-foreground"><span className="h-1.5 w-1.5 rounded-full bg-brass" aria-hidden="true" />open</span>
                 )}
                 {isExpired && (
-                  <span className="text-xs px-2 py-0.5 rounded-lg bg-raised-strong text-dim">Expired</span>
+                  <span className="font-mono text-xs text-faint">closed</span>
                 )}
                 {!isActive && !isExpired && (
-                  <span className="text-xs px-2 py-0.5 rounded-lg bg-raised text-dim">Upcoming</span>
+                  <span className="font-mono text-xs text-dim">upcoming</span>
                 )}
               </div>
               <div className="flex items-center gap-1 shrink-0">
