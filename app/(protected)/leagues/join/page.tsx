@@ -55,80 +55,69 @@ function JoinLeagueForm() {
   };
 
   return (
-    <div className="max-w-2xl mx-auto space-y-8">
-      <div>
-        <h1 className="text-4xl font-medium">
-          Join a League
-        </h1>
-        <p className="text-dim mt-2">Enter the join code to join an existing league</p>
-      </div>
+    <div className="mx-auto max-w-md space-y-8">
+      <header>
+        <h1 className="text-2xl font-medium tracking-tight">Join a league</h1>
+        <p className="mt-1.5 text-sm text-dim">Ask the league admin for its six-letter code</p>
+      </header>
 
-      <form onSubmit={handleSubmit} className="card space-y-6">
+      <form onSubmit={handleSubmit} className="space-y-6">
         {error && (
-          <div className="bg-loss/10 border border-loss/40 text-loss px-4 py-3 rounded text-sm" role="alert">
+          <div className="rounded-lg border border-loss/40 px-4 py-3 text-sm text-loss" role="alert">
             {error}
           </div>
         )}
         {successMessage && (
-          <div className="bg-win/10 border border-win/40 text-win px-4 py-3 rounded text-sm" role="status">
+          <div className="rounded-lg border border-win/40 px-4 py-3 text-sm text-win" role="status">
             {successMessage}
           </div>
         )}
 
         <div>
-          <label htmlFor="joinCode" className="block text-sm font-medium mb-2">
-            Join Code <span className="text-loss">*</span>
+          <label htmlFor="joinCode" className="mb-1.5 block text-sm text-dim">
+            Join code
           </label>
           <input
             id="joinCode"
             type="text"
             value={joinCode}
             onChange={(e) => setJoinCode(e.target.value.toUpperCase())}
-            placeholder="e.g., ABC123"
+            placeholder="ABC123"
             maxLength={10}
-            className="w-full px-4 py-2 bg-background border border-line rounded focus:border-brass focus:outline-none text-center text-2xl font-mono"
+            className="input h-14 w-full text-center font-mono text-2xl tracking-[0.3em]"
             required
             aria-required="true"
           />
-          <p className="text-xs text-faint mt-2 text-center">
-            Ask the league admin for the join code
-          </p>
         </div>
 
-        <div className="flex items-center justify-between pt-4 border-t border-line">
+        <div className="flex items-center justify-end gap-2 pt-2">
           <button
             type="button"
             onClick={() => router.back()}
-            className="text-dim hover:text-foreground transition-colors"
+            className="h-10 rounded-lg px-4 text-sm text-dim transition-colors hover:text-foreground"
           >
             Cancel
           </button>
           <button
             type="submit"
             disabled={isSubmitting || joinCode.trim().length < 6}
-            className="btn-primary px-8 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="btn-primary h-10 px-5 disabled:cursor-not-allowed disabled:opacity-50"
           >
             {isSubmitting ? (
               <span className="flex items-center gap-2">
                 <Loader2 className="animate-spin" size={16} />
-                Joining...
+                Joining
               </span>
             ) : (
-              'Join League'
+              'Join'
             )}
           </button>
         </div>
       </form>
 
-      <div className="card bg-background-light/50 p-6">
-        <h3 className="text-sm font-medium mb-3">How to Join</h3>
-        <ol className="text-sm text-dim space-y-1.5 list-decimal list-inside">
-          <li>Get the join code from the league admin</li>
-          <li>Enter it above and click &quot;Join League&quot;</li>
-          <li>If it&apos;s a public league, you&apos;re in immediately</li>
-          <li>If it&apos;s a private league, wait for admin approval</li>
-        </ol>
-      </div>
+      <p className="text-xs leading-relaxed text-faint">
+        Public leagues let you straight in. Private ones send the admin a request first.
+      </p>
     </div>
   );
 }

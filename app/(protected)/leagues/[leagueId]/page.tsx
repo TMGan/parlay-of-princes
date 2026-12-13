@@ -1,86 +1,78 @@
-import { redirect } from 'next/navigation';
-import { requireAuth } from '@/lib/auth/session';
-import {
-  getLeagueWithMembers,
-  isLeagueMember,
-  isLeagueAdmin,
-  getLeagueLeaderboard,
-} from '@/lib/db/queries';
-import { getLeagueActivity, getLeagueMemberBetsForWeek } from '@/lib/db/league-queries';
-import { getWeekNumber, formatWeekRange } from '@/lib/utils/format';
-import { LeagueActivityFeed } from '@/components/leagues/LeagueActivityFeed';
-import { LeagueOverview } from '@/components/leagues/LeagueOverview';
-import { LeagueLeaderboard } from '@/components/leagues/LeagueLeaderboard';
-import { LeagueWeeklyPicks } from '@/components/leagues/LeagueWeeklyPicks';
-import { LeagueChat } from '@/components/leagues/LeagueChat';
-import { LeagueAdminPanel } from '@/components/leagues/LeagueAdminPanel';
-import { ChatErrorBoundary } from '@/components/error-boundary/ChatErrorBoundary';
+import { redirect } from "next/navigation";
+import { requireAuth } from "@/lib/auth/session";
+import { getLeagueWithMembers, isLeagueMember, isLeagueAdmin } from "@/lib/db/queries";
+import { getLeagueActivity, getLeagueMemberBetsForWeek } from "@/lib/db/league-queries";
+import { getWeekNumber, formatWeekRange } from "@/lib/utils/format";
+import { getStandingsRows } from "@/lib/leagues/standings";
+import { LeagueActivityFeed } from "@/components/leagues/LeagueActivityFeed";
+import { LeagueOverview } from "@/components/leagues/LeagueOverview";
+import { StandingsTable } from "@/components/leagues/StandingsTable";
+import { LeagueWeeklyPicks } from "@/components/leagues/LeagueWeeklyPicks";
+import { LeagueChat } from "@/components/leagues/LeagueChat";
+import { LeagueAdminPanel } from "@/components/leagues/LeagueAdminPanel";
+import { ChatErrorBoundary } from "@/components/error-boundary/ChatErrorBoundary";
 
-export default async function LeaguePage({
-  params,
-}: {
-  params: Promise<{ leagueId: string }>;
-}) {
+export default async function LeaguePage({ params }: { params: Promise<{ leagueId: string }> }) {
   const user = await requireAuth();
   const { leagueId } = await params;
 
   const isMember = await isLeagueMember(leagueId, user.id);
   if (!isMember) {
-    redirect('/leagues/join');
+    redirect("/leagues/join");
   }
 
   const now = new Date();
   const currentWeek = getWeekNumber(now);
   const weekRange = formatWeekRange(currentWeek, now);
 
-  const [league, leaderboard, userIsAdmin, activities, weeklyPicks] = await Promise.all([
+  const [league, standings, userIsAdmin, activities, weeklyPicks] = await Promise.all([
     getLeagueWithMembers(leagueId),
-    getLeagueLeaderboard(leagueId),
+    getStandingsRows(leagueId, currentWeek),
     isLeagueAdmin(leagueId, user.id),
     getLeagueActivity(leagueId).catch(() => []),
     getLeagueMemberBetsForWeek(leagueId, currentWeek).catch(() => []),
   ]);
 
   if (!league) {
-    redirect('/dashboard');
+    redirect("/dashboard");
   }
 
   return (
-    <div className="space-y-8">
-      {userIsAdmin && <LeagueAdminPanel leagueId={leagueId} />}
+    <div className="space-y-10">
       <LeagueOverview league={league} currentUserId={user.id} />
+      {userIsAdmin && <LeagueAdminPanel leagueId={leagueId} />}
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        <div className="lg:col-span-2 space-y-6">
-          <LeagueLeaderboard leaderboard={leaderboard} currentUserId={user.id} />
-
-          {/* Week's picks — everyone's bets in the league */}
-          <div className="space-y-3">
-            <div className="flex items-center justify-between">
-              <h2 className="text-2xl font-medium">Week {currentWeek} Picks <span className="text-sm font-normal text-dim">({weekRange})</span></h2>
-              <p className="text-sm text-dim">{weeklyPicks.length} bet{weeklyPicks.length !== 1 ? 's' : ''} placed</p>
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-8 xl:grid-cols-[minmax(0,1fr)_22rem]">
+        <div className="min-w-0">
+          <section aria-labelledby="week-picks">
+            <div className="mb-3 flex items-baseline justify-between gap-4">
+              <h2 id="week-picks" className="text-sm text-dim">
+                Week {currentWeek} picks{" "}
+                <span className="font-mono text-xs text-faint">{weekRange}</span>
+              </h2>
+              <span className="font-mono text-xs text-faint">{weeklyPicks.length} placed</span>
             </div>
-            <div className="card">
-              <LeagueWeeklyPicks
-                bets={weeklyPicks}
-                currentUserId={user.id}
-              />
-            </div>
-          </div>
-
-          <LeagueActivityFeed activities={activities} />
+            <LeagueWeeklyPicks bets={weeklyPicks} currentUserId={user.id} />
+          </section>
         </div>
 
-        <div className="lg:col-span-1">
+        <div className="min-w-0">
           <ChatErrorBoundary>
-            <LeagueChat
-              leagueId={leagueId}
-              currentUserId={user.id}
-              isLeagueAdmin={userIsAdmin}
-            />
+            <LeagueChat leagueId={leagueId} currentUserId={user.id} isLeagueAdmin={userIsAdmin} />
           </ChatErrorBoundary>
         </div>
       </div>
+
+      <section aria-labelledby="league-standings">
+        <div className="mb-3">
+          <h2 id="league-standings" className="text-sm text-dim">
+            Standings
+          </h2>
+        </div>
+        <StandingsTable rows={standings.rows} meId={user.id} formWeeks={standings.formWeeks} />
+      </section>
+
+      <LeagueActivityFeed activities={activities} />
     </div>
   );
 }

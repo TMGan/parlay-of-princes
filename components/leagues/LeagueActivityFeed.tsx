@@ -1,4 +1,3 @@
-import { Activity } from 'lucide-react';
 
 interface ActivityItem {
   id: string;
@@ -31,29 +30,26 @@ function timeAgo(date: Date) {
 
 export function LeagueActivityFeed({ activities }: { activities: ActivityItem[] }) {
   return (
-    <div className="card space-y-4">
-      <h2 className="text-lg font-medium flex items-center gap-2">
-        <Activity size={18} className="text-dim" />
-        Recent Activity
+    <section aria-labelledby="league-activity">
+      <h2 id="league-activity" className="mb-3 text-sm text-dim">
+        Recent activity
       </h2>
 
       {activities.length === 0 ? (
-        <div className="text-center py-8">
-          <p className="text-faint text-sm">Results and new members show up here</p>
-        </div>
+        <p className="text-sm text-faint">Results and new members show up here</p>
       ) : (
-        <div className="space-y-2 max-h-80 overflow-y-auto pr-1">
+        <ul className="max-h-80 divide-y divide-line overflow-y-auto border-y border-line">
           {activities.map((a) => (
-            <div key={a.id} className="flex items-start gap-3 p-3 rounded-lg bg-background hover:bg-background/80 transition-colors">
+            <li key={a.id} className="flex items-start gap-3 py-2.5">
               <span className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${TYPE_DOT[a.type] ?? 'bg-faint'}`} aria-hidden="true" />
               <div className="flex-1 min-w-0">
                 <p className="text-sm">{a.message}</p>
               </div>
-              <span className="text-xs text-faint flex-shrink-0">{timeAgo(a.createdAt)}</span>
-            </div>
+              <span className="shrink-0 font-mono text-xs text-faint">{timeAgo(a.createdAt)}</span>
+            </li>
           ))}
-        </div>
+        </ul>
       )}
-    </div>
+    </section>
   );
 }

@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Users, Crown, Copy, Check } from 'lucide-react';
+import { Copy, Check, Link2 } from 'lucide-react';
 import type { getLeagueWithMembers } from '@/lib/db/league-queries';
 
 type League = NonNullable<Awaited<ReturnType<typeof getLeagueWithMembers>>>;
@@ -11,112 +11,51 @@ interface LeagueOverviewProps {
   currentUserId: string;
 }
 
+/** League page header: name, who runs it, how full it is, and the two ways to invite someone. */
 export function LeagueOverview({ league, currentUserId }: LeagueOverviewProps) {
-  const [copied, setCopied] = useState(false);
+  const [copied, setCopied] = useState<'code' | 'link' | null>(null);
 
   const activeMemberCount = league.members.filter((m) => m.status === 'ACTIVE').length;
-  const myMembership = league.members.find(
-    (m) => m.userId === currentUserId && m.status === 'ACTIVE'
-  );
-  const isAdmin = myMembership?.role === 'ADMIN';
+  const isAdmin = league.members.some((m) => m.userId === currentUserId && m.status === 'ACTIVE' && m.role === 'ADMIN');
 
-  const copyJoinCode = () => {
-    navigator.clipboard.writeText(league.joinCode);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-  };
-
-  const copyInviteLink = () => {
-    const url = `${window.location.origin}/leagues/join?code=${league.joinCode}`;
-    navigator.clipboard.writeText(url);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+  const copy = (what: 'code' | 'link') => {
+    const text = what === 'code' ? league.joinCode : `${window.location.origin}/leagues/join?code=${league.joinCode}`;
+    void navigator.clipboard.writeText(text);
+    setCopied(what);
+    setTimeout(() => setCopied(null), 2000);
   };
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-4xl font-medium">
-          {league.name}
-        </h1>
-        {league.description && (
-          <p className="text-dim mt-2">{league.description}</p>
-        )}
-        <div className="flex items-center space-x-4 mt-4 text-sm text-dim">
-          <span>Created by {league.creator.username}</span>
-          <span>•</span>
-          <span>{league.isPublic ? 'Public' : 'Private'} League</span>
-        </div>
+    <header className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
+      <div className="min-w-0">
+        <p className="font-mono text-xs text-faint">
+          {league.isPublic ? 'Public' : 'Private'} · {activeMemberCount} of {league.maxMembers} seats · run by{' '}
+          {league.creator.username}
+          {isAdmin && ' · you\u2019re an admin'}
+        </p>
+        <h1 className="mt-2 text-2xl font-medium tracking-tight">{league.name}</h1>
+        {league.description && <p className="mt-1.5 max-w-xl text-sm text-dim">{league.description}</p>}
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className="card bg-raised border-line-hover">
-          <div className="flex items-center space-x-3">
-            <div className="p-3 bg-raised rounded-lg">
-              <Users className="text-foreground" size={24} />
-            </div>
-            <div>
-              <p className="text-sm text-dim">Members</p>
-              <p className="text-2xl font-medium">
-                {activeMemberCount}/{league.maxMembers}
-              </p>
-            </div>
-          </div>
-        </div>
-
-        <div className="card bg-secondary/5 border-secondary/20">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm text-dim mb-1">Join Code</p>
-              <p className="text-2xl font-medium font-mono">
-                {league.joinCode}
-              </p>
-            </div>
-            <button
-              onClick={copyJoinCode}
-              className="p-2 hover:bg-secondary/10 rounded transition-colors"
-              title="Copy join code"
-              aria-label="Copy join code"
-            >
-              {copied ? (
-                <Check className="text-win" size={20} />
-              ) : (
-                <Copy className="text-dim" size={20} />
-              )}
-            </button>
-          </div>
-        </div>
-
-        <div className="card bg-background-light">
-          <div className="flex items-center space-x-3">
-            <div className={`p-3 rounded-lg ${isAdmin ? 'bg-secondary/20' : 'bg-raised-strong'}`}>
-              {isAdmin ? (
-                <Crown className="text-secondary" size={24} />
-              ) : (
-                <Users className="text-dim" size={24} />
-              )}
-            </div>
-            <div>
-              <p className="text-sm text-dim">Your Role</p>
-              <p className="text-xl font-medium">{isAdmin ? 'Admin' : 'Member'}</p>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div className="card bg-background-light/50 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div>
-          <p className="text-sm font-medium">Invite friends</p>
-          <p className="text-xs text-dim mt-0.5">Share the link or code <span className="font-mono text-secondary">{league.joinCode}</span></p>
-        </div>
+      <div className="flex shrink-0 items-center gap-2">
         <button
-          onClick={copyInviteLink}
-          className="flex items-center gap-2 px-4 py-2 bg-raised hover:bg-raised border border-line-hover text-foreground rounded-lg text-sm font-medium transition-colors"
+          type="button"
+          onClick={() => copy('code')}
+          aria-label="Copy join code"
+          className="inline-flex h-9 items-center gap-2 rounded-lg border border-line px-3 font-mono text-sm tracking-wider transition-colors hover:border-line-hover"
         >
-          {copied ? <Check size={16} /> : <Copy size={16} />}
-          {copied ? 'Copied' : 'Copy invite link'}
+          {league.joinCode}
+          {copied === 'code' ? (
+            <Check size={14} strokeWidth={1.5} className="text-win" />
+          ) : (
+            <Copy size={14} strokeWidth={1.5} className="text-faint" />
+          )}
+        </button>
+        <button type="button" onClick={() => copy('link')} className="btn-secondary h-9 gap-2 px-3 text-sm">
+          {copied === 'link' ? <Check size={14} strokeWidth={1.5} /> : <Link2 size={14} strokeWidth={1.5} />}
+          {copied === 'link' ? 'Copied' : 'Invite link'}
         </button>
       </div>
-    </div>
+    </header>
   );
 }

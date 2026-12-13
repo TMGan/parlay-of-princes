@@ -9,13 +9,11 @@ export default async function OddsPage() {
   }
 
   return (
-    <div className="space-y-8">
-      <div>
-        <h1 className="text-4xl font-medium">
-          Browse Live Odds
-        </h1>
-        <p className="text-dim mt-2">Find props and place bets with real-time odds</p>
-      </div>
+    <div className="mx-auto max-w-5xl space-y-6">
+      <header>
+        <p className="font-mono text-xs text-faint">Plus-money lines and player props</p>
+        <h1 className="mt-2 text-2xl font-medium tracking-tight">Odds</h1>
+      </header>
 
       <OddsBrowser userId={user.id} />
     </div>

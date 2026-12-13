@@ -65,111 +65,108 @@ export default function CreateLeaguePage() {
   };
 
   return (
-    <div className="max-w-2xl mx-auto space-y-8">
-      <div>
-        <h1 className="text-4xl font-medium">
-          Create a League
-        </h1>
-        <p className="text-dim mt-2">Start your own competition and invite friends</p>
-      </div>
+    <div className="mx-auto max-w-md space-y-8">
+      <header>
+        <h1 className="text-2xl font-medium tracking-tight">Create a league</h1>
+        <p className="mt-1.5 text-sm text-dim">You get a join code to send to friends</p>
+      </header>
 
-      <form onSubmit={handleSubmit} className="card space-y-6">
+      <form onSubmit={handleSubmit} className="space-y-6">
         {error && (
-          <div className="bg-loss/10 border border-loss/40 text-loss px-4 py-3 rounded text-sm" role="alert">
+          <div className="rounded-lg border border-loss/40 px-4 py-3 text-sm text-loss" role="alert">
             {error}
           </div>
         )}
 
         <div>
-          <label htmlFor="name" className="block text-sm font-medium mb-2">
-            League Name <span className="text-loss">*</span>
+          <label htmlFor="name" className="mb-1.5 block text-sm text-dim">
+            Name
           </label>
           <input
             id="name"
             type="text"
             value={form.name}
             onChange={(e) => updateForm({ name: e.target.value })}
-            placeholder="e.g., Work Squad, College Friends"
+            placeholder="Sunday regulars"
             maxLength={50}
-            className="w-full px-4 py-2 bg-background border border-line rounded focus:border-brass focus:outline-none"
+            className="input w-full"
             required
             aria-required="true"
           />
-          <p className="text-xs text-faint mt-1">{form.name.length}/50 characters</p>
+          <p className="mt-1 text-right font-mono text-[11px] text-faint">{form.name.length}/50</p>
         </div>
 
         <div>
-          <label htmlFor="description" className="block text-sm font-medium mb-2">
-            Description (Optional)
+          <label htmlFor="description" className="mb-1.5 block text-sm text-dim">
+            Description <span className="text-faint">optional</span>
           </label>
           <textarea
             id="description"
             value={form.description}
             onChange={(e) => updateForm({ description: e.target.value })}
-            placeholder="Tell others what this league is about..."
+            placeholder="House rules, rivalries, inside jokes"
             rows={3}
             maxLength={200}
-            className="w-full px-4 py-2 bg-background border border-line rounded focus:border-brass focus:outline-none resize-none"
+            className="input w-full resize-none"
           />
-          <p className="text-xs text-faint mt-1">{form.description.length}/200 characters</p>
+          <p className="mt-1 text-right font-mono text-[11px] text-faint">{form.description.length}/200</p>
         </div>
 
         <div>
-          <label htmlFor="maxMembers" className="block text-sm font-medium mb-2">
-            Maximum Members
+          <label htmlFor="maxMembers" className="mb-1.5 block text-sm text-dim">
+            Seats
           </label>
           <select
             id="maxMembers"
             value={form.maxMembers}
             onChange={(e) => updateForm({ maxMembers: parseInt(e.target.value) })}
-            className="w-full px-4 py-2 bg-background border border-line rounded focus:border-brass focus:outline-none"
+            className="input w-full"
           >
             {[5, 10, 15, 20, 25, 30].map((n) => (
               <option key={n} value={n}>
-                {n} members
+                {n} players
               </option>
             ))}
           </select>
         </div>
 
         <div>
-          <label className="flex items-start space-x-3 cursor-pointer">
+          <label className="flex cursor-pointer items-start gap-3">
             <input
               type="checkbox"
               checked={form.isPublic}
               onChange={(e) => updateForm({ isPublic: e.target.checked })}
-              className="mt-1"
+              className="mt-1 accent-[var(--brass)]"
             />
             <div>
-              <span className="text-sm font-medium">Public League</span>
+              <span className="text-sm">Public</span>
               <p className="text-xs text-dim mt-1">
-                Anyone with the join code can join immediately. If unchecked, you must approve
-                join requests.
+                Anyone with the code gets straight in. Leave it off to approve each request.
               </p>
             </div>
           </label>
         </div>
 
-        <div className="flex items-center justify-between pt-4 border-t border-line">
+        <div className="flex items-center justify-end gap-2 pt-2">
           <button
             type="button"
             onClick={() => router.back()}
-            className="text-dim hover:text-foreground transition-colors"
+            className="h-10 rounded-lg px-4 text-sm text-dim transition-colors hover:text-foreground"
           >
             Cancel
           </button>
           <button
             type="submit"
             disabled={isSubmitting || form.name.trim().length < 3}
-            className="btn-primary px-8 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="btn-primary h-10 px-5 disabled:cursor-not-allowed disabled:opacity-50"
           >
             {isSubmitting ? (
               <span className="flex items-center gap-2">
                 <Loader2 className="animate-spin" size={16} />
-                Creating...
+                Creating
               </span>
             ) : (
-              'Create League'
+              'Create league'
             )}
           </button>
         </div>

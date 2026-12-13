@@ -1,84 +1,45 @@
 import Link from 'next/link';
-import { Users, Plus, Key } from 'lucide-react';
+import { ChevronRight, KeyRound, Plus } from 'lucide-react';
+
+const paths = [
+  {
+    href: '/leagues/join',
+    icon: KeyRound,
+    title: 'Join with a code',
+    body: 'A friend runs the league and sends you a six-letter code',
+  },
+  {
+    href: '/leagues/create',
+    icon: Plus,
+    title: 'Start your own',
+    body: 'You run it, set the seats and send the code around',
+  },
+];
 
 export default function LeagueOnboardingPage() {
   return (
-    <div className="max-w-4xl mx-auto space-y-8">
-      <div className="text-center space-y-4">
-        <h1 className="text-5xl font-medium">
-          Welcome to Parlay of Princes!
-        </h1>
-        <p className="text-xl text-dim">Join or create a league to start competing</p>
-      </div>
+    <div className="mx-auto max-w-md space-y-8 py-4 md:py-12">
+      <header>
+        <h1 className="text-2xl font-medium tracking-tight">Find your league</h1>
+        <p className="mt-1.5 text-sm text-dim">
+          Your picks count in every league you join. Each one has its own standings and chat.
+        </p>
+      </header>
 
-      <div className="card bg-raised border-line-hover p-8">
-        <div className="flex items-start space-x-4">
-          <div className="p-3 bg-raised rounded-lg shrink-0">
-            <Users className="text-foreground" size={32} />
-          </div>
-          <div>
-            <h2 className="text-xl font-medium mb-2">Why Leagues?</h2>
-            <p className="text-dim">
-              Leagues let you compete with friends, family, or coworkers in separate groups.
-              Your bets count in all leagues you join, but each league has its own leaderboard
-              and chat. Join multiple leagues to compete against different groups!
-            </p>
-          </div>
-        </div>
-      </div>
-
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <Link
-          href="/leagues/create"
-          className="card hover:border-line-strong transition-colors p-8 text-center"
-        >
-          <div className="flex flex-col items-center space-y-4">
-            <div className="p-4 bg-raised rounded-full">
-              <Plus className="text-foreground" size={40} />
-            </div>
-            <div>
-              <h3 className="text-2xl font-medium mb-2">Create a League</h3>
-              <p className="text-dim">Start your own competition and invite friends</p>
-            </div>
-            <span className="btn-primary">Get Started</span>
-          </div>
-        </Link>
-
-        <Link
-          href="/leagues/join"
-          className="card hover:border-secondary transition-colors p-8 text-center"
-        >
-          <div className="flex flex-col items-center space-y-4">
-            <div className="p-4 bg-secondary/20 rounded-full">
-              <Key className="text-secondary" size={40} />
-            </div>
-            <div>
-              <h3 className="text-2xl font-medium mb-2">Join a League</h3>
-              <p className="text-dim">Enter a join code to join an existing league</p>
-            </div>
-            <span className="btn-secondary">Join Now</span>
-          </div>
-        </Link>
-      </div>
-
-      <div className="card p-8 space-y-6">
-        <h2 className="text-2xl font-medium text-center">How It Works</h2>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {[
-            { step: 1, title: 'Join or Create', desc: 'Create your own league or join one with a code' },
-            { step: 2, title: 'Place Bets', desc: 'Pick your 4 best bets each week' },
-            { step: 3, title: 'Compete', desc: 'Climb the leaderboard and trash talk in chat' },
-          ].map(({ step, title, desc }) => (
-            <div key={step} className="text-center">
-              <div className="w-12 h-12 bg-raised rounded-full flex items-center justify-center mx-auto mb-3 text-xl font-medium text-foreground">
-                {step}
-              </div>
-              <h3 className="font-medium mb-2">{title}</h3>
-              <p className="text-sm text-dim">{desc}</p>
-            </div>
-          ))}
-        </div>
-      </div>
+      <ul className="divide-y divide-line overflow-hidden rounded-[14px] border border-line bg-muted">
+        {paths.map(({ href, icon: Icon, title, body }) => (
+          <li key={href}>
+            <Link href={href} className="flex items-center gap-4 px-4 py-4 transition-colors hover:bg-raised">
+              <Icon size={18} strokeWidth={1.5} className="shrink-0 text-dim" />
+              <span className="min-w-0 flex-1">
+                <span className="block font-medium">{title}</span>
+                <span className="mt-0.5 block text-sm text-dim">{body}</span>
+              </span>
+              <ChevronRight size={16} strokeWidth={1.5} className="shrink-0 text-faint" />
+            </Link>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }

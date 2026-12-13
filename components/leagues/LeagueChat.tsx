@@ -127,19 +127,17 @@ export function LeagueChat({ leagueId, currentUserId, isLeagueAdmin }: LeagueCha
   };
 
   return (
-    <div className="card p-0 flex flex-col h-[600px]">
+    <div className="flex h-[560px] flex-col overflow-hidden rounded-[14px] border border-line bg-muted">
       {/* Header */}
-      <div className="border-b border-line px-6 py-4 shrink-0">
-        <h2 className="text-xl font-medium">League Chat</h2>
-        <p className="text-sm text-dim">
-          {messages.length} message{messages.length !== 1 ? 's' : ''}
-        </p>
+      <div className="flex shrink-0 items-baseline justify-between border-b border-line px-4 py-3">
+        <h2 className="text-sm font-medium">Chat</h2>
+        <span className="font-mono text-xs text-faint">{messages.length}</span>
       </div>
 
       {/* Messages */}
-      <div ref={messagesContainerRef} className="flex-1 overflow-y-auto px-6 py-4 space-y-4 min-h-0">
+      <div ref={messagesContainerRef} className="min-h-0 flex-1 space-y-4 overflow-y-auto px-4 py-4">
         {isLoading ? (
-          <div className="text-center text-dim py-8">Loading messages...</div>
+          <p className="py-8 text-center text-sm text-faint">Loading</p>
         ) : error && messages.length === 0 ? (
           <div className="text-center py-8">
             <p className="text-loss mb-2">{error}</p>
@@ -148,9 +146,7 @@ export function LeagueChat({ leagueId, currentUserId, isLeagueAdmin }: LeagueCha
             </button>
           </div>
         ) : messages.length === 0 ? (
-          <div className="text-center text-dim py-8">
-            No messages yet
-          </div>
+          <p className="py-8 text-center text-sm text-faint">No messages yet</p>
         ) : (
           messages.map((message) => {
             const isOwnMessage = message.user.id === currentUserId;
@@ -161,7 +157,7 @@ export function LeagueChat({ leagueId, currentUserId, isLeagueAdmin }: LeagueCha
                 key={message.id}
                 className={`flex items-start gap-3 ${isOwnMessage ? 'flex-row-reverse' : ''}`}
               >
-                <div className="shrink-0 w-9 h-9 rounded-full bg-raised-strong border border-line flex items-center justify-center text-foreground text-sm font-medium">
+                <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-line bg-raised-strong text-xs text-soft">
                   {(message.user.username[0] ?? '?').toUpperCase()}
                 </div>
 
@@ -172,14 +168,14 @@ export function LeagueChat({ leagueId, currentUserId, isLeagueAdmin }: LeagueCha
                     }`}
                   >
                     <span className="text-sm font-medium">{message.user.username}</span>
-                    <span className="text-xs text-faint shrink-0">
+                    <span className="shrink-0 font-mono text-[11px] text-faint">
                       {formatDistanceToNow(new Date(message.createdAt), { addSuffix: true })}
                     </span>
                   </div>
 
                   <div
-                    className={`inline-block px-4 py-2 rounded-lg max-w-[85%] ${
-                      isOwnMessage ? 'bg-raised' : 'bg-background-light'
+                    className={`inline-block max-w-[85%] rounded-xl px-3 py-2 text-left ${
+                      isOwnMessage ? 'bg-raised-strong' : 'bg-raised'
                     }`}
                   >
                     <p className="text-sm whitespace-pre-wrap break-words">{message.content}</p>
@@ -188,10 +184,10 @@ export function LeagueChat({ leagueId, currentUserId, isLeagueAdmin }: LeagueCha
                   {canDelete && (
                     <button
                       onClick={() => handleDelete(message.id)}
-                      className="text-xs text-ghost hover:text-loss transition-colors mt-1 inline-flex items-center gap-1"
+                      className="mt-1 inline-flex items-center gap-1 text-xs text-ghost transition-colors hover:text-loss"
                       aria-label="Delete message"
                     >
-                      <Trash2 size={12} />
+                      <Trash2 size={12} strokeWidth={1.5} />
                       Delete
                     </button>
                   )}
@@ -204,7 +200,7 @@ export function LeagueChat({ leagueId, currentUserId, isLeagueAdmin }: LeagueCha
       </div>
 
       {/* Input */}
-      <form onSubmit={handleSubmit} className="border-t border-line px-6 py-4 shrink-0">
+      <form onSubmit={handleSubmit} className="shrink-0 border-t border-line px-3 py-3">
         <div className="flex items-end gap-2">
           <div className="relative">
             <button
@@ -213,7 +209,7 @@ export function LeagueChat({ leagueId, currentUserId, isLeagueAdmin }: LeagueCha
               className="p-2 hover:bg-background-light rounded transition-colors"
               aria-label="Insert emoji"
             >
-              <Smile size={20} className="text-dim" />
+              <Smile size={16} strokeWidth={1.5} className="text-dim" />
             </button>
 
             {showEmojiPicker && (
@@ -251,30 +247,30 @@ export function LeagueChat({ leagueId, currentUserId, isLeagueAdmin }: LeagueCha
             value={newMessage}
             onChange={(e) => setNewMessage(e.target.value)}
             onKeyDown={handleKeyDown}
-            placeholder="Type a message… (Enter to send, Shift+Enter for new line)"
+            placeholder="Message"
             maxLength={MAX_MESSAGE_LENGTH}
-            rows={2}
-            className="flex-1 px-4 py-2 bg-background border border-line rounded focus:border-brass focus:outline-none resize-none text-sm"
+            rows={1}
+            className="input min-h-9 flex-1 resize-none py-2 text-sm"
             aria-label="Message input"
           />
 
           <button
             type="submit"
             disabled={!newMessage.trim() || isSending}
-            className="btn-primary p-2.5 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="btn-primary h-9 w-9 shrink-0 p-0 disabled:cursor-not-allowed disabled:opacity-50"
             aria-label="Send message"
           >
             {isSending ? (
-              <span className="block w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+              <span className="block h-4 w-4 animate-spin rounded-full border-2 border-ink/30 border-t-ink" />
             ) : (
-              <Send size={20} />
+              <Send size={16} strokeWidth={1.5} />
             )}
           </button>
         </div>
 
         <div className="flex items-center justify-between mt-1.5">
-          <p className="text-xs text-ghost">
-            {newMessage.length}/{MAX_MESSAGE_LENGTH}
+          <p className="font-mono text-[11px] text-ghost">
+            {newMessage.length > MAX_MESSAGE_LENGTH * 0.8 ? `${newMessage.length}/${MAX_MESSAGE_LENGTH}` : ''}
           </p>
           {error && (
             <p className="text-xs text-loss" role="alert">
