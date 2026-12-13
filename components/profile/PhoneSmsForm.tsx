@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Loader2, ChevronDown, ChevronUp, CheckCircle, Smartphone } from 'lucide-react';
+import { Loader2, ChevronDown, ChevronUp, CheckCircle } from 'lucide-react';
 
 interface PhoneSmsFormProps {
   currentPhone: string | null;
@@ -63,23 +63,20 @@ export function PhoneSmsForm({ currentPhone, currentOptIn }: PhoneSmsFormProps) 
     : 'No phone number saved';
 
   return (
-    <div className="border border-line rounded-lg overflow-hidden">
+    <div>
       <button
         type="button"
         onClick={toggle}
-        className="w-full flex items-center justify-between px-4 py-3 text-left hover:bg-white/5 transition-colors"
+        className="flex w-full items-center justify-between px-4 py-3 text-left transition-colors hover:bg-raised"
       >
-        <div className="flex items-center gap-3">
-          <Smartphone size={16} className="text-dim shrink-0" />
-          <div>
-            <p className="font-medium">SMS Notifications</p>
-            <p className="text-sm text-dim">{statusLine}</p>
-          </div>
+        <div>
+          <p className="text-sm">Text alerts</p>
+          <p className="font-mono text-xs text-faint">{statusLine}</p>
         </div>
         {isOpen ? (
-          <ChevronUp size={16} className="text-dim shrink-0" />
+          <ChevronUp size={16} strokeWidth={1.5} className="shrink-0 text-faint" />
         ) : (
-          <ChevronDown size={16} className="text-dim shrink-0" />
+          <ChevronDown size={16} strokeWidth={1.5} className="shrink-0 text-faint" />
         )}
       </button>
 

@@ -2,7 +2,7 @@
 
 import { useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Camera, Loader2, Trash2 } from 'lucide-react';
+import { Camera, Loader2 } from 'lucide-react';
 import { Avatar } from '@/components/ui/Avatar';
 
 interface Props {
@@ -111,7 +111,7 @@ export function AvatarUpload({ username, currentAvatarUrl }: Props) {
   };
 
   return (
-    <div className="flex flex-col items-center gap-3">
+    <div className="flex items-center gap-4">
       {/* Avatar preview with camera overlay on hover */}
       <div className="relative group">
         <Avatar username={username} imageUrl={preview} size="xl" />
@@ -119,7 +119,7 @@ export function AvatarUpload({ username, currentAvatarUrl }: Props) {
           type="button"
           onClick={() => inputRef.current?.click()}
           disabled={isUploading}
-          className="absolute inset-0 rounded-full bg-black/50 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity disabled:cursor-not-allowed"
+          className="absolute inset-0 rounded-full bg-background/60 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity disabled:cursor-not-allowed"
           title="Change photo"
         >
           {isUploading
@@ -129,32 +129,27 @@ export function AvatarUpload({ username, currentAvatarUrl }: Props) {
         </button>
       </div>
 
-      {/* Action buttons */}
-      <div className="flex gap-2">
+      <div className="flex flex-col items-start gap-1">
         <button
           type="button"
           onClick={() => inputRef.current?.click()}
           disabled={isUploading}
-          className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-line-strong text-sm text-soft hover:text-foreground hover:border-line-hover transition-colors disabled:opacity-50"
+          className="text-sm text-dim transition-colors hover:text-foreground disabled:opacity-50"
         >
-          <Camera size={13} />
-          {preview ? 'Change' : 'Upload photo'}
+          {preview ? 'Change photo' : 'Add photo'}
         </button>
         {preview && (
           <button
             type="button"
             onClick={handleRemove}
             disabled={isUploading}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-line-strong text-sm text-loss hover:border-red-400/50 transition-colors disabled:opacity-50"
+            className="text-sm text-faint transition-colors hover:text-loss disabled:opacity-50"
           >
-            <Trash2 size={13} />
             Remove
           </button>
         )}
+        {error && <p className="text-xs text-loss">{error}</p>}
       </div>
-
-      {error && <p className="text-xs text-loss">{error}</p>}
-      {!error && <p className="text-xs text-faint">JPG/PNG · auto-cropped to square</p>}
 
       <input
         ref={inputRef}

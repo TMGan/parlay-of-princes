@@ -8,10 +8,8 @@ interface Bet {
 }
 
 export interface Badge {
-  emoji: string;
   label: string;
   description: string;
-  color: string;
 }
 
 export function calculateBadges(bets: Bet[], totalPoints: number, betsWon: number, betsLost: number): Badge[] {
@@ -22,25 +20,25 @@ export function calculateBadges(bets: Bet[], totalPoints: number, betsWon: numbe
   const winRate = total > 0 ? betsWon / total : 0;
 
   // Win rate badges
-  if (total >= 10 && winRate >= 0.7) badges.push({ emoji: '🔥', label: 'Elite Picker', description: '70%+ win rate (min 10 bets)', color: 'text-amber-400 border-amber-400/30 bg-amber-400/10' });
-  else if (total >= 10 && winRate >= 0.6) badges.push({ emoji: '📈', label: 'Sharp Eye', description: '60%+ win rate (min 10 bets)', color: 'text-green-400 border-green-400/30 bg-green-400/10' });
+  if (total >= 10 && winRate >= 0.7) badges.push({ label: 'Elite Picker', description: '70%+ win rate (min 10 bets)' });
+  else if (total >= 10 && winRate >= 0.6) badges.push({ label: 'Sharp Eye', description: '60%+ win rate (min 10 bets)' });
 
   // Points milestones
-  if (totalPoints >= 10000) badges.push({ emoji: '💎', label: 'Diamond Hands', description: '10,000+ total points', color: 'text-cyan-400 border-cyan-400/30 bg-cyan-400/10' });
-  else if (totalPoints >= 5000) badges.push({ emoji: '🏆', label: 'High Roller', description: '5,000+ total points', color: 'text-yellow-400 border-yellow-400/30 bg-yellow-400/10' });
-  else if (totalPoints >= 1000) badges.push({ emoji: '⭐', label: 'Rising Star', description: '1,000+ total points', color: 'text-purple-400 border-purple-400/30 bg-purple-400/10' });
+  if (totalPoints >= 10000) badges.push({ label: 'Diamond Hands', description: '10,000+ total points' });
+  else if (totalPoints >= 5000) badges.push({ label: 'High Roller', description: '5,000+ total points' });
+  else if (totalPoints >= 1000) badges.push({ label: 'Rising Star', description: '1,000+ total points' });
 
   // King Lock fanatic
   const kingLocks = resolved.filter((b) => b.isKingLock);
   const kingLockWins = kingLocks.filter((b) => b.status === 'WON');
   if (kingLocks.length >= 5 && kingLockWins.length / kingLocks.length >= 0.6) {
-    badges.push({ emoji: '👑', label: 'King of Locks', description: 'High win rate on King Locks', color: 'text-primary border-primary/30 bg-primary/10' });
+    badges.push({ label: 'King of Locks', description: 'High win rate on King Locks' });
   }
 
   // Underdog hunter (avg odds > +250 on wins)
   if (won.length >= 5) {
     const avgWinOdds = won.reduce((s, b) => s + b.oddsLocked, 0) / won.length;
-    if (avgWinOdds >= 250) badges.push({ emoji: '🎯', label: 'Underdog Hunter', description: 'Wins big underdogs consistently', color: 'text-rose-400 border-rose-400/30 bg-rose-400/10' });
+    if (avgWinOdds >= 250) badges.push({ label: 'Underdog Hunter', description: 'Wins big underdogs consistently' });
   }
 
   // Win streak
@@ -50,20 +48,20 @@ export function calculateBadges(bets: Bet[], totalPoints: number, betsWon: numbe
     if (b.status === 'WON') { streak++; maxStreak = Math.max(maxStreak, streak); }
     else streak = 0;
   }
-  if (maxStreak >= 7) badges.push({ emoji: '⚡', label: 'On Fire', description: '7+ win streak', color: 'text-orange-400 border-orange-400/30 bg-orange-400/10' });
-  else if (maxStreak >= 5) badges.push({ emoji: '🌶️', label: 'Hot Streak', description: '5+ win streak', color: 'text-red-400 border-red-400/30 bg-red-400/10' });
+  if (maxStreak >= 7) badges.push({ label: 'On Fire', description: '7+ win streak' });
+  else if (maxStreak >= 5) badges.push({ label: 'Hot Streak', description: '5+ win streak' });
 
   // Sport diversity
   const sports = new Set(resolved.map((b) => b.sport));
-  if (sports.size >= 5) badges.push({ emoji: '🌍', label: 'All-Sport', description: 'Bets across 5+ sports', color: 'text-blue-400 border-blue-400/30 bg-blue-400/10' });
+  if (sports.size >= 5) badges.push({ label: 'All-Sport', description: 'Bets across 5+ sports' });
 
   // Bonus bet claimer
   const bonusWins = won.filter((b) => b.isBonusBet);
-  if (bonusWins.length >= 3) badges.push({ emoji: '💰', label: 'Bonus Bagger', description: 'Won 3+ bonus picks', color: 'text-secondary border-secondary/30 bg-secondary/10' });
+  if (bonusWins.length >= 3) badges.push({ label: 'Bonus Bagger', description: 'Won 3+ bonus picks' });
 
   // Volume
-  if (total >= 50) badges.push({ emoji: '📊', label: 'Veteran', description: '50+ resolved bets', color: 'text-gray-400 border-gray-400/30 bg-gray-400/10' });
-  else if (total >= 20) badges.push({ emoji: '💪', label: 'Grinder', description: '20+ resolved bets', color: 'text-gray-400 border-gray-400/30 bg-gray-400/10' });
+  if (total >= 50) badges.push({ label: 'Veteran', description: '50+ resolved bets' });
+  else if (total >= 20) badges.push({ label: 'Grinder', description: '20+ resolved bets' });
 
   return badges;
 }
