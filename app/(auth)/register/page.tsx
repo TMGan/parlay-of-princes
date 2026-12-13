@@ -7,6 +7,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { registerSchema, type RegisterInput } from "@/lib/validations/auth";
 import { PasswordInput } from "@/components/ui/PasswordInput";
+import { AuthHeader } from "@/components/ui/AuthHeader";
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -49,14 +50,9 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4">
-      <div className="card w-full max-w-md space-y-8">
-        <div className="text-center">
-          <h1 className="font-heading text-4xl font-medium">
-            Join the Arena
-          </h1>
-          <p className="mt-2 text-dim">Create your account</p>
-        </div>
+    <div className="flex min-h-screen items-center justify-center px-5 py-12">
+      <div className="w-full max-w-sm space-y-8">
+        <AuthHeader title="Join the league" subtitle="You need an invite code from a league admin" />
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
           {error && (
@@ -66,8 +62,8 @@ export default function RegisterPage() {
           )}
 
           <div>
-            <label htmlFor="inviteCode" className="block text-sm font-medium mb-2">
-              Invite Code
+            <label htmlFor="inviteCode" className="mb-1.5 block text-sm text-dim">
+              Invite code
             </label>
             <input
               {...register("inviteCode")}
@@ -83,7 +79,7 @@ export default function RegisterPage() {
           </div>
 
           <div>
-            <label htmlFor="username" className="block text-sm font-medium mb-2">
+            <label htmlFor="username" className="mb-1.5 block text-sm text-dim">
               Username
             </label>
             <input
@@ -100,7 +96,7 @@ export default function RegisterPage() {
           </div>
 
           <div>
-            <label htmlFor="email" className="block text-sm font-medium mb-2">
+            <label htmlFor="email" className="mb-1.5 block text-sm text-dim">
               Email
             </label>
             <input
@@ -115,7 +111,7 @@ export default function RegisterPage() {
           </div>
 
           <div>
-            <label htmlFor="password" className="block text-sm font-medium mb-2">
+            <label htmlFor="password" className="mb-1.5 block text-sm text-dim">
               Password
             </label>
             <PasswordInput
@@ -135,14 +131,14 @@ export default function RegisterPage() {
           <button
             type="submit"
             disabled={isLoading}
-            className="btn-primary w-full disabled:opacity-50 disabled:cursor-not-allowed"
+            className="btn-primary h-11 w-full disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            {isLoading ? "Creating Account..." : "Create Account"}
+            {isLoading ? "Creating account" : "Create account"}
           </button>
 
           <p className="text-center text-sm text-dim">
             Already have an account?{" "}
-            <Link href="/login" className="text-secondary hover:text-secondary-light">
+            <Link href="/login" className="text-foreground underline-offset-4 hover:underline">
               Sign in
             </Link>
           </p>

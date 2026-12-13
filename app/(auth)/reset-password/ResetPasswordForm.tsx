@@ -68,7 +68,7 @@ export function ResetPasswordForm({ token }: { token: string }) {
       )}
 
       <div>
-        <label htmlFor="password" className="block text-sm font-medium mb-2">
+        <label htmlFor="password" className="mb-1.5 block text-sm text-dim">
           New password
         </label>
         <PasswordInput
@@ -84,7 +84,7 @@ export function ResetPasswordForm({ token }: { token: string }) {
       </div>
 
       <div>
-        <label htmlFor="confirmPassword" className="block text-sm font-medium mb-2">
+        <label htmlFor="confirmPassword" className="mb-1.5 block text-sm text-dim">
           Confirm new password
         </label>
         <PasswordInput {...register("confirmPassword")} id="confirmPassword" autoComplete="new-password" />
@@ -96,13 +96,13 @@ export function ResetPasswordForm({ token }: { token: string }) {
       <button
         type="submit"
         disabled={isLoading}
-        className="btn-primary w-full disabled:opacity-50 disabled:cursor-not-allowed"
+        className="btn-primary h-11 w-full disabled:opacity-50 disabled:cursor-not-allowed"
       >
-        {isLoading ? "Saving..." : "Save New Password"}
+        {isLoading ? "Saving" : "Save new password"}
       </button>
 
       <p className="text-center text-sm text-dim">
-        <Link href="/login" className="text-secondary hover:text-secondary-light">
+        <Link href="/login" className="text-foreground underline-offset-4 hover:underline">
           Back to sign in
         </Link>
       </p>
