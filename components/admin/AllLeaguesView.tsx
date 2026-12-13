@@ -54,14 +54,14 @@ export function AllLeaguesView() {
     <div className="space-y-6">
       {/* Stats */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className="card bg-primary/5 border-primary/20">
+        <div className="card bg-raised border-line-hover">
           <div className="flex items-center space-x-3">
-            <div className="p-3 bg-primary/20 rounded-lg">
-              <Users className="text-primary" size={24} />
+            <div className="p-3 bg-raised rounded-lg">
+              <Users className="text-foreground" size={24} />
             </div>
             <div>
               <p className="text-sm text-dim">Total Leagues</p>
-              <p className="text-2xl font-bold">{leagues.length}</p>
+              <p className="text-2xl font-medium">{leagues.length}</p>
             </div>
           </div>
         </div>
@@ -73,7 +73,7 @@ export function AllLeaguesView() {
             </div>
             <div>
               <p className="text-sm text-dim">Total Members</p>
-              <p className="text-2xl font-bold">{totalMembers}</p>
+              <p className="text-2xl font-medium">{totalMembers}</p>
             </div>
           </div>
         </div>
@@ -85,7 +85,7 @@ export function AllLeaguesView() {
             </div>
             <div>
               <p className="text-sm text-dim">Total Messages</p>
-              <p className="text-2xl font-bold">{totalMessages}</p>
+              <p className="text-2xl font-medium">{totalMessages}</p>
             </div>
           </div>
         </div>
@@ -98,7 +98,7 @@ export function AllLeaguesView() {
           placeholder="Search by league name, creator, or join code..."
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
-          className="w-full px-4 py-2 bg-background border border-line rounded focus:border-primary focus:outline-none"
+          className="w-full px-4 py-2 bg-background border border-line rounded focus:border-brass focus:outline-none"
         />
       </div>
 
@@ -147,7 +147,7 @@ export function AllLeaguesView() {
                       <span
                         className={`text-xs px-2 py-1 rounded ${
                           league.isPublic
-                            ? 'bg-green-500/20 text-green-500'
+                            ? 'bg-win/20 text-win'
                             : 'bg-raised-strong text-soft'
                         }`}
                       >
@@ -168,7 +168,7 @@ export function AllLeaguesView() {
                     <td className="px-6 py-4">
                       <Link
                         href={`/admin/leagues/${league.id}`}
-                        className="text-xs px-3 py-1 bg-primary/20 text-primary rounded hover:bg-primary/30 transition-colors"
+                        className="text-xs px-3 py-1 bg-raised text-foreground rounded hover:bg-raised transition-colors"
                       >
                         View Details
                       </Link>

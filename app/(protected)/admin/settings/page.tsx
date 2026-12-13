@@ -55,18 +55,18 @@ export default async function AdminStatsPage() {
   const siteWinRate = totalResolved > 0 ? Math.round((totalWon / totalResolved) * 100) : 0;
 
   const statCards = [
-    { label: 'Total Users', value: totalUsers, icon: Users, color: 'text-primary', bg: 'bg-primary/10' },
+    { label: 'Total Users', value: totalUsers, icon: Users, color: 'text-foreground', bg: 'bg-raised' },
     { label: 'Total Bets', value: totalBets.toLocaleString(), icon: Trophy, color: 'text-secondary', bg: 'bg-secondary/10' },
-    { label: 'Pending Bets', value: totalPending, icon: Zap, color: 'text-yellow-400', bg: 'bg-yellow-400/10' },
-    { label: 'Active Leagues', value: totalLeagues, icon: Crown, color: 'text-amber-400', bg: 'bg-amber-400/10' },
-    { label: 'Site Win Rate', value: `${siteWinRate}%`, icon: TrendingUp, color: 'text-green-400', bg: 'bg-green-400/10' },
+    { label: 'Pending Bets', value: totalPending, icon: Zap, color: 'text-dim', bg: 'bg-yellow-400/10' },
+    { label: 'Active Leagues', value: totalLeagues, icon: Crown, color: 'text-dim', bg: 'bg-amber-400/10' },
+    { label: 'Site Win Rate', value: `${siteWinRate}%`, icon: TrendingUp, color: 'text-win', bg: 'bg-green-400/10' },
     { label: 'Chat Messages', value: totalMessages.toLocaleString(), icon: BarChart2, color: 'text-blue-400', bg: 'bg-blue-400/10' },
   ];
 
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-4xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
+        <h1 className="text-4xl font-medium">
           Platform Stats
         </h1>
         <p className="text-dim mt-2">Week {currentWeek} • Site-wide performance overview</p>
@@ -81,7 +81,7 @@ export default async function AdminStatsPage() {
             </div>
             <div>
               <p className="text-xs text-dim">{s.label}</p>
-              <p className="text-2xl font-bold">{s.value}</p>
+              <p className="text-2xl font-medium">{s.value}</p>
             </div>
           </div>
         ))}
@@ -90,7 +90,7 @@ export default async function AdminStatsPage() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Top sports */}
         <div className="card space-y-4">
-          <h2 className="text-lg font-bold flex items-center gap-2">
+          <h2 className="text-lg font-medium flex items-center gap-2">
             <Star size={18} className="text-secondary" />
             Most Bet Sports
           </h2>
@@ -98,19 +98,19 @@ export default async function AdminStatsPage() {
             <p className="text-faint text-sm">No bets yet.</p>
           ) : (
             <div className="space-y-3">
-              {sportBreakdown.map((row, i) => {
+              {sportBreakdown.map((row) => {
                 const pct = Math.round((row._count.id / totalBets) * 100);
                 return (
                   <div key={row.sport}>
                     <div className="flex justify-between text-sm mb-1">
                       <span className="font-medium">
-                        {i === 0 ? '🔥 ' : ''}{row.sport}
+                        {row.sport}
                       </span>
                       <span className="text-dim">{row._count.id} bets · {pct}%</span>
                     </div>
                     <div className="h-2 bg-raised rounded-full overflow-hidden">
                       <div
-                        className="h-full bg-gradient-to-r from-primary to-secondary rounded-full"
+                        className="h-full bg-soft/40 rounded-sm"
                         style={{ width: `${pct}%` }}
                       />
                     </div>
@@ -123,7 +123,7 @@ export default async function AdminStatsPage() {
 
         {/* Weekly activity */}
         <div className="card space-y-4">
-          <h2 className="text-lg font-bold">Bets per Week (last 8 weeks)</h2>
+          <h2 className="text-lg font-medium">Bets per Week (last 8 weeks)</h2>
           {weeklyActivity.length === 0 ? (
             <p className="text-faint text-sm">No data yet.</p>
           ) : (
@@ -151,14 +151,14 @@ export default async function AdminStatsPage() {
         {/* Top player */}
         {topUser && (
           <div className="card space-y-3">
-            <h2 className="text-lg font-bold">👑 Top Player</h2>
+            <h2 className="text-lg font-medium">Top player</h2>
             <div className="flex items-center gap-4">
-              <div className="w-14 h-14 rounded-full bg-primary/20 flex items-center justify-center text-2xl font-bold text-primary">
+              <div className="w-14 h-14 rounded-full bg-raised flex items-center justify-center text-2xl font-medium text-foreground">
                 {topUser.username.charAt(0).toUpperCase()}
               </div>
               <div>
-                <p className="text-xl font-bold">{topUser.username}</p>
-                <p className="text-primary font-bold text-lg">{formatPoints(topUser.totalPoints)} pts</p>
+                <p className="text-xl font-medium">{topUser.username}</p>
+                <p className="text-foreground font-medium text-lg">{formatPoints(topUser.totalPoints)} pts</p>
                 <p className="text-sm text-dim">{topUser.betsWon}W / {topUser.betsLost}L</p>
               </div>
             </div>
@@ -167,7 +167,7 @@ export default async function AdminStatsPage() {
 
         {/* Recent signups */}
         <div className="card space-y-3">
-          <h2 className="text-lg font-bold">Recent Signups</h2>
+          <h2 className="text-lg font-medium">Recent Signups</h2>
           {recentSignups.length === 0 ? (
             <p className="text-faint text-sm">No users yet.</p>
           ) : (
@@ -176,7 +176,7 @@ export default async function AdminStatsPage() {
                 <div key={u.username} className="flex items-center justify-between text-sm">
                   <span className="font-medium">{u.username}</span>
                   <div className="text-right">
-                    <p className="text-primary font-semibold">{formatPoints(u.totalPoints)} pts</p>
+                    <p className="text-foreground font-medium">{formatPoints(u.totalPoints)} pts</p>
                     <p className="text-xs text-faint">
                       {formatDateET(u.createdAt, { month: 'short', day: 'numeric' })}
                     </p>

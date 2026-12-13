@@ -49,13 +49,13 @@ export function ResolveUserFilter({ usernames, selectedUser, selectedWeek }: Pro
           onFocus={() => setShowSuggestions(true)}
           onBlur={() => setTimeout(() => setShowSuggestions(false), 150)}
           placeholder="Search username…"
-          className="pl-8 pr-7 py-1.5 bg-background border border-line-strong rounded-full text-sm focus:border-primary focus:outline-none w-44"
+          className="pl-8 pr-7 py-1.5 bg-background border border-line-strong rounded-full text-sm focus:border-brass focus:outline-none w-44"
         />
         {query && (
           <button
             type="button"
             onClick={clear}
-            className="absolute right-2.5 top-1/2 -translate-y-1/2 text-faint hover:text-white"
+            className="absolute right-2.5 top-1/2 -translate-y-1/2 text-faint hover:text-foreground"
           >
             <X size={12} />
           </button>
@@ -63,7 +63,7 @@ export function ResolveUserFilter({ usernames, selectedUser, selectedWeek }: Pro
 
         {/* Autocomplete dropdown */}
         {showSuggestions && filtered.length > 0 && (
-          <ul className="absolute z-50 top-full mt-1 left-0 w-44 bg-background-light border border-line-strong rounded-xl shadow-xl overflow-hidden text-sm">
+          <ul className="absolute z-50 top-full mt-1 left-0 w-44 bg-background-light border border-line-strong rounded-xl overflow-hidden text-sm">
             {filtered.slice(0, 8).map((u) => (
               <li key={u}>
                 <button
@@ -80,7 +80,7 @@ export function ResolveUserFilter({ usernames, selectedUser, selectedWeek }: Pro
       </div>
       <button
         type="submit"
-        className="px-3 py-1.5 rounded-full bg-primary/20 border border-primary/40 text-primary text-sm hover:bg-primary/30 transition-colors"
+        className="px-3 py-1.5 rounded-lg bg-raised border border-line-hover text-foreground text-sm hover:bg-raised transition-colors"
       >
         Go
       </button>

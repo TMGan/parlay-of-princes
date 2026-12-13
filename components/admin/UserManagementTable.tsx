@@ -93,7 +93,7 @@ export function UserManagementTable({ users, adminEmail, isSuperAdmin }: UserMan
           placeholder="Search by username or email..."
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
-          className="w-full px-4 py-2 bg-background border border-line rounded focus:border-primary focus:outline-none"
+          className="w-full px-4 py-2 bg-background border border-line rounded focus:border-brass focus:outline-none"
         />
       </div>
 
@@ -121,7 +121,7 @@ export function UserManagementTable({ users, adminEmail, isSuperAdmin }: UserMan
                       <div className="flex items-center space-x-2">
                         <span className="font-medium">{user.username}</span>
                         {isSuperAdminUser && (
-                          <span className="text-xs bg-primary/20 text-primary px-2 py-1 rounded">
+                          <span className="text-xs bg-raised text-foreground px-2 py-1 rounded">
                             SUPER
                           </span>
                         )}
@@ -140,11 +140,11 @@ export function UserManagementTable({ users, adminEmail, isSuperAdmin }: UserMan
                       </span>
                     </td>
                     <td className="px-6 py-4">
-                      <span className="text-primary font-bold">{formatPoints(user.totalPoints)}</span>
+                      <span className="text-foreground font-medium">{formatPoints(user.totalPoints)}</span>
                     </td>
                     <td className="px-6 py-4 text-sm">
-                      <span className="text-green-500">{user.betsWon}</span> /{' '}
-                      <span className="text-red-500">{user.betsLost}</span>
+                      <span className="text-win">{user.betsWon}</span> /{' '}
+                      <span className="text-loss">{user.betsLost}</span>
                     </td>
                     <td className="px-6 py-4 text-sm">{user.winRate}%</td>
                     <td className="px-6 py-4">
@@ -154,7 +154,7 @@ export function UserManagementTable({ users, adminEmail, isSuperAdmin }: UserMan
                             setSelectedUser(user);
                             setShowDetails(true);
                           }}
-                          className="text-xs px-3 py-1 bg-background border border-line-strong rounded hover:border-primary transition-colors"
+                          className="text-xs px-3 py-1 bg-background border border-line-strong rounded hover:border-line-strong transition-colors"
                         >
                           Details
                         </button>
@@ -166,7 +166,7 @@ export function UserManagementTable({ users, adminEmail, isSuperAdmin }: UserMan
                                 setSelectedUser(user);
                                 setShowAdjustPoints(true);
                               }}
-                              className="text-xs px-3 py-1 bg-background border border-line-strong rounded hover:border-primary transition-colors"
+                              className="text-xs px-3 py-1 bg-background border border-line-strong rounded hover:border-line-strong transition-colors"
                             >
                               Adjust Points
                             </button>
@@ -176,7 +176,7 @@ export function UserManagementTable({ users, adminEmail, isSuperAdmin }: UserMan
                                 setSelectedUser(user);
                                 setShowResetLink(true);
                               }}
-                              className="text-xs px-3 py-1 bg-background border border-line-strong rounded hover:border-primary transition-colors whitespace-nowrap"
+                              className="text-xs px-3 py-1 bg-background border border-line-strong rounded hover:border-line-strong transition-colors whitespace-nowrap"
                             >
                               Reset Password
                             </button>
@@ -189,7 +189,7 @@ export function UserManagementTable({ users, adminEmail, isSuperAdmin }: UserMan
                                   : 'Grant site admin access (can resolve bets, manage picks & invites)'}
                                 className={`text-xs px-3 py-1 rounded border transition-colors ${
                                   user.role === 'ADMIN'
-                                    ? 'bg-red-500/10 border-red-500/30 text-red-400 hover:bg-red-500/20'
+                                    ? 'bg-loss/10 border-loss/40 text-loss hover:bg-loss/20'
                                     : 'bg-secondary/20 border-secondary/50 text-secondary hover:bg-secondary/30'
                                 }`}
                               >

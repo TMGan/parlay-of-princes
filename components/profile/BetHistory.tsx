@@ -38,7 +38,7 @@ export function BetHistory({ bets }: { bets: Bet[] }) {
   return (
     <div className="card space-y-4">
       <div className="flex items-center justify-between flex-wrap gap-3">
-        <h2 className="text-xl font-bold flex items-center gap-2">
+        <h2 className="text-xl font-medium flex items-center gap-2">
           <History size={20} className="text-dim" />
           Bet History
           <span className="text-sm font-normal text-faint">({bets.length} total)</span>
@@ -48,7 +48,7 @@ export function BetHistory({ bets }: { bets: Bet[] }) {
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="px-3 py-1.5 bg-background border border-line rounded text-sm focus:border-primary focus:outline-none"
+            className="px-3 py-1.5 bg-background border border-line rounded text-sm focus:border-brass focus:outline-none"
           >
             {['ALL', 'PENDING', 'WON', 'LOST', 'VOIDED'].map((s) => (
               <option key={s} value={s}>{s === 'ALL' ? 'All Statuses' : s}</option>
@@ -58,7 +58,7 @@ export function BetHistory({ bets }: { bets: Bet[] }) {
           <select
             value={sportFilter}
             onChange={(e) => setSportFilter(e.target.value)}
-            className="px-3 py-1.5 bg-background border border-line rounded text-sm focus:border-primary focus:outline-none"
+            className="px-3 py-1.5 bg-background border border-line rounded text-sm focus:border-brass focus:outline-none"
           >
             {sports.map((s) => (
               <option key={s} value={s}>{s === 'ALL' ? 'All Sports' : s}</option>

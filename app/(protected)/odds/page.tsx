@@ -11,7 +11,7 @@ export default async function OddsPage() {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-4xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
+        <h1 className="text-4xl font-medium">
           Browse Live Odds
         </h1>
         <p className="text-dim mt-2">Find props and place bets with real-time odds</p>

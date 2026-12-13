@@ -82,13 +82,13 @@ export function PlaceBetForm({
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       {error && (
-        <div className="bg-accent/10 border border-accent text-accent px-4 py-3 rounded text-sm">
+        <div className="bg-loss/10 border border-loss/40 text-loss px-4 py-3 rounded text-sm">
           {error}
         </div>
       )}
 
       {!canSubmit && (
-        <div className="bg-yellow-500/10 border border-yellow-500 text-yellow-500 px-4 py-3 rounded text-sm">
+        <div className="bg-raised border border-line-strong text-dim px-4 py-3 rounded text-sm">
           {formData.isKingLock
             ? "You have already placed your King Lock for this week"
             : "You have placed all 3 regular bets for this week"}
@@ -158,7 +158,7 @@ export function PlaceBetForm({
           className="w-4 h-4"
         />
         <label htmlFor="kingLock" className="text-sm">
-          Make this my 👑 <span className="font-bold text-primary">King Lock</span> (2x points)
+          Make this my King Lock (2x points)
         </label>
       </div>
 

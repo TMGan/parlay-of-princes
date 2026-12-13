@@ -27,8 +27,8 @@ export default async function AdminPage() {
       icon: Users,
       href: "/admin/users",
       stat: `${userCount} users`,
-      color: "text-primary",
-      bgColor: "bg-primary/10"
+      color: "text-foreground",
+      bgColor: "bg-raised"
     },
     {
       title: "Invite Codes",
@@ -45,8 +45,8 @@ export default async function AdminPage() {
       icon: Trophy,
       href: "/admin/resolve",
       stat: `${pendingBets} pending`,
-      color: "text-accent",
-      bgColor: "bg-accent/10"
+      color: "text-loss",
+      bgColor: "bg-loss/10"
     },
     {
       title: "Bonus Picks",
@@ -54,7 +54,7 @@ export default async function AdminPage() {
       icon: Star,
       href: "/admin/bonus-bets",
       stat: "Manage picks",
-      color: "text-yellow-400",
+      color: "text-dim",
       bgColor: "bg-yellow-400/10"
     },
     {
@@ -71,7 +71,7 @@ export default async function AdminPage() {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-4xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
+        <h1 className="text-4xl font-medium">
           Admin Dashboard
         </h1>
         <p className="text-dim mt-2">Manage users, bets, and system settings</p>
@@ -81,14 +81,14 @@ export default async function AdminPage() {
         {isSuperAdmin(admin.email) && (
           <Link
             href="/admin/leagues"
-            className="card hover:border-primary transition-colors cursor-pointer"
+            className="card hover:border-line-strong transition-colors cursor-pointer"
           >
             <div className="flex items-center justify-between mb-4">
-              <div className="p-3 rounded-lg bg-primary/10">
-                <Shield className="text-primary" size={24} />
+              <div className="p-3 rounded-lg bg-raised">
+                <Shield className="text-foreground" size={24} />
               </div>
             </div>
-            <h3 className="text-lg font-semibold mb-2">All Leagues</h3>
+            <h3 className="text-lg font-medium mb-2">All Leagues</h3>
             <p className="text-dim text-sm mb-3">View and manage all leagues on the site</p>
             <p className="text-sm font-medium text-soft">{leagueCount} leagues</p>
           </Link>
@@ -97,14 +97,14 @@ export default async function AdminPage() {
           <Link
             key={card.href}
             href={card.href}
-            className="card hover:border-primary transition-colors cursor-pointer"
+            className="card hover:border-line-strong transition-colors cursor-pointer"
           >
             <div className="flex items-center justify-between mb-4">
               <div className={`p-3 rounded-lg ${card.bgColor}`}>
                 <card.icon className={card.color} size={24} />
               </div>
             </div>
-            <h3 className="text-lg font-semibold mb-2">{card.title}</h3>
+            <h3 className="text-lg font-medium mb-2">{card.title}</h3>
             <p className="text-dim text-sm mb-3">{card.description}</p>
             <p className="text-sm font-medium text-soft">{card.stat}</p>
           </Link>

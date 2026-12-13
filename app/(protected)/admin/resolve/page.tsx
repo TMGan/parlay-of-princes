@@ -6,6 +6,7 @@ import { BulkResolvePanel } from '@/components/admin/BulkResolvePanel';
 import { WeekSelector } from '@/components/admin/WeekSelector';
 import { ResolveUserFilter } from '@/components/admin/ResolveUserFilter';
 import { formatOdds, getWeekNumber, formatDateTimeET } from '@/lib/utils/format';
+import { KingLockBadge, BonusBadge } from '@/components/ui/Badge';
 
 export default async function AdminResolvePage({
   searchParams,
@@ -46,12 +47,12 @@ export default async function AdminResolvePage({
     <div className="space-y-8">
       <div className="flex items-start justify-between flex-wrap gap-4">
         <div>
-          <h1 className="text-4xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
+          <h1 className="text-4xl font-medium">
             Resolve Bets
           </h1>
           <p className="text-dim mt-2">
             Week {selectedWeek}
-            {selectedUser && <> · <span className="text-primary">@{selectedUser}</span></>}
+            {selectedUser && <> · <span className="text-foreground">@{selectedUser}</span></>}
             {' '}· {pendingBets.length} pending
           </p>
         </div>
@@ -63,8 +64,8 @@ export default async function AdminResolvePage({
 
       {pendingBets.length === 0 ? (
         <div className="card text-center py-12">
-          <div className="text-4xl mb-4">✅</div>
-          <h2 className="text-xl font-bold mb-2">All Clear</h2>
+          
+          <h2 className="text-xl font-medium mb-2">All Clear</h2>
           <p className="text-dim">
             {selectedUser
               ? `No pending bets for @${selectedUser} in week ${selectedWeek}.`
@@ -81,23 +82,19 @@ export default async function AdminResolvePage({
                 <div className="flex items-start justify-between gap-4 flex-wrap">
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 mb-2 flex-wrap">
-                      <span className="text-sm font-semibold text-secondary px-2 py-1 bg-secondary/10 rounded">
+                      <span className="text-sm font-medium text-secondary px-2 py-1 bg-secondary/10 rounded">
                         {bet.sport}
                       </span>
                       <span className="text-sm text-dim">Wk {bet.weekNumber}</span>
                       {bet.isKingLock && (
-                        <span className="text-sm font-semibold text-primary px-2 py-1 bg-primary/10 rounded">
-                          👑 KING LOCK
-                        </span>
+                        <KingLockBadge />
                       )}
                       {bet.isBonusBet && (
-                        <span className="text-sm font-semibold text-amber-400 px-2 py-1 bg-amber-400/10 rounded">
-                          ⭐ BONUS
-                        </span>
+                        <BonusBadge />
                       )}
                     </div>
                     <div className="flex items-center gap-2 mb-1 flex-wrap">
-                      <h3 className="font-semibold">{bet.description}</h3>
+                      <h3 className="font-medium">{bet.description}</h3>
                       {bet.betSlipImage && (
                         <BetSlipPreview imageDataUrl={bet.betSlipImage} username={bet.user.username} />
                       )}

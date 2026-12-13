@@ -48,7 +48,7 @@ export function InviteCodeForm() {
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       {error && (
-        <div className="bg-accent/10 border border-accent text-accent px-4 py-3 rounded text-sm">
+        <div className="bg-loss/10 border border-loss/40 text-loss px-4 py-3 rounded text-sm">
           {error}
         </div>
       )}

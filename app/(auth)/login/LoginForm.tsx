@@ -58,7 +58,7 @@ export function LoginForm({ notice, callbackUrl }: LoginFormProps) {
     <div className="min-h-screen flex items-center justify-center p-4">
       <div className="card w-full max-w-md space-y-8">
         <div className="text-center">
-          <h1 className="font-heading text-4xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
+          <h1 className="font-heading text-4xl font-medium">
             Parlay of Princes
           </h1>
           <p className="mt-2 text-dim">Sign in to your account</p>
@@ -72,7 +72,7 @@ export function LoginForm({ notice, callbackUrl }: LoginFormProps) {
           )}
 
           {error && (
-            <div role="alert" className="bg-accent/10 border border-accent text-accent px-4 py-3 rounded-xl text-sm">
+            <div role="alert" className="bg-loss/10 border border-loss/40 text-loss px-4 py-3 rounded-xl text-sm">
               {error}
             </div>
           )}
@@ -89,7 +89,7 @@ export function LoginForm({ notice, callbackUrl }: LoginFormProps) {
               className="input w-full"
               placeholder="you@example.com"
             />
-            {errors.email && <p className="mt-1 text-sm text-accent">{errors.email.message}</p>}
+            {errors.email && <p className="mt-1 text-sm text-loss">{errors.email.message}</p>}
           </div>
 
           <div>
@@ -108,7 +108,7 @@ export function LoginForm({ notice, callbackUrl }: LoginFormProps) {
             </div>
             <PasswordInput {...register("password")} id="password" autoComplete="current-password" />
             {errors.password && (
-              <p className="mt-1 text-sm text-accent">{errors.password.message}</p>
+              <p className="mt-1 text-sm text-loss">{errors.password.message}</p>
             )}
             {showForgotHelp && (
               <p className="mt-2 text-sm text-dim">

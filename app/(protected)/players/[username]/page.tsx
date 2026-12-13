@@ -62,10 +62,10 @@ export default async function PlayerProfilePage({
         <Avatar username={profile.username} size="xl" />
         <div className="flex-1 text-center sm:text-left">
           <div className="flex items-center justify-center sm:justify-start gap-3 flex-wrap">
-            <h1 className="text-3xl font-bold">{profile.username}</h1>
+            <h1 className="text-3xl font-medium">{profile.username}</h1>
             {profile.role === 'ADMIN' && (
-              <span className="text-xs px-2 py-1 bg-secondary/20 text-secondary rounded-full font-semibold">
-                👑 Admin
+              <span className="text-xs px-2 py-1 bg-secondary/20 text-secondary rounded-lg font-medium">
+                Admin
               </span>
             )}
           </div>
@@ -74,10 +74,10 @@ export default async function PlayerProfilePage({
 
           {/* Streak pill */}
           {streak.type && streak.count >= 2 && (
-            <div className={`inline-flex items-center gap-1.5 mt-3 px-3 py-1 rounded-full text-sm font-semibold border ${
+            <div className={`inline-flex items-center gap-1.5 mt-3 px-3 py-1 rounded-lg text-sm font-medium border ${
               streak.type === 'W'
-                ? 'bg-green-500/10 text-green-400 border-green-500/30'
-                : 'bg-red-500/10 text-red-400 border-red-500/30'
+                ? 'bg-win/10 text-win border-win/40'
+                : 'bg-loss/10 text-loss border-loss/40'
             }`}>
               <Zap size={13} />
               {streak.count}-{streak.type === 'W' ? 'Win' : 'Loss'} Streak
@@ -89,10 +89,10 @@ export default async function PlayerProfilePage({
       {/* Stats row — league-neutral metrics only; per-league points shown in Leagues section below */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {[
-          { label: 'Best League Pts', value: formatPoints(bestLeaguePoints), icon: Flame, color: 'text-primary', bg: 'bg-primary/10' },
-          { label: 'Win Rate', value: `${winRate}%`, icon: Target, color: 'text-green-400', bg: 'bg-green-400/10' },
+          { label: 'Best League Pts', value: formatPoints(bestLeaguePoints), icon: Flame, color: 'text-foreground', bg: 'bg-raised' },
+          { label: 'Win Rate', value: `${winRate}%`, icon: Target, color: 'text-win', bg: 'bg-green-400/10' },
           { label: 'Bets Won', value: profile.betsWon, icon: Trophy, color: 'text-secondary', bg: 'bg-secondary/10' },
-          { label: 'Leagues', value: leagues.length, icon: Users, color: 'text-accent', bg: 'bg-accent/10' },
+          { label: 'Leagues', value: leagues.length, icon: Users, color: 'text-loss', bg: 'bg-loss/10' },
         ].map((s) => (
           <div key={s.label} className="card flex items-center gap-3">
             <div className={`p-2.5 rounded-lg ${s.bg} flex-shrink-0`}>
@@ -100,7 +100,7 @@ export default async function PlayerProfilePage({
             </div>
             <div>
               <p className="text-xs text-dim">{s.label}</p>
-              <p className="text-xl font-bold">{s.value}</p>
+              <p className="text-xl font-medium">{s.value}</p>
             </div>
           </div>
         ))}
@@ -109,12 +109,12 @@ export default async function PlayerProfilePage({
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Badges */}
         <div className="card space-y-4">
-          <h2 className="text-lg font-bold flex items-center gap-2">
+          <h2 className="text-lg font-medium flex items-center gap-2">
             <Star size={18} className="text-secondary" />
             Badges
           </h2>
           {badges.length === 0 ? (
-            <p className="text-faint text-sm py-4 text-center">No badges yet — keep playing!</p>
+            <p className="text-faint text-sm py-4 text-center">No badges yet</p>
           ) : (
             <div className="flex flex-wrap gap-2">
               {badges.map((badge) => (
@@ -133,9 +133,9 @@ export default async function PlayerProfilePage({
 
         {/* Sport breakdown */}
         <div className="card space-y-4">
-          <h2 className="text-lg font-bold">
+          <h2 className="text-lg font-medium">
             Sport Breakdown
-            {hotSport && <span className="text-sm font-normal text-dim ml-2">🔥 Hottest: {hotSport}</span>}
+            {hotSport && <span className="text-sm font-normal text-dim ml-2">Most picked: {hotSport}</span>}
           </h2>
           {topSports.length === 0 ? (
             <p className="text-faint text-sm py-4 text-center">No resolved bets yet.</p>
@@ -152,7 +152,7 @@ export default async function PlayerProfilePage({
                     </div>
                     <div className="h-2 bg-raised rounded-full overflow-hidden">
                       <div
-                        className="h-full bg-gradient-to-r from-green-500 to-primary rounded-full"
+                        className="h-full bg-soft/40 rounded-sm"
                         style={{ width: `${pct}%` }}
                       />
                     </div>
@@ -165,7 +165,7 @@ export default async function PlayerProfilePage({
 
         {/* Leagues */}
         <div className="card space-y-4">
-          <h2 className="text-lg font-bold">Leagues</h2>
+          <h2 className="text-lg font-medium">Leagues</h2>
           {leagues.length === 0 ? (
             <p className="text-faint text-sm py-4 text-center">Not in any leagues.</p>
           ) : (
@@ -189,24 +189,24 @@ export default async function PlayerProfilePage({
 
         {/* W/L breakdown */}
         <div className="card space-y-4">
-          <h2 className="text-lg font-bold">Record</h2>
+          <h2 className="text-lg font-medium">Record</h2>
           <div className="space-y-4">
             <div className="flex items-center justify-between">
               <span className="text-dim">Wins</span>
-              <span className="text-2xl font-bold text-green-500">{profile.betsWon}</span>
+              <span className="text-2xl font-medium text-win">{profile.betsWon}</span>
             </div>
             <div className="flex items-center justify-between">
               <span className="text-dim">Losses</span>
-              <span className="text-2xl font-bold text-red-500">{profile.betsLost}</span>
+              <span className="text-2xl font-medium text-loss">{profile.betsLost}</span>
             </div>
             <div className="flex items-center justify-between border-t border-line pt-4">
               <span className="text-dim">Win Rate</span>
-              <span className="text-2xl font-bold">{winRate}%</span>
+              <span className="text-2xl font-medium">{winRate}%</span>
             </div>
             {/* Win rate bar */}
             <div className="h-3 bg-raised rounded-full overflow-hidden">
               <div
-                className="h-full bg-gradient-to-r from-green-500 to-primary rounded-full transition-all"
+                className="h-full bg-soft/40 rounded-sm transition-colors"
                 style={{ width: `${winRate}%` }}
               />
             </div>
@@ -216,7 +216,7 @@ export default async function PlayerProfilePage({
 
       {/* Recent bets */}
       <div className="card space-y-4">
-        <h2 className="text-lg font-bold">Recent Bets</h2>
+        <h2 className="text-lg font-medium">Recent Bets</h2>
         {recentBets.length === 0 ? (
           <p className="text-faint text-sm py-6 text-center">No resolved bets yet.</p>
         ) : (

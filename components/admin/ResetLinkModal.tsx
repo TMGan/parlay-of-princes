@@ -49,7 +49,7 @@ export function ResetLinkModal({ user, onClose }: ResetLinkModalProps) {
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-4">
-          <h2 id="reset-link-title" className="text-lg font-bold">
+          <h2 id="reset-link-title" className="text-lg font-medium">
             Password reset link for {user.username}
           </h2>
           <button onClick={onClose} className="text-dim hover:text-foreground" aria-label="Close">
@@ -57,7 +57,7 @@ export function ResetLinkModal({ user, onClose }: ResetLinkModalProps) {
           </button>
         </div>
 
-        {error && <p className="text-sm text-accent">{error}</p>}
+        {error && <p className="text-sm text-loss">{error}</p>}
         {!url && !error && <p className="text-sm text-dim">Creating link...</p>}
 
         {url && (

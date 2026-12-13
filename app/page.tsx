@@ -32,10 +32,10 @@ export default async function Home() {
 
       <div className="relative mx-auto flex max-w-6xl flex-col gap-16 px-6 py-16 md:px-10 lg:px-16">
         <header className="flex flex-col gap-6 text-center md:text-left">
-          <div className="inline-flex items-center justify-center gap-3 self-center rounded-full border border-border/60 px-4 py-2 text-sm uppercase tracking-[0.2em] text-secondary md:self-start">
+          <div className="inline-flex items-center justify-center gap-3 self-center rounded-lg border border-border/60 px-4 py-2 text-sm tracking-[0.2em] text-secondary md:self-start">
             Parlay of Princes
           </div>
-          <h1 className="text-4xl font-semibold tracking-tight md:text-6xl">
+          <h1 className="text-4xl font-medium tracking-tight md:text-6xl">
             Craft royal parlays. <br className="hidden md:block" />
             Command the{" "}
             <span className="text-secondary">leaderboard.</span>
@@ -47,7 +47,7 @@ export default async function Home() {
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <a
               href="/login"
-              className="px-8 py-4 bg-gradient-to-r from-primary to-secondary text-white font-semibold rounded-full hover:opacity-90 transition-opacity text-center"
+              className="px-8 py-4 bg-gradient-to-r from-primary to-secondary text-foreground font-medium rounded-lg hover:opacity-90 transition-opacity text-center"
             >
               Enter the Arena
             </a>
@@ -58,12 +58,12 @@ export default async function Home() {
           {highlights.map((item) => (
             <div
               key={item.title}
-              className="card glass h-full space-y-3 p-6 text-left transition duration-200 hover:-translate-y-1 hover:border-primary/50"
+              className="card glass h-full space-y-3 p-6 text-left transition duration-200 hover:border-line-strong"
             >
               <div
-                className={`pill ${item.tone === "primary" ? "text-primary" : ""} ${
+                className={`pill ${item.tone === "primary" ? "text-foreground" : ""} ${
                   item.tone === "secondary" ? "text-secondary" : ""
-                } ${item.tone === "accent" ? "text-accent" : ""}`}
+                } ${item.tone === "accent" ? "text-loss" : ""}`}
               >
                 <span className="h-2 w-2 rounded-full bg-current" />
                 {item.title}
@@ -77,8 +77,8 @@ export default async function Home() {
           <div className="card p-8 lg:p-12">
             <div className="grid lg:grid-cols-2 gap-8 items-center">
               <div>
-                <h2 className="text-3xl lg:text-4xl font-bold mb-6">
-                  <span className="bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">Weekly Competition</span>
+                <h2 className="text-3xl lg:text-4xl font-medium mb-6">
+                  <span className="">Weekly Competition</span>
                 </h2>
                 <p className="text-soft text-lg mb-8">
                   Place your picks every week, climb the leaderboard, and compete for the crown. Every Monday starts fresh with new opportunities to dominate.
@@ -88,7 +88,7 @@ export default async function Home() {
                   <div className="flex items-start space-x-3">
                     <div className="flex-shrink-0 w-2 h-2 mt-2 rounded-full bg-primary" />
                     <div>
-                      <h3 className="font-semibold text-white mb-1">3 Regular Picks</h3>
+                      <h3 className="font-medium text-foreground mb-1">3 Regular Picks</h3>
                       <p className="text-dim text-sm">Choose your best bets across NFL, NBA, MLB, and NHL</p>
                     </div>
                   </div>
@@ -96,7 +96,7 @@ export default async function Home() {
                   <div className="flex items-start space-x-3">
                     <div className="flex-shrink-0 w-2 h-2 mt-2 rounded-full bg-secondary" />
                     <div>
-                      <h3 className="font-semibold text-white mb-1">1 King Lock 👑</h3>
+                      <h3 className="font-medium text-foreground mb-1">1 King Lock</h3>
                       <p className="text-dim text-sm">Your most confident pick earns 2x points</p>
                     </div>
                   </div>
@@ -104,7 +104,7 @@ export default async function Home() {
                   <div className="flex items-start space-x-3">
                     <div className="flex-shrink-0 w-2 h-2 mt-2 rounded-full bg-accent" />
                     <div>
-                      <h3 className="font-semibold text-white mb-1">Parlay of Princes Bonus</h3>
+                      <h3 className="font-medium text-foreground mb-1">Parlay of Princes Bonus</h3>
                       <p className="text-dim text-sm">Hit all 4 picks to double your weekly points</p>
                     </div>
                   </div>
@@ -113,8 +113,8 @@ export default async function Home() {
 
               <div className="bg-background-light rounded-xl p-6 border border-line">
                 <div className="text-center mb-6">
-                  <div className="text-sm text-dim uppercase tracking-wide mb-2">Example Week</div>
-                  <div className="text-2xl font-bold text-primary">Week 52 Results</div>
+                  <div className="text-sm text-dim mb-2">Example Week</div>
+                  <div className="text-2xl font-medium text-foreground">Week 52 Results</div>
                 </div>
 
                 <div className="space-y-3">
@@ -123,7 +123,7 @@ export default async function Home() {
                       <div className="text-sm text-dim">Regular Pick 1</div>
                       <div className="font-medium">Chiefs ML (+150)</div>
                     </div>
-                    <div className="text-green-500 font-bold">+150 pts</div>
+                    <div className="text-win font-medium">+150 pts</div>
                   </div>
 
                   <div className="flex justify-between items-center py-3 border-b border-line">
@@ -131,7 +131,7 @@ export default async function Home() {
                       <div className="text-sm text-dim">Regular Pick 2</div>
                       <div className="font-medium">Lakers +5.5 (+110)</div>
                     </div>
-                    <div className="text-green-500 font-bold">+110 pts</div>
+                    <div className="text-win font-medium">+110 pts</div>
                   </div>
 
                   <div className="flex justify-between items-center py-3 border-b border-line">
@@ -139,7 +139,7 @@ export default async function Home() {
                       <div className="text-sm text-dim">Regular Pick 3</div>
                       <div className="font-medium">Over 9.5 (+120)</div>
                     </div>
-                    <div className="text-red-500 font-bold">0 pts</div>
+                    <div className="text-loss font-medium">0 pts</div>
                   </div>
 
                   <div className="flex justify-between items-center py-3 border-b border-line">
@@ -147,12 +147,12 @@ export default async function Home() {
                       <div className="text-sm text-dim">👑 King Lock</div>
                       <div className="font-medium">Mahomes Over 2.5 TDs (+200)</div>
                     </div>
-                    <div className="text-green-500 font-bold">+400 pts</div>
+                    <div className="text-win font-medium">+400 pts</div>
                   </div>
 
                   <div className="flex justify-between items-center pt-4 text-lg">
-                    <div className="font-bold">Weekly Total</div>
-                    <div className="text-primary font-bold text-xl">+660 pts</div>
+                    <div className="font-medium">Weekly Total</div>
+                    <div className="text-foreground font-medium text-xl">+660 pts</div>
                   </div>
                 </div>
               </div>
@@ -161,10 +161,10 @@ export default async function Home() {
 
           <div className="grid md:grid-cols-3 gap-6">
             <div className="card p-6 text-center">
-              <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4">
+              <div className="w-16 h-16 bg-raised rounded-full flex items-center justify-center mx-auto mb-4">
                 <span className="text-3xl">🎯</span>
               </div>
-              <h3 className="text-xl font-bold mb-2">Browse Live Odds</h3>
+              <h3 className="text-xl font-medium mb-2">Browse Live Odds</h3>
               <p className="text-dim">Real-time odds from major sportsbooks for NFL, NBA, MLB, and NHL games</p>
             </div>
 
@@ -172,15 +172,15 @@ export default async function Home() {
               <div className="w-16 h-16 bg-secondary/10 rounded-full flex items-center justify-center mx-auto mb-4">
                 <span className="text-3xl">📊</span>
               </div>
-              <h3 className="text-xl font-bold mb-2">Track Performance</h3>
+              <h3 className="text-xl font-medium mb-2">Track Performance</h3>
               <p className="text-dim">See your total points, wins, losses, win rate, and biggest hits on the dashboard</p>
             </div>
 
             <div className="card p-6 text-center">
-              <div className="w-16 h-16 bg-accent/10 rounded-full flex items-center justify-center mx-auto mb-4">
+              <div className="w-16 h-16 bg-loss/10 rounded-full flex items-center justify-center mx-auto mb-4">
                 <span className="text-3xl">🏆</span>
               </div>
-              <h3 className="text-xl font-bold mb-2">Compete & Win</h3>
+              <h3 className="text-xl font-medium mb-2">Compete & Win</h3>
               <p className="text-dim">Climb the leaderboard week after week. Season runs January through December</p>
             </div>
           </div>
@@ -188,11 +188,11 @@ export default async function Home() {
 
         {/* Legal Disclaimer */}
         <div className="max-w-4xl mx-auto mb-20">
-          <div className="card border-2 border-amber-500/40 bg-amber-500/5 p-8">
+          <div className="card border-2 border-line-strong bg-raised p-8">
             <div className="flex items-start gap-4">
               <div className="flex-shrink-0 mt-1">
                 <svg 
-                  className="w-8 h-8 text-amber-500" 
+                  className="w-8 h-8 text-dim" 
                   fill="none" 
                   stroke="currentColor" 
                   viewBox="0 0 24 24"
@@ -206,11 +206,11 @@ export default async function Home() {
                 </svg>
               </div>
               <div className="flex-1">
-                <h3 className="text-xl font-bold text-amber-500 mb-3">
+                <h3 className="text-xl font-medium text-dim mb-3">
                   IMPORTANT DISCLAIMER
                 </h3>
                 <p className="text-soft leading-relaxed text-sm">
-                  Parlay of Princes is a <strong className="text-white">FREE fantasy sports competition for entertainment purposes only</strong>. 
+                  Parlay of Princes is a <strong className="text-foreground">FREE fantasy sports competition for entertainment purposes only</strong>. 
                   No real money is exchanged, wagered, or awarded. All bets are simulated using virtual points, and no actual sports betting occurs. 
                   This platform does not facilitate real gambling and is not affiliated with any sportsbook or betting operator. 
                   Participants must be 18+ and comply with local laws regarding fantasy sports competitions. 

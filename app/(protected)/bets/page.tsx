@@ -95,7 +95,7 @@ export default async function BetsPage({
                   href={`/bets?leagueId=${m.league.id}`}
                   aria-current={active ? "page" : undefined}
                   className={cn(
-                    "h-8 shrink-0 rounded-lg px-3 text-sm leading-8 transition-colors",
+"h-8 shrink-0 rounded-lg px-3 text-sm leading-8 transition-colors",
                     active
                       ? "bg-raised text-foreground shadow-[inset_0_1px_0_rgb(255_255_255/0.06)]"
                       : "text-dim hover:text-foreground"

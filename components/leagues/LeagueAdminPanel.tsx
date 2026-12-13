@@ -84,9 +84,9 @@ export function LeagueAdminPanel({ leagueId }: LeagueAdminPanelProps) {
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <Clock size={18} className="text-secondary" />
-          <h2 className="text-lg font-bold">Pending Join Requests</h2>
+          <h2 className="text-lg font-medium">Pending Join Requests</h2>
           {requests.length > 0 && (
-            <span className="text-xs bg-secondary/20 text-secondary px-2 py-0.5 rounded-full font-medium">
+            <span className="text-xs bg-secondary/20 text-secondary px-2 py-0.5 rounded-lg font-medium">
               {requests.length}
             </span>
           )}
@@ -94,7 +94,7 @@ export function LeagueAdminPanel({ leagueId }: LeagueAdminPanelProps) {
       </div>
 
       {error && (
-        <p className="text-sm text-accent" role="alert">{error}</p>
+        <p className="text-sm text-loss" role="alert">{error}</p>
       )}
 
       {isLoading ? (
@@ -117,7 +117,7 @@ export function LeagueAdminPanel({ leagueId }: LeagueAdminPanelProps) {
                   <button
                     onClick={() => handleApprove(req.user.id)}
                     disabled={isActing}
-                    className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-green-500/20 text-green-500 hover:bg-green-500/30 rounded transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-win/20 text-win hover:bg-win/30 rounded transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     <UserCheck size={14} />
                     Approve
@@ -125,7 +125,7 @@ export function LeagueAdminPanel({ leagueId }: LeagueAdminPanelProps) {
                   <button
                     onClick={() => handleDeny(req.user.id)}
                     disabled={isActing}
-                    className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-red-500/20 text-red-500 hover:bg-red-500/30 rounded transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-loss/20 text-loss hover:bg-loss/30 rounded transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     <UserX size={14} />
                     Deny

@@ -57,7 +57,7 @@ function JoinLeagueForm() {
   return (
     <div className="max-w-2xl mx-auto space-y-8">
       <div>
-        <h1 className="text-4xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
+        <h1 className="text-4xl font-medium">
           Join a League
         </h1>
         <p className="text-dim mt-2">Enter the join code to join an existing league</p>
@@ -65,19 +65,19 @@ function JoinLeagueForm() {
 
       <form onSubmit={handleSubmit} className="card space-y-6">
         {error && (
-          <div className="bg-accent/10 border border-accent text-accent px-4 py-3 rounded text-sm" role="alert">
+          <div className="bg-loss/10 border border-loss/40 text-loss px-4 py-3 rounded text-sm" role="alert">
             {error}
           </div>
         )}
         {successMessage && (
-          <div className="bg-green-500/10 border border-green-500 text-green-500 px-4 py-3 rounded text-sm" role="status">
+          <div className="bg-win/10 border border-win/40 text-win px-4 py-3 rounded text-sm" role="status">
             {successMessage}
           </div>
         )}
 
         <div>
           <label htmlFor="joinCode" className="block text-sm font-medium mb-2">
-            Join Code <span className="text-accent">*</span>
+            Join Code <span className="text-loss">*</span>
           </label>
           <input
             id="joinCode"
@@ -86,7 +86,7 @@ function JoinLeagueForm() {
             onChange={(e) => setJoinCode(e.target.value.toUpperCase())}
             placeholder="e.g., ABC123"
             maxLength={10}
-            className="w-full px-4 py-2 bg-background border border-line rounded focus:border-primary focus:outline-none text-center text-2xl tracking-widest font-mono uppercase"
+            className="w-full px-4 py-2 bg-background border border-line rounded focus:border-brass focus:outline-none text-center text-2xl font-mono"
             required
             aria-required="true"
           />
@@ -99,7 +99,7 @@ function JoinLeagueForm() {
           <button
             type="button"
             onClick={() => router.back()}
-            className="text-dim hover:text-white transition-colors"
+            className="text-dim hover:text-foreground transition-colors"
           >
             Cancel
           </button>
@@ -121,7 +121,7 @@ function JoinLeagueForm() {
       </form>
 
       <div className="card bg-background-light/50 p-6">
-        <h3 className="text-sm font-semibold mb-3">How to Join</h3>
+        <h3 className="text-sm font-medium mb-3">How to Join</h3>
         <ol className="text-sm text-dim space-y-1.5 list-decimal list-inside">
           <li>Get the join code from the league admin</li>
           <li>Enter it above and click &quot;Join League&quot;</li>

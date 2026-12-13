@@ -57,7 +57,7 @@ export default async function LeaguePage({
           {/* Week's picks — everyone's bets in the league */}
           <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <h2 className="text-2xl font-bold">Week {currentWeek} Picks <span className="text-sm font-normal text-dim">({weekRange})</span></h2>
+              <h2 className="text-2xl font-medium">Week {currentWeek} Picks <span className="text-sm font-normal text-dim">({weekRange})</span></h2>
               <p className="text-sm text-dim">{weeklyPicks.length} bet{weeklyPicks.length !== 1 ? 's' : ''} placed</p>
             </div>
             <div className="card">

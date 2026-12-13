@@ -38,7 +38,7 @@ export default async function BonusBetsPage() {
   return (
     <div className="max-w-3xl mx-auto space-y-8">
       <div>
-        <h1 className="text-4xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
+        <h1 className="text-4xl font-medium">
           Bonus Picks
         </h1>
         <p className="text-dim mt-2">
@@ -47,7 +47,7 @@ export default async function BonusBetsPage() {
       </div>
 
       {activePick ? (
-        <div className="card border border-secondary/40 bg-gradient-to-br from-secondary/5 to-primary/5 space-y-6">
+        <div className="card space-y-6">
           {/* Title row */}
           <div className="flex items-start justify-between flex-wrap gap-3">
             <div className="flex items-center gap-3">
@@ -56,13 +56,13 @@ export default async function BonusBetsPage() {
               </div>
               <div>
                 <div className="flex items-center gap-2 flex-wrap">
-                  <h2 className="text-2xl font-bold text-secondary">{activePick.name}</h2>
+                  <h2 className="text-2xl font-medium text-secondary">{activePick.name}</h2>
                   {claimed ? (
-                    <span className="text-xs px-2 py-1 rounded-full bg-green-500/10 text-green-400 border border-green-500/20 font-semibold">
-                      ✓ Submitted
+                    <span className="text-xs px-2 py-1 rounded-lg bg-win/10 text-win border border-win/40 font-medium">
+                      Submitted
                     </span>
                   ) : (
-                    <span className="flex items-center gap-1 text-xs px-2 py-1 rounded-full bg-green-500/10 text-green-400 border border-green-500/20 font-semibold animate-pulse">
+                    <span className="flex items-center gap-1 text-xs px-2 py-1 rounded-lg bg-win/10 text-win border border-win/40 font-medium">
                       <Zap size={11} /> Live Now
                     </span>
                   )}
@@ -74,7 +74,7 @@ export default async function BonusBetsPage() {
 
           {/* Description — the event parameters */}
           <div className="bg-background/60 rounded-xl p-4">
-            <p className="text-sm text-secondary/80 uppercase tracking-wide font-semibold mb-1">Event Parameters</p>
+            <p className="text-sm text-secondary/80 font-medium mb-1">Event Parameters</p>
             <p className="text-base font-medium">{activePick.description}</p>
           </div>
 
@@ -86,7 +86,7 @@ export default async function BonusBetsPage() {
               @ {formatTimeET(activePick.expiryDate)}
             </div>
             {timeLeft !== null && !claimed && (
-              <div className={`flex items-center gap-1.5 ${timeLeft <= 2 ? 'text-amber-400' : ''}`}>
+              <div className={`flex items-center gap-1.5 ${timeLeft <= 2 ? 'text-dim' : ''}`}>
                 <Clock size={14} />
                 {timeLeft <= 0 ? 'Closing soon' : timeLeft === 1 ? '~1 hr left' : `~${timeLeft} hrs left`}
               </div>
@@ -110,7 +110,7 @@ export default async function BonusBetsPage() {
           <div className="w-16 h-16 rounded-full bg-raised flex items-center justify-center mx-auto">
             <Crown className="text-ghost" size={28} />
           </div>
-          <h2 className="text-xl font-bold text-dim">No Active Bonus Pick</h2>
+          <h2 className="text-xl font-medium text-dim">No Active Bonus Pick</h2>
           <p className="text-faint text-sm max-w-xs mx-auto">
             Check back soon — when the admin drops one, the green dot on the nav will light up!
           </p>
@@ -120,14 +120,14 @@ export default async function BonusBetsPage() {
       {/* Past picks */}
       {pastPicks.length > 0 && (
         <div className="space-y-4">
-          <h2 className="text-xl font-bold text-soft">Past Events</h2>
+          <h2 className="text-xl font-medium text-soft">Past Events</h2>
           <div className="space-y-3">
             {pastPicks.slice(0, 8).map((pick) => (
               <div key={pick.id} className="card flex items-center justify-between gap-4 py-3">
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <p className="font-semibold text-sm">{pick.name}</p>
-                    <span className="text-xs text-faint bg-raised px-2 py-0.5 rounded-full">{pick.sport}</span>
+                    <p className="font-medium text-sm">{pick.name}</p>
+                    <span className="text-xs text-faint bg-raised px-2 py-0.5 rounded-lg">{pick.sport}</span>
                   </div>
                   <p className="text-xs text-dim mt-0.5 truncate">{pick.description}</p>
                 </div>

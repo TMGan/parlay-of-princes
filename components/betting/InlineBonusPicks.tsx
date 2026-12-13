@@ -163,10 +163,10 @@ function BonusPickCard({ pick, leagueId }: { pick: ActiveBonusPick; leagueId: st
 
   if (form.done) {
     return (
-      <div className="flex items-center gap-2 px-4 py-3 rounded-xl bg-green-500/10 border border-green-500/30 text-green-400 text-sm font-semibold">
+      <div className="flex items-center gap-2 px-4 py-3 rounded-xl bg-win/10 border border-win/40 text-win text-sm font-medium">
         <CheckCircle2 size={15} />
         <span>
-          <span className="text-white">{pick.name}</span> — you&apos;re in! Good luck 🤞
+          <span className="text-foreground">{pick.name}</span> : you're in
         </span>
       </div>
     );
@@ -182,10 +182,10 @@ function BonusPickCard({ pick, leagueId }: { pick: ActiveBonusPick; leagueId: st
       >
         <div className="flex items-center gap-2 min-w-0">
           <Crown size={14} className="text-secondary shrink-0" />
-          <span className="text-sm font-semibold text-secondary truncate">{pick.name}</span>
+          <span className="text-sm font-medium text-secondary truncate">{pick.name}</span>
           <span className="text-xs text-faint shrink-0">{pick.sport}</span>
           {hoursLeft <= 3 && (
-            <span className="text-xs text-amber-400 shrink-0">⚠ {hoursLeft}h left</span>
+            <span className="text-xs text-dim shrink-0">{hoursLeft}h left</span>
           )}
         </div>
         {form.open ? <ChevronUp size={14} className="text-dim shrink-0" /> : <ChevronDown size={14} className="text-dim shrink-0" />}
@@ -221,13 +221,13 @@ function BonusPickCard({ pick, leagueId }: { pick: ActiveBonusPick; leagueId: st
               )}
             </button>
             {form.slipError && (
-              <p className="text-xs text-red-400 mt-1 flex items-center gap-1">
+              <p className="text-xs text-loss mt-1 flex items-center gap-1">
                 <X size={11} /> {form.slipError}
               </p>
             )}
             {form.slipSuccess && !form.slipError && (
-              <p className="text-xs text-green-400 mt-1 text-center">
-                ✓ Slip read — review fields below and adjust if needed
+              <p className="text-xs text-win mt-1 text-center">
+                Slip read. Check the fields below
               </p>
             )}
             {!form.slipError && !form.slipSuccess && !form.isParsingSlip && (
@@ -235,7 +235,7 @@ function BonusPickCard({ pick, leagueId }: { pick: ActiveBonusPick; leagueId: st
             )}
           </div>
 
-          {form.error && <p className="text-xs text-red-400">{form.error}</p>}
+          {form.error && <p className="text-xs text-loss">{form.error}</p>}
 
           <div>
             <label className="block text-xs font-medium text-dim mb-1">Your specific pick *</label>
@@ -290,10 +290,10 @@ function BonusPickCard({ pick, leagueId }: { pick: ActiveBonusPick; leagueId: st
             type="button"
             onClick={() => void handleSubmit()}
             disabled={form.submitting}
-            className="w-full py-2 rounded-xl bg-secondary text-background text-sm font-semibold hover:bg-secondary/90 transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
+            className="w-full py-2 rounded-xl bg-secondary text-background text-sm font-medium hover:bg-secondary/90 transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
           >
             {form.submitting && <Loader2 size={14} className="animate-spin" />}
-            {form.submitting ? 'Submitting…' : '🎯 Submit My Pick'}
+            {form.submitting ? 'Submitting…' : 'Submit pick'}
           </button>
         </div>
       )}
@@ -306,7 +306,7 @@ export function InlineBonusPicks({ picks, leagueId }: Props) {
 
   return (
     <div className="space-y-2">
-      <p className="text-xs font-semibold text-secondary uppercase tracking-wide flex items-center gap-1.5">
+      <p className="text-xs font-medium text-secondary flex items-center gap-1.5">
         <Crown size={12} />
         {picks.length === 1 ? 'Bonus Pick Available' : `${picks.length} Bonus Picks Available`}
       </p>

@@ -52,7 +52,7 @@ export default function RegisterPage() {
     <div className="min-h-screen flex items-center justify-center p-4">
       <div className="card w-full max-w-md space-y-8">
         <div className="text-center">
-          <h1 className="font-heading text-4xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
+          <h1 className="font-heading text-4xl font-medium">
             Join the Arena
           </h1>
           <p className="mt-2 text-dim">Create your account</p>
@@ -60,7 +60,7 @@ export default function RegisterPage() {
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
           {error && (
-            <div role="alert" className="bg-accent/10 border border-accent text-accent px-4 py-3 rounded-xl text-sm">
+            <div role="alert" className="bg-loss/10 border border-loss/40 text-loss px-4 py-3 rounded-xl text-sm">
               {error}
             </div>
           )}
@@ -74,11 +74,11 @@ export default function RegisterPage() {
               type="text"
               id="inviteCode"
               autoComplete="off"
-              className="input w-full uppercase placeholder:normal-case"
+              className="input w-full placeholder:normal-case"
               placeholder="Enter your invite code"
             />
             {errors.inviteCode && (
-              <p className="mt-1 text-sm text-accent">{errors.inviteCode.message}</p>
+              <p className="mt-1 text-sm text-loss">{errors.inviteCode.message}</p>
             )}
           </div>
 
@@ -95,7 +95,7 @@ export default function RegisterPage() {
               placeholder="PrinceBetter"
             />
             {errors.username && (
-              <p className="mt-1 text-sm text-accent">{errors.username.message}</p>
+              <p className="mt-1 text-sm text-loss">{errors.username.message}</p>
             )}
           </div>
 
@@ -111,7 +111,7 @@ export default function RegisterPage() {
               className="input w-full"
               placeholder="you@example.com"
             />
-            {errors.email && <p className="mt-1 text-sm text-accent">{errors.email.message}</p>}
+            {errors.email && <p className="mt-1 text-sm text-loss">{errors.email.message}</p>}
           </div>
 
           <div>
@@ -125,10 +125,10 @@ export default function RegisterPage() {
               aria-describedby="password-rules"
             />
             {errors.password && (
-              <p className="mt-1 text-sm text-accent">{errors.password.message}</p>
+              <p className="mt-1 text-sm text-loss">{errors.password.message}</p>
             )}
             <p id="password-rules" className="mt-1.5 text-sm text-dim">
-              At least 8 characters, with an uppercase letter, a lowercase letter, and a number.
+              At least 8 characters, with an letter, a lowercase letter, and a number.
             </p>
           </div>
 

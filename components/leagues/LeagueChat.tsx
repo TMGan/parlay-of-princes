@@ -130,7 +130,7 @@ export function LeagueChat({ leagueId, currentUserId, isLeagueAdmin }: LeagueCha
     <div className="card p-0 flex flex-col h-[600px]">
       {/* Header */}
       <div className="border-b border-line px-6 py-4 shrink-0">
-        <h2 className="text-xl font-bold">League Chat</h2>
+        <h2 className="text-xl font-medium">League Chat</h2>
         <p className="text-sm text-dim">
           {messages.length} message{messages.length !== 1 ? 's' : ''}
         </p>
@@ -142,14 +142,14 @@ export function LeagueChat({ leagueId, currentUserId, isLeagueAdmin }: LeagueCha
           <div className="text-center text-dim py-8">Loading messages...</div>
         ) : error && messages.length === 0 ? (
           <div className="text-center py-8">
-            <p className="text-accent mb-2">{error}</p>
-            <button onClick={fetchMessages} className="text-sm text-primary hover:underline">
+            <p className="text-loss mb-2">{error}</p>
+            <button onClick={fetchMessages} className="text-sm text-foreground hover:underline">
               Retry
             </button>
           </div>
         ) : messages.length === 0 ? (
           <div className="text-center text-dim py-8">
-            No messages yet. Start the conversation! 🎉
+            No messages yet
           </div>
         ) : (
           messages.map((message) => {
@@ -161,7 +161,7 @@ export function LeagueChat({ leagueId, currentUserId, isLeagueAdmin }: LeagueCha
                 key={message.id}
                 className={`flex items-start gap-3 ${isOwnMessage ? 'flex-row-reverse' : ''}`}
               >
-                <div className="shrink-0 w-9 h-9 rounded-full bg-gradient-to-br from-primary to-secondary flex items-center justify-center text-white text-sm font-bold">
+                <div className="shrink-0 w-9 h-9 rounded-full bg-raised-strong border border-line flex items-center justify-center text-foreground text-sm font-medium">
                   {(message.user.username[0] ?? '?').toUpperCase()}
                 </div>
 
@@ -179,7 +179,7 @@ export function LeagueChat({ leagueId, currentUserId, isLeagueAdmin }: LeagueCha
 
                   <div
                     className={`inline-block px-4 py-2 rounded-lg max-w-[85%] ${
-                      isOwnMessage ? 'bg-primary/20' : 'bg-background-light'
+                      isOwnMessage ? 'bg-raised' : 'bg-background-light'
                     }`}
                   >
                     <p className="text-sm whitespace-pre-wrap break-words">{message.content}</p>
@@ -188,7 +188,7 @@ export function LeagueChat({ leagueId, currentUserId, isLeagueAdmin }: LeagueCha
                   {canDelete && (
                     <button
                       onClick={() => handleDelete(message.id)}
-                      className="text-xs text-ghost hover:text-red-500 transition-colors mt-1 inline-flex items-center gap-1"
+                      className="text-xs text-ghost hover:text-loss transition-colors mt-1 inline-flex items-center gap-1"
                       aria-label="Delete message"
                     >
                       <Trash2 size={12} />
@@ -223,7 +223,7 @@ export function LeagueChat({ leagueId, currentUserId, isLeagueAdmin }: LeagueCha
                   onClick={() => setShowEmojiPicker(false)}
                   aria-hidden="true"
                 />
-                <div className="absolute bottom-full left-0 mb-2 p-3 bg-background-light border border-line rounded-lg shadow-xl z-50 min-w-[240px]">
+                <div className="absolute bottom-full left-0 mb-2 p-3 bg-background-light border border-line rounded-lg z-50 min-w-[240px]">
                   <div className="grid grid-cols-5 gap-2">
                     {EMOJI_OPTIONS.map((emoji) => (
                       <button
@@ -254,7 +254,7 @@ export function LeagueChat({ leagueId, currentUserId, isLeagueAdmin }: LeagueCha
             placeholder="Type a message… (Enter to send, Shift+Enter for new line)"
             maxLength={MAX_MESSAGE_LENGTH}
             rows={2}
-            className="flex-1 px-4 py-2 bg-background border border-line rounded focus:border-primary focus:outline-none resize-none text-sm"
+            className="flex-1 px-4 py-2 bg-background border border-line rounded focus:border-brass focus:outline-none resize-none text-sm"
             aria-label="Message input"
           />
 
@@ -277,7 +277,7 @@ export function LeagueChat({ leagueId, currentUserId, isLeagueAdmin }: LeagueCha
             {newMessage.length}/{MAX_MESSAGE_LENGTH}
           </p>
           {error && (
-            <p className="text-xs text-accent" role="alert">
+            <p className="text-xs text-loss" role="alert">
               {error}
             </p>
           )}

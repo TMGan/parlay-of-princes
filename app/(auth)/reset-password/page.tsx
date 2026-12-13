@@ -12,7 +12,7 @@ export default async function ResetPasswordPage({
     <div className="min-h-screen flex items-center justify-center p-4">
       <div className="card w-full max-w-md space-y-8">
         <div className="text-center">
-          <h1 className="font-heading text-4xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
+          <h1 className="font-heading text-4xl font-medium">
             New Password
           </h1>
           <p className="mt-2 text-dim">Choose a new password for your account</p>

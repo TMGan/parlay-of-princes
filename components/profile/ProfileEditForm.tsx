@@ -57,7 +57,7 @@ export function ProfileEditForm({ currentUsername }: { currentUsername: string }
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Update failed');
 
-      setSuccess(open === 'username' ? 'Username updated!' : 'Password updated!');
+      setSuccess(open === 'username' ? 'Username updated' : 'Password updated');
       setOpen(null);
       router.refresh();
     } catch (err) {
@@ -69,10 +69,10 @@ export function ProfileEditForm({ currentUsername }: { currentUsername: string }
 
   return (
     <div className="card space-y-4">
-      <h2 className="text-xl font-bold">Account Settings</h2>
+      <h2 className="text-xl font-medium">Account Settings</h2>
 
       {success && (
-        <div className="flex items-center gap-2 text-green-500 text-sm bg-green-500/10 border border-green-500/20 rounded px-4 py-3">
+        <div className="flex items-center gap-2 text-win text-sm bg-win/10 border border-win/40 rounded px-4 py-3">
           <CheckCircle size={16} />
           {success}
         </div>
@@ -94,7 +94,7 @@ export function ProfileEditForm({ currentUsername }: { currentUsername: string }
 
         {open === 'username' && (
           <form onSubmit={handleSubmit} className="px-4 pb-4 space-y-4 border-t border-line pt-4">
-            {error && <p className="text-sm text-accent">{error}</p>}
+            {error && <p className="text-sm text-loss">{error}</p>}
             <div>
               <label className="block text-sm font-medium mb-1">New Username</label>
               <input
@@ -105,7 +105,7 @@ export function ProfileEditForm({ currentUsername }: { currentUsername: string }
                 minLength={3}
                 maxLength={30}
                 required
-                className="w-full px-4 py-2 bg-background border border-line rounded focus:border-primary focus:outline-none"
+                className="w-full px-4 py-2 bg-background border border-line rounded focus:border-brass focus:outline-none"
               />
               <p className="text-xs text-faint mt-1">Letters, numbers, underscores and hyphens only</p>
             </div>
@@ -117,7 +117,7 @@ export function ProfileEditForm({ currentUsername }: { currentUsername: string }
                 onChange={(e) => setCurrentPassword(e.target.value)}
                 placeholder="Confirm your password"
                 required
-                className="w-full px-4 py-2 bg-background border border-line rounded focus:border-primary focus:outline-none"
+                className="w-full px-4 py-2 bg-background border border-line rounded focus:border-brass focus:outline-none"
               />
             </div>
             <button type="submit" disabled={isSubmitting} className="btn-primary w-full disabled:opacity-50">
@@ -143,7 +143,7 @@ export function ProfileEditForm({ currentUsername }: { currentUsername: string }
 
         {open === 'password' && (
           <form onSubmit={handleSubmit} className="px-4 pb-4 space-y-4 border-t border-line pt-4">
-            {error && <p className="text-sm text-accent">{error}</p>}
+            {error && <p className="text-sm text-loss">{error}</p>}
             <div>
               <label className="block text-sm font-medium mb-1">Current Password</label>
               <input
@@ -152,7 +152,7 @@ export function ProfileEditForm({ currentUsername }: { currentUsername: string }
                 onChange={(e) => setCurrentPassword(e.target.value)}
                 placeholder="Your current password"
                 required
-                className="w-full px-4 py-2 bg-background border border-line rounded focus:border-primary focus:outline-none"
+                className="w-full px-4 py-2 bg-background border border-line rounded focus:border-brass focus:outline-none"
               />
             </div>
             <div>
@@ -164,7 +164,7 @@ export function ProfileEditForm({ currentUsername }: { currentUsername: string }
                 placeholder="At least 8 characters"
                 minLength={8}
                 required
-                className="w-full px-4 py-2 bg-background border border-line rounded focus:border-primary focus:outline-none"
+                className="w-full px-4 py-2 bg-background border border-line rounded focus:border-brass focus:outline-none"
               />
             </div>
             <div>
@@ -176,7 +176,7 @@ export function ProfileEditForm({ currentUsername }: { currentUsername: string }
                 placeholder="Repeat new password"
                 minLength={8}
                 required
-                className="w-full px-4 py-2 bg-background border border-line rounded focus:border-primary focus:outline-none"
+                className="w-full px-4 py-2 bg-background border border-line rounded focus:border-brass focus:outline-none"
               />
             </div>
             <button type="submit" disabled={isSubmitting} className="btn-primary w-full disabled:opacity-50">

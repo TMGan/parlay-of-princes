@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Loader2, CheckSquare, Square, Zap } from 'lucide-react';
 import { formatOdds } from '@/lib/utils/format';
+import { KingLockBadge } from '@/components/ui/Badge';
 
 interface Bet {
   id: string;
@@ -60,9 +61,9 @@ export function BulkResolvePanel({ bets }: { bets: Bet[] }) {
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div className="flex items-center gap-2">
           <Zap size={18} className="text-secondary" />
-          <h3 className="font-bold text-secondary">Bulk Resolve</h3>
+          <h3 className="font-medium text-secondary">Bulk Resolve</h3>
           {selected.size > 0 && (
-            <span className="text-xs bg-secondary/20 text-secondary px-2 py-0.5 rounded-full">
+            <span className="text-xs bg-secondary/20 text-secondary px-2 py-0.5 rounded-lg">
               {selected.size} selected
             </span>
           )}
@@ -71,7 +72,7 @@ export function BulkResolvePanel({ bets }: { bets: Bet[] }) {
         <div className="flex gap-2">
           <button
             onClick={toggleAll}
-            className="text-xs text-dim hover:text-white transition-colors flex items-center gap-1"
+            className="text-xs text-dim hover:text-foreground transition-colors flex items-center gap-1"
           >
             {selected.size === bets.length ? <CheckSquare size={14} /> : <Square size={14} />}
             {selected.size === bets.length ? 'Deselect all' : 'Select all'}
@@ -99,7 +100,7 @@ export function BulkResolvePanel({ bets }: { bets: Bet[] }) {
               <div className="flex items-center gap-2 flex-wrap">
                 <span className="text-xs text-secondary font-medium">{bet.sport}</span>
                 <span className="text-xs text-dim">@{bet.user.username}</span>
-                {bet.isKingLock && <span className="text-xs text-primary">👑</span>}
+                {bet.isKingLock && <KingLockBadge compact />}
               </div>
               <p className="text-sm mt-0.5 truncate">{bet.description}</p>
               <p className="text-xs text-faint">{formatOdds(bet.oddsLocked)}</p>
@@ -117,8 +118,8 @@ export function BulkResolvePanel({ bets }: { bets: Bet[] }) {
               onClick={() => bulkResolve(s)}
               disabled={isLoading}
               className={`px-4 py-1.5 rounded text-sm font-medium transition-colors disabled:opacity-50 flex items-center gap-1.5 ${
-                s === 'WON' ? 'bg-green-500/10 text-green-500 hover:bg-green-500/20'
-                : s === 'LOST' ? 'bg-red-500/10 text-red-500 hover:bg-red-500/20'
+                s === 'WON' ? 'bg-win/10 text-win hover:bg-win/20'
+                : s === 'LOST' ? 'bg-loss/10 text-loss hover:bg-loss/20'
                 : 'bg-faint/10 text-dim hover:bg-faint/20'
               }`}
             >

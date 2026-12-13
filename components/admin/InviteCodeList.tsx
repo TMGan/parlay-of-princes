@@ -27,15 +27,15 @@ export function InviteCodeList({ codes }: { codes: InviteCode[] }) {
         <tbody className="divide-y divide-line">
           {codes.map((code) => (
             <tr key={code.id} className="hover:bg-background-light transition-colors">
-              <td className="px-4 py-3 font-mono font-semibold">{code.code}</td>
+              <td className="px-4 py-3 font-mono font-medium">{code.code}</td>
               <td className="px-4 py-3">
                 {code.isActive ? (
-                  <span className="flex items-center space-x-1 text-green-500">
+                  <span className="flex items-center space-x-1 text-win">
                     <CheckCircle size={16} />
                     <span>Active</span>
                   </span>
                 ) : (
-                  <span className="flex items-center space-x-1 text-red-500">
+                  <span className="flex items-center space-x-1 text-loss">
                     <XCircle size={16} />
                     <span>Used</span>
                   </span>

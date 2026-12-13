@@ -67,7 +67,7 @@ export default function CreateLeaguePage() {
   return (
     <div className="max-w-2xl mx-auto space-y-8">
       <div>
-        <h1 className="text-4xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
+        <h1 className="text-4xl font-medium">
           Create a League
         </h1>
         <p className="text-dim mt-2">Start your own competition and invite friends</p>
@@ -75,14 +75,14 @@ export default function CreateLeaguePage() {
 
       <form onSubmit={handleSubmit} className="card space-y-6">
         {error && (
-          <div className="bg-accent/10 border border-accent text-accent px-4 py-3 rounded text-sm" role="alert">
+          <div className="bg-loss/10 border border-loss/40 text-loss px-4 py-3 rounded text-sm" role="alert">
             {error}
           </div>
         )}
 
         <div>
           <label htmlFor="name" className="block text-sm font-medium mb-2">
-            League Name <span className="text-accent">*</span>
+            League Name <span className="text-loss">*</span>
           </label>
           <input
             id="name"
@@ -91,7 +91,7 @@ export default function CreateLeaguePage() {
             onChange={(e) => updateForm({ name: e.target.value })}
             placeholder="e.g., Work Squad, College Friends"
             maxLength={50}
-            className="w-full px-4 py-2 bg-background border border-line rounded focus:border-primary focus:outline-none"
+            className="w-full px-4 py-2 bg-background border border-line rounded focus:border-brass focus:outline-none"
             required
             aria-required="true"
           />
@@ -109,7 +109,7 @@ export default function CreateLeaguePage() {
             placeholder="Tell others what this league is about..."
             rows={3}
             maxLength={200}
-            className="w-full px-4 py-2 bg-background border border-line rounded focus:border-primary focus:outline-none resize-none"
+            className="w-full px-4 py-2 bg-background border border-line rounded focus:border-brass focus:outline-none resize-none"
           />
           <p className="text-xs text-faint mt-1">{form.description.length}/200 characters</p>
         </div>
@@ -122,7 +122,7 @@ export default function CreateLeaguePage() {
             id="maxMembers"
             value={form.maxMembers}
             onChange={(e) => updateForm({ maxMembers: parseInt(e.target.value) })}
-            className="w-full px-4 py-2 bg-background border border-line rounded focus:border-primary focus:outline-none"
+            className="w-full px-4 py-2 bg-background border border-line rounded focus:border-brass focus:outline-none"
           >
             {[5, 10, 15, 20, 25, 30].map((n) => (
               <option key={n} value={n}>
@@ -154,7 +154,7 @@ export default function CreateLeaguePage() {
           <button
             type="button"
             onClick={() => router.back()}
-            className="text-dim hover:text-white transition-colors"
+            className="text-dim hover:text-foreground transition-colors"
           >
             Cancel
           </button>

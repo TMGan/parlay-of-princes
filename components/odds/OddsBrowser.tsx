@@ -51,8 +51,8 @@ export function OddsBrowser({ userId }: OddsBrowserProps) {
           <button
             key={sport.key}
             onClick={() => setSelectedSport(sport.key)}
-            className={`px-3 py-1.5 rounded-lg text-sm font-semibold transition-colors ${
-              selectedSport === sport.key ? "bg-primary text-white" : "bg-background-light text-dim hover:text-white"
+            className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
+              selectedSport === sport.key ? "bg-primary text-foreground" : "bg-background-light text-dim hover:text-foreground"
             }`}
           >
             {sport.label}
@@ -61,14 +61,14 @@ export function OddsBrowser({ userId }: OddsBrowserProps) {
       </div>
 
       {error && (
-        <div className="card bg-accent/10 border-accent">
-          <p className="text-accent">{error}</p>
+        <div className="card bg-loss/10 border-loss/40">
+          <p className="text-loss">{error}</p>
         </div>
       )}
 
       {isLoading && (
         <div className="flex items-center justify-center py-12">
-          <Loader2 className="animate-spin text-primary" size={48} />
+          <Loader2 className="animate-spin text-foreground" size={48} />
         </div>
       )}
 
@@ -76,7 +76,7 @@ export function OddsBrowser({ userId }: OddsBrowserProps) {
         <>
           {events.length === 0 ? (
             <div className="card text-center py-12">
-              <h3 className="text-xl font-semibold mb-2">No Games Available</h3>
+              <h3 className="text-xl font-medium mb-2">No Games Available</h3>
               <p className="text-dim">Check back later for upcoming games and odds.</p>
             </div>
           ) : (

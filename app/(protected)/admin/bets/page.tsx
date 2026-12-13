@@ -5,6 +5,7 @@ import { HistoricalBetForm } from "@/components/admin/HistoricalBetForm";
 import { formatOdds, getWeekNumber, formatDateTimeET } from "@/lib/utils/format";
 import { getAllUsersForAdmin } from "@/lib/db/queries";
 import { ResolvedBetsList, type ResolvedBet } from "@/components/admin/ResolvedBetsList";
+import { KingLockBadge } from '@/components/ui/Badge';
 
 export default async function AdminBetsPage() {
   await requireAdmin();
@@ -63,7 +64,7 @@ export default async function AdminBetsPage() {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-4xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
+        <h1 className="text-4xl font-medium">
           Manage Bets
         </h1>
         <p className="text-dim mt-2">
@@ -73,7 +74,7 @@ export default async function AdminBetsPage() {
 
       {pendingBets.length === 0 ? (
         <div className="card text-center py-12">
-          <h2 className="text-2xl font-bold mb-4">No Pending Bets</h2>
+          <h2 className="text-2xl font-medium mb-4">No Pending Bets</h2>
           <p className="text-dim">
             All bets have been resolved. Check back after users place new bets.
           </p>
@@ -85,17 +86,15 @@ export default async function AdminBetsPage() {
               <div className="flex items-start justify-between">
                 <div className="flex-1">
                   <div className="flex items-center space-x-2 mb-2">
-                    <span className="text-sm font-semibold text-secondary px-2 py-1 bg-secondary/10 rounded">
+                    <span className="text-sm font-medium text-secondary px-2 py-1 bg-secondary/10 rounded">
                       {bet.sport}
                     </span>
                     <span className="text-sm text-dim">Week {bet.weekNumber}</span>
                     {bet.isKingLock && (
-                      <span className="text-sm font-semibold text-primary px-2 py-1 bg-primary/10 rounded">
-                        👑 KING LOCK
-                      </span>
+                      <KingLockBadge />
                     )}
                   </div>
-                  <h3 className="font-semibold mb-1">{bet.description}</h3>
+                  <h3 className="font-medium mb-1">{bet.description}</h3>
                   <p className="text-sm text-dim">
                     {bet.user.username} • {formatOdds(bet.oddsLocked)} •{" "}
                     {formatDateTimeET(bet.gameStartTime)}
@@ -110,14 +109,14 @@ export default async function AdminBetsPage() {
 
       <div className="space-y-4">
         <div>
-          <h2 className="text-xl font-bold">Recently Resolved Bets</h2>
+          <h2 className="text-xl font-medium">Recently Resolved Bets</h2>
           <p className="text-dim text-sm">Flip outcomes if something was resolved incorrectly.</p>
         </div>
         <ResolvedBetsList bets={resolvedBets} />
       </div>
 
       <div className="card mt-8">
-        <h2 className="text-2xl font-bold mb-6">Add Historical Bet</h2>
+        <h2 className="text-2xl font-medium mb-6">Add Historical Bet</h2>
         <p className="text-dim text-sm mb-6">
           Add bets for past weeks (up to 6 months). Bets are added as PENDING and must be resolved separately.
         </p>
