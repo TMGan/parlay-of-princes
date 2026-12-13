@@ -83,11 +83,10 @@ export function BonusBetForm() {
         </button>
       </div>
 
-      <div className="bg-background/60 border border-line rounded-xl p-4 text-sm text-dim space-y-1">
-        <p className="text-dim font-medium text-sm">How this works</p>
-        <p>You set the <strong className="text-foreground">event / category</strong> (e.g. "Dinger Tuesday — pick any MLB player to hit a HR tonight").</p>
-        <p>Users then submit <strong className="text-foreground">their own specific pick, odds, and game time</strong> within your parameters.</p>
-      </div>
+      <p className="text-sm text-dim">
+        You set the theme, like any MLB player to hit a home run tonight. Each player then submits their own pick, odds
+        and game time inside it.
+      </p>
 
       {error && (
         <div className="bg-loss/10 border border-loss/40 text-loss px-4 py-3 rounded-xl text-sm">{error}</div>
@@ -126,7 +125,7 @@ export function BonusBetForm() {
       </div>
 
       <div className="space-y-4">
-        <p className="text-sm font-medium text-soft">Window — when can users claim?</p>
+        <p className="text-sm font-medium text-soft">When can players claim it</p>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
             <label className="block text-sm font-medium mb-1">Available From *</label>

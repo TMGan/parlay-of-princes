@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { formatOdds, formatDateET } from '@/lib/utils/format';
-import { Loader2 } from 'lucide-react';
+import { Loader2, X } from 'lucide-react';
 import { KingLockBadge } from '@/components/ui/Badge';
 
 interface User {
@@ -48,12 +48,13 @@ export function UserDetailsModal({ user, onClose }: { user: User; onClose: () =>
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
       <div className="bg-background-light border border-line rounded-lg max-w-4xl w-full max-h-[80vh] overflow-y-auto">
         <div className="sticky top-0 bg-background-light border-b border-line px-6 py-4 flex items-center justify-between">
-          <h2 className="text-2xl font-medium">{user.username}&apos;s Details</h2>
+          <h2 className="text-lg font-medium">{user.username}</h2>
           <button
             onClick={onClose}
-            className="text-dim hover:text-foreground transition-colors"
+            aria-label="Close"
+            className="text-dim transition-colors hover:text-foreground"
           >
-            ✕
+            <X size={16} strokeWidth={1.5} />
           </button>
         </div>
 

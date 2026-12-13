@@ -101,7 +101,7 @@ export function BonusBetCard() {
           </span>
         </div>
       ) : bonusBet.claimed ? (
-        <p className="text-sm text-dim">Claimed — awaiting resolution</p>
+        <p className="text-sm text-dim">Claimed, waiting on the result</p>
       ) : (
         <button
           onClick={handleClaim}

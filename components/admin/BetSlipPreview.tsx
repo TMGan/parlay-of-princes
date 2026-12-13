@@ -22,10 +22,10 @@ export function BetSlipPreview({ imageDataUrl, username }: BetSlipPreviewProps) 
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-blue-500/10 border border-blue-500/30 text-blue-400 text-xs font-medium hover:bg-blue-500/20 transition-colors"
+        className="inline-flex h-6 items-center gap-1.5 rounded-md border border-line-strong px-2 text-xs text-dim transition-colors hover:text-foreground"
         title="View bet slip screenshot"
       >
-        <ImageIcon size={12} />
+        <ImageIcon size={12} strokeWidth={1.5} />
         Slip
       </button>
 

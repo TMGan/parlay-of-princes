@@ -223,7 +223,7 @@ export function PointAdjustmentModal({ user, onClose }: Props) {
                 <option value="">Select a league…</option>
                 {leagues.map((l) => (
                   <option key={l.id} value={l.id}>
-                    {l.name} — {l.leaguePoints} pts
+                    {l.name} · {l.leaguePoints} pts
                   </option>
                 ))}
               </select>
