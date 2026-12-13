@@ -126,8 +126,12 @@ export function formatPoints(points: number, precision = 0): string {
     return "N/A";
   }
 
-  const formatted = points.toFixed(precision);
-  return points > 0 ? `+${formatted}` : formatted;
+  // Plain number with thousands separators ("12,416"). No "+" sign: callers that
+  // show points gained add it themselves, so totals never read as "+12416".
+  return points.toLocaleString("en-US", {
+    minimumFractionDigits: precision,
+    maximumFractionDigits: precision
+  });
 }
 
 /**

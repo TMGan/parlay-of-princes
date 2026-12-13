@@ -1,22 +1,48 @@
 @import "tailwindcss";
 
 /*
- * Theme
- * Every color the app uses should come from here. Components use the
- * Tailwind names on the right (text-dim, border-line, bg-raised...), never
- * raw palette classes like text-dim, so the redesign can retune colors
- * in one place.
+ * Theme: "Sunday at the sportsbook counter".
+ * Quiet graphite surfaces; the brass of the logo's padlock is the only accent.
+ * Components use the Tailwind names on the right (text-dim, border-line,
+ * bg-raised...), never raw palette classes, so colors change in one place.
+ *
+ * Redesign direction via unslop by Damir Sokolovsky (@heydamir), CC BY 4.0.
  */
 :root {
-  --background: #000000;
-  --background-light: #111118;
-  --foreground: #f8fafc;
-  --muted: #14141c;
-  --border: #1f1f2b;
-  --primary: #7c3aed;
-  --secondary: #d4af37;
-  --secondary-light: #f9d976;
-  --accent: #ef4444;
+  /* Surfaces, darkest to lightest */
+  --background-light: #0f0f10; /* deepest: sidebar, tab bar */
+  --background: #141415; /* page */
+  --muted: #19191b; /* card */
+  --raised: #232325; /* inputs, active rows */
+  --raised-strong: #2b2b2e;
+
+  /* Text: three roles */
+  --foreground: #ededed;
+  --text-secondary: #a1a1a6;
+  --text-muted: #85858b;
+
+  /* Hairlines: primary text at low opacity */
+  --border: rgb(237 237 237 / 0.08);
+  --line-strong: rgb(237 237 237 / 0.12);
+  --line-hover: rgb(237 237 237 / 0.22);
+
+  /* Accent: padlock brass. Used rarely: selection, King Lock, one key figure. */
+  --brass: #c9a24a;
+  --brass-light: #dcbb6c;
+
+  /* Meaning only */
+  --positive: #4cc38a;
+  --negative: #e5484d;
+
+  /* The printed bet slip: the one light, physical object on the dark screen */
+  --paper: #efede6;
+  --paper-line: #dcd9ce;
+  --paper-perf: #b9b6aa;
+  --ink: #1b1b1a;
+  --ink-muted: #6b6a64;
+  --ink-win: #2f8a5b;
+  --ink-loss: #c0393d;
+  --ink-brass: #9a7628;
 }
 
 @theme inline {
@@ -25,51 +51,67 @@
   --color-foreground: var(--foreground);
   --color-muted: var(--muted);
   --color-border: var(--border);
-  --color-primary: var(--primary);
-  --color-secondary: var(--secondary);
-  --color-secondary-light: var(--secondary-light);
-  --color-accent: var(--accent);
 
-  /* Text, brightest to dimmest */
-  --color-soft: var(--color-gray-300);
-  --color-dim: var(--color-gray-400);
-  --color-faint: var(--color-gray-500);
-  --color-ghost: var(--color-gray-600);
+  /* primary/secondary both point at brass; screens are moving to fewer uses of it */
+  --color-primary: var(--brass);
+  --color-secondary: var(--brass);
+  --color-secondary-light: var(--brass-light);
+  --color-brass: var(--brass);
+  --color-accent: var(--negative);
 
-  /* Lines (borders, dividers), quietest to loudest */
-  --color-line: var(--color-gray-800);
-  --color-line-strong: var(--color-gray-700);
-  --color-line-hover: var(--color-gray-500);
+  /* Text roles. soft = primary text, dim = secondary, faint/ghost = muted */
+  --color-soft: var(--foreground);
+  --color-dim: var(--text-secondary);
+  --color-faint: var(--text-muted);
+  --color-ghost: var(--text-muted);
 
-  /* Raised surfaces (chips, avatars, empty-state circles) */
-  --color-raised: var(--color-gray-800);
-  --color-raised-strong: var(--color-gray-700);
+  --color-line: var(--border);
+  --color-line-strong: var(--line-strong);
+  --color-line-hover: var(--line-hover);
 
-  /* Bet results */
-  --color-win: var(--color-green-500);
-  --color-loss: var(--color-red-500);
-  --color-pending: var(--color-yellow-500);
+  --color-raised: var(--raised);
+  --color-raised-strong: var(--raised-strong);
 
-  --font-sans: var(--font-display);
+  /* Bet results. Pending is not an alarm, so it reads as secondary text. */
+  --color-win: var(--positive);
+  --color-loss: var(--negative);
+  --color-pending: var(--text-secondary);
+
+  --color-paper: var(--paper);
+  --color-paper-line: var(--paper-line);
+  --color-paper-perf: var(--paper-perf);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-ink-win: var(--ink-win);
+  --color-ink-loss: var(--ink-loss);
+  --color-ink-brass: var(--ink-brass);
+
+  /* Space Grotesk for everything; JetBrains Mono for odds, points and meta */
+  --font-sans: var(--font-body-face);
+  --font-body: var(--font-body-face);
+  --font-heading: var(--font-body-face);
   --font-mono: var(--font-code);
-  /* font-heading: Cinzel, titles only. font-body: Space Grotesk, readable text. */
-  --font-heading: var(--font-display);
-  --font-body: var(--font-sans-fallback);
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 * {
   box-sizing: border-box;
 }
 
+html {
+  color-scheme: dark;
+}
+
 body {
-  background: radial-gradient(120% 120% at 50% 0%, #130921 0%, #000 60%);
+  background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-display), var(--font-sans-fallback), system-ui, -apple-system, sans-serif;
+  font-family: var(--font-body-face), system-ui, -apple-system, sans-serif;
   min-height: 100vh;
 }
 
 ::selection {
-  background: color-mix(in srgb, var(--primary) 50%, transparent);
+  background: color-mix(in srgb, var(--brass) 35%, transparent);
   color: var(--foreground);
 }
 
@@ -78,28 +120,42 @@ a {
   text-decoration: none;
 }
 
+@keyframes sheet-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+:focus-visible {
+  outline: 2px solid var(--brass);
+  outline-offset: 2px;
+}
+
 /*
- * Shared component classes.
- * They live in the components layer so a utility on the same element wins,
- * e.g. `card p-0` or `btn-primary px-8` behave the way they read.
+ * Shared component classes, in the components layer so a utility on the same
+ * element wins (`card p-0`, `btn-primary px-8`).
  */
 @layer components {
   .card {
-    padding: 1.5rem;
+    padding: 1.25rem;
     border: 1px solid var(--border);
-    border-radius: 16px;
-    background: color-mix(in srgb, var(--muted) 80%, transparent);
-    box-shadow: 0 16px 70px rgba(0, 0, 0, 0.35);
+    border-radius: 14px;
+    background: var(--muted);
   }
 
+  @media (min-width: 640px) {
+    .card {
+      padding: 1.5rem;
+    }
+  }
+
+  /* Kept so older markup still renders; no frosted-glass effect anymore. */
   .glass {
-    background: rgba(255, 255, 255, 0.04);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    backdrop-filter: blur(12px);
+    background: var(--muted);
+    border: 1px solid var(--border);
   }
 
-  /* .btn-primary and .btn-secondary carry the base button styles themselves,
-     so `btn-primary` alone is a complete button. */
   .btn,
   .btn-primary,
   .btn-secondary {
@@ -107,65 +163,74 @@ a {
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
-    padding: 0.75rem 1.1rem;
-    border-radius: 9999px;
-    font-weight: 600;
+    min-height: 2.5rem;
+    padding: 0.5rem 1rem;
+    border-radius: 10px;
+    font-size: 0.9375rem;
+    font-weight: 500;
     border: 1px solid transparent;
     cursor: pointer;
-    transition: transform 150ms ease, box-shadow 150ms ease, border-color 150ms ease,
-      opacity 150ms ease;
+    transition: background-color 150ms var(--ease-out), border-color 150ms var(--ease-out),
+      color 150ms var(--ease-out), transform 120ms var(--ease-out);
   }
 
+  .btn:active:not(:disabled),
+  .btn-primary:active:not(:disabled),
+  .btn-secondary:active:not(:disabled) {
+    transform: scale(0.98);
+  }
+
+  /* Primary on dark: off-white with dark text, a soft top highlight, no glow. */
   .btn-primary {
-    background: linear-gradient(135deg, var(--primary), #9b5cf9);
-    color: #f5f3ff;
-    box-shadow: 0 12px 40px rgba(124, 58, 237, 0.35);
+    background: var(--foreground);
+    color: #141415;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.4);
   }
 
   .btn-primary:hover:not(:disabled) {
-    transform: translateY(-2px);
-    box-shadow: 0 16px 45px rgba(124, 58, 237, 0.45);
+    background: #ffffff;
   }
 
   .btn-secondary {
-    background: linear-gradient(135deg, var(--secondary), var(--secondary-light));
-    color: #0a0a0a;
-    box-shadow: 0 12px 40px rgba(212, 175, 55, 0.35);
+    background: var(--raised);
+    border-color: var(--border);
+    color: var(--foreground);
   }
 
   .btn-secondary:hover:not(:disabled) {
-    transform: translateY(-2px);
+    background: var(--raised-strong);
+    border-color: var(--line-strong);
   }
 
   .input {
     display: block;
-    padding: 0.7rem 0.9rem;
-    border-radius: 12px;
-    border: 1px solid var(--color-line-strong);
-    background: var(--background);
+    min-height: 2.5rem;
+    padding: 0.5rem 0.75rem;
+    border-radius: 10px;
+    border: 1px solid var(--line-strong);
+    background: var(--raised);
     color: var(--foreground);
-    font-size: 0.95rem;
-    transition: border-color 150ms ease, box-shadow 150ms ease;
+    font-size: 1rem; /* 16px stops iOS from zooming into the field */
+    transition: border-color 150ms var(--ease-out);
   }
 
   .input::placeholder {
-    color: var(--color-faint);
+    color: var(--text-muted);
   }
 
   .input:focus {
     outline: none;
-    border-color: var(--primary);
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 30%, transparent);
+    border-color: var(--brass);
   }
 
   .pill {
     display: inline-flex;
     align-items: center;
-    gap: 0.35rem;
-    padding: 0.35rem 0.7rem;
-    border-radius: 999px;
-    background: color-mix(in srgb, var(--muted) 60%, transparent);
+    gap: 0.375rem;
+    padding: 0.25rem 0.5rem;
+    border-radius: 6px;
+    background: var(--raised);
     border: 1px solid var(--border);
-    font-size: 0.85rem;
+    font-size: 0.8125rem;
   }
 }

@@ -1,139 +1,163 @@
 import { redirect } from "next/navigation";
+import Link from "next/link";
 import { getCurrentUser } from "@/lib/auth/session";
 import { getUserBetsForWeek, getUserLeagues } from "@/lib/db/queries";
-import { getWeekNumber, formatWeekRange, formatPoints, formatOdds } from "@/lib/utils/format";
-import Link from "next/link";
-import { BetRow } from "@/components/betting/BetRow";
-import { TrendingUp, Trophy, Target, Flame } from "lucide-react";
+import { getLeagueLeaderboard, getLeagueMemberBetsForWeek } from "@/lib/db/league-queries";
+import { formatOdds, formatPoints, getWeekNumber } from "@/lib/utils/format";
+import { REGULAR_PICKS_PER_WEEK, ordinal, pickValue, timeUntilWeekCloses } from "@/lib/dashboard/week";
+import { BetSlip } from "@/components/dashboard/BetSlip";
+import { StandingsBars, type BarPlayer } from "@/components/dashboard/StandingsBars";
+import { Scoreboard, type ScoreFigure } from "@/components/dashboard/Scoreboard";
+
+const sumWon = (bets: { status: string; pointsAwarded: number | null }[]) =>
+  bets.reduce((sum, b) => sum + (b.status === "WON" ? (b.pointsAwarded ?? 0) : 0), 0);
 
 export default async function DashboardPage() {
   const currentUser = await getCurrentUser();
   if (!currentUser) return null;
 
-  const [userLeagues, currentWeekBets] = await Promise.all([
-    getUserLeagues(currentUser.id),
-    getUserBetsForWeek(currentUser.id, getWeekNumber(new Date())),
-  ]);
-
-  if (userLeagues.length === 0) redirect('/leagues/onboarding');
+  const userLeagues = await getUserLeagues(currentUser.id);
+  if (userLeagues.length === 0) redirect("/leagues/onboarding");
 
   const now = new Date();
-  const currentWeek = getWeekNumber(now);
-  const weekRange = formatWeekRange(currentWeek, now);
+  const week = getWeekNumber(now);
 
-  // Stats come from the user's most recently joined league
-  // (first in list — getUserLeagues orders by joinedAt desc)
-  const primaryMembership = userLeagues[0]!;
-  const { leaguePoints, leagueBetsWon, leagueBetsLost, leagueBiggestHit } = primaryMembership;
-  const totalResolved = leagueBetsWon + leagueBetsLost;
-  const winRate = totalResolved > 0 ? Math.round((leagueBetsWon / totalResolved) * 100) : 0;
+  // The home screen follows one league: the most recently joined (getUserLeagues orders by joinedAt desc).
+  const league = userLeagues[0]!.league;
 
-  const statsCards = [
-    {
-      title: "League Points",
-      value: formatPoints(leaguePoints),
-      icon: TrendingUp,
-      color: "text-primary",
-      bgColor: "bg-primary/10",
-    },
-    {
-      title: "Wins",
-      value: leagueBetsWon,
-      icon: Trophy,
-      color: "text-secondary",
-      bgColor: "bg-secondary/10",
-    },
-    {
-      title: "Win Rate",
-      value: `${winRate}%`,
-      icon: Target,
-      color: "text-accent",
-      bgColor: "bg-accent/10",
-    },
-    {
-      title: "Best Hit",
-      value: leagueBiggestHit > 0 ? formatOdds(leagueBiggestHit) : "—",
-      icon: Flame,
-      color: "text-secondary",
-      bgColor: "bg-secondary/10",
-    },
-  ];
+  const [leagueBets, standings, lastWeekBets] = await Promise.all([
+    getLeagueMemberBetsForWeek(league.id, week),
+    getLeagueLeaderboard(league.id),
+    week > 1 ? getUserBetsForWeek(currentUser.id, week - 1, league.id) : Promise.resolve([]),
+  ]);
 
-  // Exclude bonus bets from the week-count display
-  const regularBetsThisWeek = currentWeekBets.filter((b) => !b.isBonusBet);
+  // ── This week, from your side ─────────────────────────────────────────
+  const mine = leagueBets.filter((b) => b.userId === currentUser.id);
+  const regularCount = mine.filter((b) => !b.isKingLock && !b.isBonusBet).length;
+  const picksLeft = Math.max(0, REGULAR_PICKS_PER_WEEK - regularCount);
+  const kingLockLeft = !mine.some((b) => b.isKingLock && !b.isBonusBet);
+  const slotsOpen = picksLeft > 0 || kingLockLeft;
+  const myPending = mine.filter((b) => b.status === "PENDING").length;
+  const weekTotal = sumWon(mine);
+
+  const myRank = standings.findIndex((s) => s.userId === currentUser.id) + 1;
+  const myPoints = standings[myRank - 1]?.totalPoints ?? 0;
+  const myInPlay = mine
+    .filter((b) => b.status === "PENDING")
+    .reduce((sum, b) => sum + pickValue(b.oddsLocked, b.isKingLock), 0);
+  // Best place you could reach if every pending pick of yours hits and nobody else scores.
+  const ceilingRank = standings.filter((s) => s.userId !== currentUser.id && s.totalPoints > myPoints + myInPlay).length + 1;
+  const openSlots = picksLeft + (kingLockLeft ? 1 : 0);
+
+  const figures: ScoreFigure[] = [];
+  if (myRank > 0) {
+    const rank = ordinal(myRank);
+    figures.push({ label: "Place", value: String(myRank), suffix: rank.slice(-2), note: `of ${standings.length}` });
+  }
+  figures.push({ label: "Points", value: formatPoints(myPoints) });
+  if (myInPlay > 0) {
+    figures.push({
+      label: "In play",
+      value: `+${formatPoints(myInPlay)}`,
+      accent: true,
+      note: ceilingRank < myRank ? `Max ${ordinal(ceilingRank)}` : undefined,
+    });
+  } else if (mine.length > 0 && myPending === 0) {
+    figures.push({ label: "This week", value: `+${formatPoints(weekTotal)}` });
+  }
+  if (slotsOpen) {
+    figures.push({ label: "Week closes", value: timeUntilWeekCloses(now), note: `${openSlots} ${openSlots === 1 ? "slot" : "slots"} open` });
+  }
+
+  // ── The league ────────────────────────────────────────────────────────
+  const players: BarPlayer[] = standings.map((s) => ({
+    userId: s.userId,
+    username: s.username,
+    points: s.totalPoints,
+    pending: leagueBets
+      .filter((b) => b.userId === s.userId && b.status === "PENDING")
+      .map((b) => ({
+        id: b.id,
+        label: b.description,
+        odds: b.oddsLocked,
+        value: pickValue(b.oddsLocked, b.isKingLock),
+        isKingLock: b.isKingLock,
+      })),
+  }));
+
+  const bestHit = leagueBets
+    .filter((b) => b.status === "WON")
+    .sort((a, b) => b.oddsLocked - a.oddsLocked)[0];
+
+  const weekPointsByUser = new Map<string, { username: string; points: number }>();
+  for (const b of leagueBets) {
+    const entry = weekPointsByUser.get(b.userId) ?? { username: b.user.username, points: 0 };
+    if (b.status === "WON") entry.points += b.pointsAwarded ?? 0;
+    weekPointsByUser.set(b.userId, entry);
+  }
+  const weekLeader = [...weekPointsByUser.values()].sort((a, b) => b.points - a.points)[0];
+
+  const initials = (currentUser.username ?? currentUser.name ?? "PP").slice(0, 2).toUpperCase();
+  const lastWeekTotal = sumWon(lastWeekBets);
 
   return (
-    <div className="space-y-8">
-      <div>
-        <h1 className="text-4xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
-          Welcome back, {currentUser.name ?? 'Player'}!
-        </h1>
-        <p className="text-dim mt-2">
-          Week {currentWeek} ({weekRange}) · {primaryMembership.league.name}
-        </p>
-      </div>
+    <div>
+      <h1 className="sr-only">Week {week} in {league.name}</h1>
+      <Scoreboard caption={`Wk ${week} · ${league.name}`} figures={figures} />
 
-      {/* League stats cards */}
-      <div>
-        {userLeagues.length > 1 && (
-          <p className="text-xs text-faint mb-3">
-            Showing stats for <span className="text-soft font-medium">{primaryMembership.league.name}</span>.{' '}
-            <Link href="/leagues" className="text-primary hover:underline">Switch league →</Link>
-          </p>
-        )}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          {statsCards.map((stat) => (
-            <div key={stat.title} className="card">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-dim text-sm">{stat.title}</p>
-                  <p className="text-3xl font-bold mt-2">{stat.value}</p>
-                </div>
-                <div className={`p-3 rounded-lg ${stat.bgColor}`}>
-                  <stat.icon className={stat.color} size={24} />
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] lg:gap-12">
+        <div className="space-y-4">
+          <BetSlip
+            bets={mine}
+            weekNumber={week}
+            ticketCode={`${String(week).padStart(4, "0")}-${initials}`}
+            now={now}
+          />
 
-      {/* Week's bets */}
-      <div className="card">
-        <div className="flex items-center justify-between mb-6">
-          <h2 className="text-2xl font-bold">Week {currentWeek} Bets <span className="text-sm font-normal text-dim">({weekRange})</span></h2>
-          <span className="text-sm text-dim">
-            {regularBetsThisWeek.length} / 4 bets placed
-          </span>
-        </div>
-
-        {currentWeekBets.length === 0 ? (
-          <div className="text-center py-12">
-            <Trophy className="mx-auto text-ghost mb-4" size={48} />
-            <h3 className="text-xl font-semibold mb-2">No bets placed yet</h3>
-            <p className="text-dim mb-6">Get started by placing your first bet for this week!</p>
-            <Link href="/bets" className="btn-primary">
-              Place Your Bets
+          {slotsOpen && (
+            <Link href="/odds" className="btn-primary h-11 w-full">
+              Browse this week&apos;s odds
             </Link>
-          </div>
-        ) : (
-          <div className="space-y-3">
-            {currentWeekBets.map((bet) => (
-              <BetRow key={bet.id} bet={bet} />
-            ))}
-          </div>
-        )}
-      </div>
+          )}
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <Link href="/bets" className="card hover:border-primary transition-colors cursor-pointer">
-          <h3 className="text-lg font-semibold mb-2">Place Bets</h3>
-          <p className="text-dim text-sm">Browse available bets and make your picks for this week</p>
-        </Link>
-        <Link href="/profile" className="card hover:border-accent transition-colors cursor-pointer">
-          <h3 className="text-lg font-semibold mb-2">Your Stats</h3>
-          <p className="text-dim text-sm">View detailed betting history and per-league performance</p>
-        </Link>
+          {mine.length === 0 && lastWeekBets.length > 0 && (
+            <Link
+              href="/bets"
+              className="flex items-center justify-between rounded-xl border border-line px-4 py-3 text-sm transition-colors hover:border-line-strong"
+            >
+              <span className="text-dim">Last week</span>
+              <span className="font-mono tabular-nums">+{formatPoints(lastWeekTotal)}</span>
+            </Link>
+          )}
+
+          {(bestHit || (weekLeader && weekLeader.points > 0)) && (
+            <section aria-labelledby="league-week">
+              <h2 id="league-week" className="mb-2 mt-4 text-sm text-dim">
+                This week in the league
+              </h2>
+              <div className="grid grid-cols-2 gap-2">
+                {bestHit && (
+                  <div className="card !p-3.5">
+                    <p className="text-xs text-dim">Best hit</p>
+                    <p className="mt-2 font-mono text-lg tabular-nums">{formatOdds(bestHit.oddsLocked)}</p>
+                    <p className="mt-0.5 truncate text-xs text-faint">
+                      {bestHit.user.username} · {bestHit.description}
+                    </p>
+                  </div>
+                )}
+                {weekLeader && weekLeader.points > 0 && (
+                  <div className="card !p-3.5">
+                    <p className="text-xs text-dim">Week leader</p>
+                    <p className="mt-2 font-mono text-lg tabular-nums">+{formatPoints(weekLeader.points)}</p>
+                    <p className="mt-0.5 truncate text-xs text-faint">{weekLeader.username}</p>
+                  </div>
+                )}
+              </div>
+            </section>
+          )}
+        </div>
+
+        <StandingsBars players={players} meId={currentUser.id} leagueId={league.id} />
       </div>
     </div>
   );

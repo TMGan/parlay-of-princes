@@ -2,7 +2,9 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Loader2 } from 'lucide-react';
+import { ChevronRight, Loader2 } from 'lucide-react';
+import { PadlockMark } from '@/components/ui/PadlockMark';
+import { cn } from '@/lib/utils/cn';
 import { PropGrid, type PlayerProp } from '@/components/betting/PropGrid';
 import { API_SPORTS as SPORTS } from '@/lib/constants/sports';
 import { formatDateTimeET } from '@/lib/utils/format';
@@ -161,148 +163,182 @@ export function StructuredBetForm(props: StructuredBetFormProps) {
   };
 
   const canSubmit = (isKingLock ? canPlaceKingLock : canPlaceRegularBet) && selectedProp;
+  const sportLabel = SPORTS.find((s) => s.key === selectedSport)?.label;
+
+  const goToSport = () => {
+    setStep('sport');
+    setSelectedSport('');
+    setSelectedGame(null);
+    setSelectedProp(null);
+    setGames([]);
+    setPlayerProps([]);
+  };
+  const goToGame = () => {
+    setStep('game');
+    setSelectedGame(null);
+    setSelectedProp(null);
+    setPlayerProps([]);
+  };
+
+  const crumbs: { key: typeof step; label: string; onClick?: (() => void) | undefined }[] = [
+    { key: 'sport', label: sportLabel ?? 'Sport', onClick: step !== 'sport' ? goToSport : undefined },
+    {
+      key: 'game',
+      label: selectedGame ? `${selectedGame.awayTeam} @ ${selectedGame.homeTeam}` : 'Game',
+      onClick: step === 'prop' ? goToGame : undefined,
+    },
+    { key: 'prop', label: 'Pick' },
+  ];
+  const stepIndex = ['sport', 'game', 'prop'].indexOf(step);
 
   return (
     <div className="space-y-4">
-      {error && (
-        <div className="bg-accent/10 border border-accent text-accent px-4 py-3 rounded-xl text-sm">
-          {error}
-        </div>
-      )}
-
-      {/* Step 1: Select Sport */}
-      {step === 'sport' && (
-        <div>
-          <label className="block text-sm font-medium mb-2">Step 1: Select Sport</label>
-          <div className="grid grid-cols-2 gap-2">
-            {SPORTS.map((sport) => (
+      {/* Where you are: Sport › Game › Pick. Earlier steps are tappable to go back. */}
+      <nav aria-label="Pick steps" className="flex min-w-0 items-center gap-1 overflow-hidden text-sm">
+        {crumbs.map((c, i) => (
+          <span key={c.key} className={cn('flex items-center gap-1', c.key === 'game' ? 'min-w-0' : 'shrink-0')}>
+            {i > 0 && <ChevronRight size={14} strokeWidth={1.5} className="shrink-0 text-faint" aria-hidden="true" />}
+            {c.onClick ? (
               <button
-                key={sport.key}
-                onClick={() => setSelectedSport(sport.key)}
-                className="p-3 bg-background rounded-xl border border-line hover:border-primary transition-colors text-center font-medium"
+                type="button"
+                onClick={c.onClick}
+                className="truncate rounded-md px-1.5 py-0.5 text-dim transition-colors hover:bg-raised hover:text-foreground"
               >
-                {sport.label}
+                {c.label}
               </button>
-            ))}
-          </div>
-        </div>
-      )}
+            ) : (
+              <span
+                aria-current={i === stepIndex ? 'step' : undefined}
+                className={cn('truncate px-1.5 py-0.5', i === stepIndex ? 'text-foreground' : 'text-faint')}
+              >
+                {c.label}
+              </span>
+            )}
+          </span>
+        ))}
+      </nav>
 
-      {/* Step 2: Select Game */}
-      {step === 'game' && (
-        <div>
-          <div className="flex items-center justify-between mb-2">
-            <label className="block text-sm font-medium">Step 2: Select Game</label>
-            <button
-              onClick={() => {
-                setStep('sport');
-                setSelectedSport('');
-                setGames([]);
-              }}
-              className="px-4 py-2 text-sm bg-secondary/80 text-background font-semibold rounded-full hover:bg-secondary transition-colors"
-            >
-              ← Change Sport
-            </button>
-          </div>
-
-          {isLoadingGames ? (
-            <div className="flex items-center justify-center py-8">
-              <Loader2 className="animate-spin text-primary" size={32} />
-            </div>
-          ) : games.length === 0 ? (
-            <p className="text-sm text-dim py-4">No games available</p>
-          ) : (
-            <div className="space-y-2 max-h-64 overflow-y-auto">
-              {games.map((game) => (
-                <button
-                  key={game.id}
-                  onClick={() => setSelectedGame(game)}
-                  className="w-full p-3 bg-background rounded-xl border border-line hover:border-primary transition-colors text-left"
-                >
-                  <div className="font-medium text-sm">
-                    {game.awayTeam} @ {game.homeTeam}
-                  </div>
-                  <div className="text-xs text-dim mt-1">
-                    {formatDateTimeET(game.commenceTime)}
-                  </div>
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
-      )}
-
-      {/* Step 3: Select Player Prop */}
-      {step === 'prop' && (
-        <div>
-          <div className="flex items-center justify-between mb-3">
-            <label className="block text-sm font-medium">Step 3: Select Prop</label>
-            <button
-              onClick={() => {
-                setStep('game');
-                setSelectedGame(null);
-                setSelectedProp(null);
-                setPlayerProps([]);
-              }}
-              className="px-4 py-2 text-sm bg-secondary/80 text-background font-semibold rounded-full hover:bg-secondary transition-colors"
-            >
-              ← Change Game
-            </button>
-          </div>
-
-          {isLoadingProps ? (
-            <div className="flex items-center justify-center py-8">
-              <Loader2 className="animate-spin text-primary" size={32} />
-            </div>
-          ) : playerProps.length === 0 ? (
-            <p className="text-sm text-dim py-4">
-              {error || 'No props available for this game'}
-            </p>
-          ) : (
-            <PropGrid
-              key={selectedSport}
-              props={playerProps}
-              sport={selectedSport}
-              selectedProp={selectedProp}
-              onSelect={setSelectedProp}
-            />
-          )}
-        </div>
-      )}
-
-      {/* King Lock Option */}
-      {selectedProp && (
-        <div className="flex items-center space-x-2 pt-2">
-          <input
-            type="checkbox"
-            id="kingLockStructured"
-            checked={isKingLock}
-            onChange={(e) => setIsKingLock(e.target.checked)}
-            className="w-4 h-4"
-          />
-          <label htmlFor="kingLockStructured" className="text-sm">
-            Make this my 👑 <span className="font-bold text-primary">King Lock</span> (2x points)
-          </label>
-        </div>
-      )}
-
-      {/* Submit Button */}
-      {selectedProp && (
-        <button
-          onClick={handleSubmit}
-          disabled={!canSubmit || isSubmitting}
-          className="btn-primary w-full disabled:opacity-50"
-        >
-          {isSubmitting ? 'Placing Bet...' : 'Place Bet'}
-        </button>
-      )}
-
-      {!canSubmit && selectedProp && (
-        <p className="text-sm text-yellow-500">
-          {isKingLock
-            ? 'You have already placed your King Lock for this week'
-            : 'You have placed all 3 regular bets for this week'}
+      {error && (
+        <p role="alert" className="rounded-lg border border-loss/30 bg-loss/10 px-3 py-2 text-sm text-loss">
+          {error}
         </p>
+      )}
+
+      {step === 'sport' && (
+        <div className="flex flex-wrap gap-2">
+          {SPORTS.map((sport) => (
+            <button
+              key={sport.key}
+              type="button"
+              onClick={() => setSelectedSport(sport.key)}
+              disabled={isLoadingGames}
+              className={cn(
+                'h-9 rounded-lg border px-3 text-sm transition-colors',
+                selectedSport === sport.key
+                  ? 'border-line-hover bg-raised text-foreground'
+                  : 'border-line bg-background text-soft hover:border-line-strong hover:bg-raised'
+              )}
+            >
+              {sport.label}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {(isLoadingGames || isLoadingProps) && (
+        <div className="flex items-center gap-2 py-6 text-sm text-dim">
+          <Loader2 size={16} strokeWidth={1.5} className="animate-spin" aria-hidden="true" />
+          {isLoadingGames ? 'Loading games' : 'Loading picks'}
+        </div>
+      )}
+
+      {step === 'game' && !isLoadingGames && (
+        games.length === 0 ? (
+          <p className="py-4 text-sm text-dim">No games on the board for this sport</p>
+        ) : (
+          <ul className="max-h-80 divide-y divide-line overflow-y-auto rounded-xl border border-line">
+            {games.map((game) => (
+              <li key={game.id}>
+                <button
+                  type="button"
+                  onClick={() => setSelectedGame(game)}
+                  className="grid w-full grid-cols-[1fr_auto] items-center gap-3 px-3.5 py-3 text-left transition-colors hover:bg-raised"
+                >
+                  <span className="min-w-0 text-sm">
+                    <span className="block truncate">{game.awayTeam}</span>
+                    <span className="block truncate text-dim">@ {game.homeTeam}</span>
+                  </span>
+                  <span className="font-mono text-[11px] text-faint">{formatDateTimeET(game.commenceTime)}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        )
+      )}
+
+      {step === 'prop' && !isLoadingProps && (
+        playerProps.length === 0 ? (
+          <p className="py-4 text-sm text-dim">{error || 'No picks posted for this game yet'}</p>
+        ) : (
+          <PropGrid
+            key={selectedSport}
+            props={playerProps}
+            sport={selectedSport}
+            selectedProp={selectedProp}
+            onSelect={setSelectedProp}
+          />
+        )
+      )}
+
+      {selectedProp && (
+        <div className="space-y-3 border-t border-line pt-4">
+          <button
+            type="button"
+            role="switch"
+            aria-checked={isKingLock}
+            onClick={() => setIsKingLock((v) => !v)}
+            disabled={!canPlaceKingLock}
+            className={cn(
+              'flex w-full items-center justify-between rounded-xl border px-3.5 py-3 text-left transition-colors disabled:opacity-50',
+              isKingLock ? 'border-brass/50 bg-brass/10' : 'border-line hover:border-line-strong'
+            )}
+          >
+            <span className="flex items-center gap-2.5">
+              <PadlockMark size={16} className={isKingLock ? 'text-brass' : 'text-faint'} />
+              <span className="text-sm">King Lock</span>
+              <span className="font-mono text-xs text-faint">2x</span>
+            </span>
+            <span
+              aria-hidden="true"
+              className={cn(
+                'relative h-5 w-9 rounded-full transition-colors',
+                isKingLock ? 'bg-brass' : 'bg-raised-strong'
+              )}
+            >
+              <span
+                className={cn(
+                  'absolute top-0.5 h-4 w-4 rounded-full bg-foreground transition-transform duration-150',
+                  isKingLock ? 'translate-x-[18px]' : 'translate-x-0.5'
+                )}
+              />
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={handleSubmit}
+            disabled={!canSubmit || isSubmitting}
+            className="btn-primary h-11 w-full disabled:opacity-50"
+          >
+            {isSubmitting ? 'Adding' : 'Add to slip'}
+          </button>
+
+          {!canSubmit && (
+            <p className="text-sm text-dim">
+              {isKingLock ? 'Your King Lock is already on the slip' : 'Your 3 picks are already on the slip'}
+            </p>
+          )}
+        </div>
       )}
     </div>
   );
