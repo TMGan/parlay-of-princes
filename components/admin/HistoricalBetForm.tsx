@@ -131,7 +131,7 @@ export function HistoricalBetForm({ users }: HistoricalBetFormProps) {
             id="userId"
             value={userId}
             onChange={(e) => setUserId(e.target.value)}
-            className="w-full px-4 py-2 bg-background border border-gray-800 rounded focus:border-primary focus:outline-none"
+            className="w-full px-4 py-2 bg-background border border-line rounded focus:border-primary focus:outline-none"
             required
           >
             <option value="">Select user...</option>
@@ -151,7 +151,7 @@ export function HistoricalBetForm({ users }: HistoricalBetFormProps) {
             id="weekNumber"
             value={weekNumber}
             onChange={(e) => setWeekNumber(e.target.value)}
-            className="w-full px-4 py-2 bg-background border border-gray-800 rounded focus:border-primary focus:outline-none"
+            className="w-full px-4 py-2 bg-background border border-line rounded focus:border-primary focus:outline-none"
             required
           >
             <option value="">Select week...</option>
@@ -161,7 +161,7 @@ export function HistoricalBetForm({ users }: HistoricalBetFormProps) {
               </option>
             ))}
           </select>
-          <p className="text-xs text-gray-500 mt-1">
+          <p className="text-xs text-faint mt-1">
             Current week is {currentWeek}. Can add for weeks {minWeek}-{maxWeek}.
           </p>
         </div>
@@ -174,7 +174,7 @@ export function HistoricalBetForm({ users }: HistoricalBetFormProps) {
             id="sport"
             value={sport}
             onChange={(e) => setSport(e.target.value)}
-            className="w-full px-4 py-2 bg-background border border-gray-800 rounded focus:border-primary focus:outline-none"
+            className="w-full px-4 py-2 bg-background border border-line rounded focus:border-primary focus:outline-none"
             required
           >
             <option value="">Select sport...</option>
@@ -191,7 +191,7 @@ export function HistoricalBetForm({ users }: HistoricalBetFormProps) {
             Odds (American) *
           </label>
           <div className="relative">
-            <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400">
+            <span className="absolute left-4 top-1/2 -translate-y-1/2 text-dim">
               +
             </span>
             <input
@@ -202,7 +202,7 @@ export function HistoricalBetForm({ users }: HistoricalBetFormProps) {
               placeholder="150"
               min={100}
               max={10000}
-              className="w-full pl-8 pr-4 py-2 bg-background border border-gray-800 rounded focus:border-primary focus:outline-none"
+              className="w-full pl-8 pr-4 py-2 bg-background border border-line rounded focus:border-primary focus:outline-none"
               required
             />
           </div>
@@ -220,10 +220,10 @@ export function HistoricalBetForm({ users }: HistoricalBetFormProps) {
           onChange={(e) => setDescription(e.target.value)}
           placeholder="e.g., Patrick Mahomes Over 2.5 TD Passes"
           maxLength={500}
-          className="w-full px-4 py-2 bg-background border border-gray-800 rounded focus:border-primary focus:outline-none"
+          className="w-full px-4 py-2 bg-background border border-line rounded focus:border-primary focus:outline-none"
           required
         />
-        <p className="text-xs text-gray-500 mt-1">
+        <p className="text-xs text-faint mt-1">
           {description.length}/500 characters
         </p>
       </div>
@@ -237,7 +237,7 @@ export function HistoricalBetForm({ users }: HistoricalBetFormProps) {
           type="datetime-local"
           value={gameTime}
           onChange={(e) => setGameTime(e.target.value)}
-          className="w-full px-4 py-2 bg-background border border-gray-800 rounded focus:border-primary focus:outline-none"
+          className="w-full px-4 py-2 bg-background border border-line rounded focus:border-primary focus:outline-none"
           required
         />
       </div>
@@ -255,8 +255,8 @@ export function HistoricalBetForm({ users }: HistoricalBetFormProps) {
         </label>
       </div>
 
-      <div className="flex items-center justify-between pt-4 border-t border-gray-800">
-        <p className="text-sm text-gray-400">
+      <div className="flex items-center justify-between pt-4 border-t border-line">
+        <p className="text-sm text-dim">
           Bet will be added as <span className="text-yellow-500 font-semibold">PENDING</span>. Resolve it above.
         </p>
         <button

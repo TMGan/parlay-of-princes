@@ -32,7 +32,7 @@ async function ProtectedLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-screen bg-background">
       {/* Top Navigation */}
-      <nav className="bg-background-light border-b border-gray-800">
+      <nav className="bg-background-light border-b border-line">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-[1fr_auto_1fr] items-center h-16">
             {/* Logo + My Bets (left side) */}
@@ -53,7 +53,7 @@ async function ProtectedLayout({ children }: { children: React.ReactNode }) {
               </Link>
               <Link
                 href="/bets"
-                className="hidden md:block px-3 py-1.5 rounded-full border border-gray-700 text-sm text-gray-300 hover:text-white hover:border-gray-500 hover:bg-white/5 transition-all whitespace-nowrap"
+                className="hidden md:block px-3 py-1.5 rounded-full border border-line-strong text-sm text-soft hover:text-white hover:border-line-hover hover:bg-white/5 transition-all whitespace-nowrap"
               >
                 My Bets
               </Link>
@@ -69,7 +69,7 @@ async function ProtectedLayout({ children }: { children: React.ReactNode }) {
                 <Link
                   key={href}
                   href={href}
-                  className="px-3 py-1.5 rounded-full border border-gray-700 text-sm text-gray-300 hover:text-white hover:border-gray-500 hover:bg-white/5 transition-all whitespace-nowrap"
+                  className="px-3 py-1.5 rounded-full border border-line-strong text-sm text-soft hover:text-white hover:border-line-hover hover:bg-white/5 transition-all whitespace-nowrap"
                 >
                   {label}
                 </Link>
@@ -102,7 +102,7 @@ async function ProtectedLayout({ children }: { children: React.ReactNode }) {
               {/* Avatar + username */}
               <div className="hidden sm:flex items-center gap-2">
                 <Avatar username={user.username ?? user.name ?? '?'} imageUrl={dbUser?.avatarUrl ?? null} size="sm" />
-                <span className="text-gray-400 text-sm">{user.name}</span>
+                <span className="text-dim text-sm">{user.name}</span>
               </div>
 
               {/* Desktop logout — hidden on mobile */}
@@ -112,7 +112,7 @@ async function ProtectedLayout({ children }: { children: React.ReactNode }) {
               >
                 <button
                   type="submit"
-                  className="flex items-center space-x-2 text-gray-400 hover:text-white transition-colors p-2"
+                  className="flex items-center space-x-2 text-dim hover:text-white transition-colors p-2"
                 >
                   <LogOut size={20} />
                   <span className="hidden lg:block">Logout</span>

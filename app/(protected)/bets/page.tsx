@@ -74,7 +74,7 @@ export default async function BetsPage({
               className={`px-4 py-2 rounded-full border text-sm font-medium transition-all ${
                 m.league.id === leagueId
                   ? 'border-primary bg-primary/10 text-primary'
-                  : 'border-gray-700 text-gray-400 hover:text-white hover:border-gray-500'
+                  : 'border-line-strong text-dim hover:text-white hover:border-line-hover'
               }`}
             >
               {m.league.name}
@@ -87,7 +87,7 @@ export default async function BetsPage({
         <h1 className="text-4xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
           Place Your Bets
         </h1>
-        <p className="text-gray-400 mt-2">
+        <p className="text-dim mt-2">
           {activeLeagueMembership.league.name} · Week {currentWeek} ({weekRange}) · {regularSlotsFilled}/4 bets placed
           {bonusBets.length > 0 && (
             <span className="text-secondary ml-2">· {bonusBets.length} bonus</span>
@@ -111,10 +111,10 @@ export default async function BetsPage({
 
           <div className="relative">
             <div className="absolute inset-0 flex items-center">
-              <div className="w-full border-t border-gray-800" />
+              <div className="w-full border-t border-line" />
             </div>
             <div className="relative flex justify-center text-sm">
-              <span className="px-2 bg-background-light text-gray-400">OR</span>
+              <span className="px-2 bg-background-light text-dim">OR</span>
             </div>
           </div>
 
@@ -131,10 +131,10 @@ export default async function BetsPage({
             <>
               <div className="relative">
                 <div className="absolute inset-0 flex items-center">
-                  <div className="w-full border-t border-gray-800" />
+                  <div className="w-full border-t border-line" />
                 </div>
                 <div className="relative flex justify-center text-sm">
-                  <span className="px-2 bg-background-light text-gray-400">BONUS</span>
+                  <span className="px-2 bg-background-light text-dim">BONUS</span>
                 </div>
               </div>
               <InlineBonusPicks picks={unclaimedBonusPicks} leagueId={leagueId} />
@@ -145,7 +145,7 @@ export default async function BetsPage({
         {/* Current Week Bets */}
         <div className="card lg:col-span-2">
           <h2 className="text-xl font-bold mb-4">
-            {activeLeagueMembership.league.name} · Week {currentWeek} Bets <span className="text-sm font-normal text-gray-400">({weekRange})</span>
+            {activeLeagueMembership.league.name} · Week {currentWeek} Bets <span className="text-sm font-normal text-dim">({weekRange})</span>
           </h2>
           <UserBetsList bets={userBets} />
         </div>

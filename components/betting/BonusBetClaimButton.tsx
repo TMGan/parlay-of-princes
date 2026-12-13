@@ -10,7 +10,7 @@ type BetStatus = 'PENDING' | 'WON' | 'LOST' | 'VOIDED';
 const STATUS_STYLES: Record<BetStatus, string> = {
   WON:    'text-green-400 bg-green-500/10 border-green-500/30',
   LOST:   'text-red-400 bg-red-500/10 border-red-500/30',
-  VOIDED: 'text-gray-400 bg-gray-500/10 border-gray-500/30',
+  VOIDED: 'text-dim bg-faint/10 border-line-hover/30',
   PENDING:'text-yellow-400 bg-yellow-500/10 border-yellow-500/30',
 };
 
@@ -200,7 +200,7 @@ export function BonusBetClaimButton({ bonusBetId, sport, claimed, claimedBet, le
     <div className="space-y-4 border border-primary/30 rounded-xl p-4 bg-primary/5">
       <div className="flex items-center justify-between">
         <p className="font-semibold text-sm text-primary">Your Pick ({sport})</p>
-        <button onClick={() => { setStep('idle'); setError(''); }} className="text-xs text-gray-400 hover:text-white">✕ Cancel</button>
+        <button onClick={() => { setStep('idle'); setError(''); }} className="text-xs text-dim hover:text-white">✕ Cancel</button>
       </div>
 
       {/* Screenshot upload */}
@@ -238,7 +238,7 @@ export function BonusBetClaimButton({ bonusBetId, sport, claimed, claimedBet, le
           </p>
         )}
         {!slipError && !slipSuccess && !isParsingSlip && (
-          <p className="text-xs text-gray-500 mt-1 text-center">AI will auto-fill the fields below</p>
+          <p className="text-xs text-faint mt-1 text-center">AI will auto-fill the fields below</p>
         )}
       </div>
 
@@ -246,45 +246,45 @@ export function BonusBetClaimButton({ bonusBetId, sport, claimed, claimedBet, le
 
       <div className="space-y-3">
         <div>
-          <label className="block text-xs font-medium text-gray-400 mb-1">Your specific pick *</label>
+          <label className="block text-xs font-medium text-dim mb-1">Your specific pick *</label>
           <input
             type="text"
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             placeholder="e.g. Aaron Judge to hit a home run"
             maxLength={300}
-            className="w-full px-3 py-2 bg-background border border-gray-700 rounded-xl text-sm focus:border-primary focus:outline-none"
+            className="w-full px-3 py-2 bg-background border border-line-strong rounded-xl text-sm focus:border-primary focus:outline-none"
           />
         </div>
 
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label className="block text-xs font-medium text-gray-400 mb-1">Your odds (+) *</label>
+            <label className="block text-xs font-medium text-dim mb-1">Your odds (+) *</label>
             <div className="relative">
-              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm">+</span>
+              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-dim text-sm">+</span>
               <input
                 type="number" value={odds} onChange={(e) => setOdds(e.target.value)}
                 placeholder="300" min={100} max={10000}
-                className="w-full pl-7 pr-3 py-2 bg-background border border-gray-700 rounded-xl text-sm focus:border-primary focus:outline-none"
+                className="w-full pl-7 pr-3 py-2 bg-background border border-line-strong rounded-xl text-sm focus:border-primary focus:outline-none"
               />
             </div>
-            <p className="text-xs text-gray-500 mt-0.5">From your sportsbook</p>
+            <p className="text-xs text-faint mt-0.5">From your sportsbook</p>
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-gray-400 mb-1">Game / Event Date *</label>
+            <label className="block text-xs font-medium text-dim mb-1">Game / Event Date *</label>
             <input
               type="date" value={gameDate} onChange={(e) => setGameDate(e.target.value)}
-              className="w-full px-3 py-2 bg-background border border-gray-700 rounded-xl text-sm focus:border-primary focus:outline-none"
+              className="w-full px-3 py-2 bg-background border border-line-strong rounded-xl text-sm focus:border-primary focus:outline-none"
             />
           </div>
         </div>
 
         <div>
-          <label className="block text-xs font-medium text-gray-400 mb-1">Game Start Time</label>
+          <label className="block text-xs font-medium text-dim mb-1">Game Start Time</label>
           <input
             type="time" value={gameTime} onChange={(e) => setGameTime(e.target.value)}
-            className="w-full px-3 py-2 bg-background border border-gray-700 rounded-xl text-sm focus:border-primary focus:outline-none"
+            className="w-full px-3 py-2 bg-background border border-line-strong rounded-xl text-sm focus:border-primary focus:outline-none"
           />
         </div>
       </div>

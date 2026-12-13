@@ -83,7 +83,7 @@ export function MobileNav({ username, leagues, isAdmin, hasActiveBonusPick, sign
       {/* Hamburger trigger — mobile only */}
       <button
         onClick={() => setIsOpen(true)}
-        className="md:hidden p-2 text-gray-400 hover:text-white transition-colors"
+        className="md:hidden p-2 text-dim hover:text-white transition-colors"
         aria-label="Open navigation menu"
         aria-expanded={isOpen}
       >
@@ -101,7 +101,7 @@ export function MobileNav({ username, leagues, isAdmin, hasActiveBonusPick, sign
 
       {/* Drawer */}
       <div
-        className={`fixed inset-y-0 left-0 z-50 w-72 bg-background-light border-r border-gray-800 flex flex-col transition-transform duration-300 ease-in-out md:hidden ${
+        className={`fixed inset-y-0 left-0 z-50 w-72 bg-background-light border-r border-line flex flex-col transition-transform duration-300 ease-in-out md:hidden ${
           isOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
         role="dialog"
@@ -109,13 +109,13 @@ export function MobileNav({ username, leagues, isAdmin, hasActiveBonusPick, sign
         aria-label="Navigation menu"
       >
         {/* Drawer header */}
-        <div className="flex items-center justify-between px-4 h-16 border-b border-gray-800 shrink-0">
+        <div className="flex items-center justify-between px-4 h-16 border-b border-line shrink-0">
           <span className="text-lg font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
             Parlay of Princes
           </span>
           <button
             onClick={() => setIsOpen(false)}
-            className="p-2 text-gray-400 hover:text-white transition-colors"
+            className="p-2 text-dim hover:text-white transition-colors"
             aria-label="Close navigation menu"
           >
             <X size={20} />
@@ -158,10 +158,10 @@ export function MobileNav({ username, leagues, isAdmin, hasActiveBonusPick, sign
                       ? 'bg-primary/10 text-primary'
                       : link.adminOnly || link.highlight
                       ? 'text-secondary hover:bg-secondary/10 hover:text-secondary'
-                      : 'text-gray-300 hover:bg-background hover:text-white'
+                      : 'text-soft hover:bg-background hover:text-white'
                   }`}
                 >
-                  <span className={active ? 'text-primary' : link.adminOnly || link.highlight ? 'text-secondary' : 'text-gray-400'}>
+                  <span className={active ? 'text-primary' : link.adminOnly || link.highlight ? 'text-secondary' : 'text-dim'}>
                     {link.icon}
                   </span>
                   {link.label}
@@ -175,7 +175,7 @@ export function MobileNav({ username, leagues, isAdmin, hasActiveBonusPick, sign
 
           {/* Leagues section */}
           <div className="mt-6 px-4">
-            <p className="text-xs text-gray-500 uppercase tracking-wide mb-2">My Leagues</p>
+            <p className="text-xs text-faint uppercase tracking-wide mb-2">My Leagues</p>
             <div className="space-y-1">
               {leagues.length === 0 ? (
                 <Link
@@ -194,10 +194,10 @@ export function MobileNav({ username, leagues, isAdmin, hasActiveBonusPick, sign
                       className={`flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-colors ${
                         pathname === `/leagues/${membership.league.id}`
                           ? 'bg-primary/10 text-primary'
-                          : 'text-gray-300 hover:bg-background hover:text-white'
+                          : 'text-soft hover:bg-background hover:text-white'
                       }`}
                     >
-                      <Users size={16} className="text-gray-400 shrink-0" />
+                      <Users size={16} className="text-dim shrink-0" />
                       <span className="truncate">{membership.league.name}</span>
                       {membership.role === 'ADMIN' && (
                         <span className="ml-auto shrink-0 text-xs bg-secondary/20 text-secondary px-1.5 py-0.5 rounded">
@@ -208,14 +208,14 @@ export function MobileNav({ username, leagues, isAdmin, hasActiveBonusPick, sign
                   ))}
                   <Link
                     href="/leagues/create"
-                    className="flex items-center gap-2 px-3 py-2 text-sm text-gray-400 hover:text-white hover:bg-background rounded-lg transition-colors"
+                    className="flex items-center gap-2 px-3 py-2 text-sm text-dim hover:text-white hover:bg-background rounded-lg transition-colors"
                   >
                     <Plus size={16} />
                     Create New League
                   </Link>
                   <Link
                     href="/leagues/join"
-                    className="flex items-center gap-2 px-3 py-2 text-sm text-gray-400 hover:text-white hover:bg-background rounded-lg transition-colors"
+                    className="flex items-center gap-2 px-3 py-2 text-sm text-dim hover:text-white hover:bg-background rounded-lg transition-colors"
                   >
                     <Users size={16} />
                     Join League
@@ -227,11 +227,11 @@ export function MobileNav({ username, leagues, isAdmin, hasActiveBonusPick, sign
         </div>
 
         {/* Logout — pinned to bottom */}
-        <div className="shrink-0 p-4 border-t border-gray-800">
+        <div className="shrink-0 p-4 border-t border-line">
           <form action={signOutAction}>
             <button
               type="submit"
-              className="flex items-center gap-3 w-full px-3 py-2.5 rounded-lg text-sm font-medium text-gray-400 hover:bg-background hover:text-white transition-colors"
+              className="flex items-center gap-3 w-full px-3 py-2.5 rounded-lg text-sm font-medium text-dim hover:bg-background hover:text-white transition-colors"
             >
               <LogOut size={20} />
               Sign Out

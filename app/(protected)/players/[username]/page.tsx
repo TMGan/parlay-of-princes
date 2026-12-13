@@ -2,6 +2,7 @@ import { notFound, redirect } from 'next/navigation';
 import { requireAuth } from '@/lib/auth/session';
 import { getPublicProfile } from '@/lib/db/queries';
 import { Avatar } from '@/components/ui/Avatar';
+import { BetRow } from '@/components/betting/BetRow';
 import { calculateBadges, getCurrentStreak, getHotSport } from '@/lib/utils/badges';
 import { formatPoints, formatDateET } from '@/lib/utils/format';
 import { Trophy, Target, Flame, Zap, Star, Users } from 'lucide-react';
@@ -68,8 +69,8 @@ export default async function PlayerProfilePage({
               </span>
             )}
           </div>
-          <p className="text-gray-400 text-sm mt-1">Member since {memberSince}</p>
-          <p className="text-gray-500 text-xs mt-0.5">{total} bets resolved · {leagues.length} league{leagues.length !== 1 ? 's' : ''}</p>
+          <p className="text-dim text-sm mt-1">Member since {memberSince}</p>
+          <p className="text-faint text-xs mt-0.5">{total} bets resolved · {leagues.length} league{leagues.length !== 1 ? 's' : ''}</p>
 
           {/* Streak pill */}
           {streak.type && streak.count >= 2 && (
@@ -98,7 +99,7 @@ export default async function PlayerProfilePage({
               <s.icon className={s.color} size={20} />
             </div>
             <div>
-              <p className="text-xs text-gray-400">{s.label}</p>
+              <p className="text-xs text-dim">{s.label}</p>
               <p className="text-xl font-bold">{s.value}</p>
             </div>
           </div>
@@ -113,7 +114,7 @@ export default async function PlayerProfilePage({
             Badges
           </h2>
           {badges.length === 0 ? (
-            <p className="text-gray-500 text-sm py-4 text-center">No badges yet — keep playing!</p>
+            <p className="text-faint text-sm py-4 text-center">No badges yet — keep playing!</p>
           ) : (
             <div className="flex flex-wrap gap-2">
               {badges.map((badge) => (
@@ -134,10 +135,10 @@ export default async function PlayerProfilePage({
         <div className="card space-y-4">
           <h2 className="text-lg font-bold">
             Sport Breakdown
-            {hotSport && <span className="text-sm font-normal text-gray-400 ml-2">🔥 Hottest: {hotSport}</span>}
+            {hotSport && <span className="text-sm font-normal text-dim ml-2">🔥 Hottest: {hotSport}</span>}
           </h2>
           {topSports.length === 0 ? (
-            <p className="text-gray-500 text-sm py-4 text-center">No resolved bets yet.</p>
+            <p className="text-faint text-sm py-4 text-center">No resolved bets yet.</p>
           ) : (
             <div className="space-y-3">
               {topSports.map(([sport, { won, lost }]) => {
@@ -147,9 +148,9 @@ export default async function PlayerProfilePage({
                   <div key={sport}>
                     <div className="flex justify-between text-sm mb-1">
                       <span className="font-medium">{sport}</span>
-                      <span className="text-gray-400">{won}W / {lost}L · {pct}%</span>
+                      <span className="text-dim">{won}W / {lost}L · {pct}%</span>
                     </div>
-                    <div className="h-2 bg-gray-800 rounded-full overflow-hidden">
+                    <div className="h-2 bg-raised rounded-full overflow-hidden">
                       <div
                         className="h-full bg-gradient-to-r from-green-500 to-primary rounded-full"
                         style={{ width: `${pct}%` }}
@@ -166,17 +167,17 @@ export default async function PlayerProfilePage({
         <div className="card space-y-4">
           <h2 className="text-lg font-bold">Leagues</h2>
           {leagues.length === 0 ? (
-            <p className="text-gray-500 text-sm py-4 text-center">Not in any leagues.</p>
+            <p className="text-faint text-sm py-4 text-center">Not in any leagues.</p>
           ) : (
             <div className="space-y-2">
               {leagues.map((m) => (
-                <div key={m.leagueId} className="flex items-center justify-between p-3 rounded-lg bg-background border border-gray-800">
+                <div key={m.leagueId} className="flex items-center justify-between p-3 rounded-lg bg-background border border-line">
                   <span className="font-medium text-sm">{m.league.name}</span>
                   <div className="flex items-center gap-2">
                     {m.role === 'ADMIN' && (
                       <span className="text-xs text-secondary">Admin</span>
                     )}
-                    <span className="text-xs text-gray-500">
+                    <span className="text-xs text-faint">
                       +{formatPoints(m.leaguePoints)} pts
                     </span>
                   </div>
@@ -191,19 +192,19 @@ export default async function PlayerProfilePage({
           <h2 className="text-lg font-bold">Record</h2>
           <div className="space-y-4">
             <div className="flex items-center justify-between">
-              <span className="text-gray-400">Wins</span>
+              <span className="text-dim">Wins</span>
               <span className="text-2xl font-bold text-green-500">{profile.betsWon}</span>
             </div>
             <div className="flex items-center justify-between">
-              <span className="text-gray-400">Losses</span>
+              <span className="text-dim">Losses</span>
               <span className="text-2xl font-bold text-red-500">{profile.betsLost}</span>
             </div>
-            <div className="flex items-center justify-between border-t border-gray-800 pt-4">
-              <span className="text-gray-400">Win Rate</span>
+            <div className="flex items-center justify-between border-t border-line pt-4">
+              <span className="text-dim">Win Rate</span>
               <span className="text-2xl font-bold">{winRate}%</span>
             </div>
             {/* Win rate bar */}
-            <div className="h-3 bg-gray-800 rounded-full overflow-hidden">
+            <div className="h-3 bg-raised rounded-full overflow-hidden">
               <div
                 className="h-full bg-gradient-to-r from-green-500 to-primary rounded-full transition-all"
                 style={{ width: `${winRate}%` }}
@@ -217,33 +218,11 @@ export default async function PlayerProfilePage({
       <div className="card space-y-4">
         <h2 className="text-lg font-bold">Recent Bets</h2>
         {recentBets.length === 0 ? (
-          <p className="text-gray-500 text-sm py-6 text-center">No resolved bets yet.</p>
+          <p className="text-faint text-sm py-6 text-center">No resolved bets yet.</p>
         ) : (
           <div className="space-y-2">
             {recentBets.map((bet) => (
-              <div key={bet.id} className="flex items-start justify-between gap-3 p-3 rounded-lg bg-background border border-gray-800">
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2 flex-wrap mb-1">
-                    <span className="text-xs font-semibold text-secondary px-1.5 py-0.5 bg-secondary/10 rounded">
-                      {bet.sport}
-                    </span>
-                    {bet.isKingLock && <span className="text-xs text-primary">👑</span>}
-                    {bet.isBonusBet && <span className="text-xs text-amber-400">⭐</span>}
-                    <span className="text-xs text-gray-500">Wk {bet.weekNumber}</span>
-                  </div>
-                  <p className="text-sm truncate">{bet.description}</p>
-                </div>
-                <div className="text-right flex-shrink-0">
-                  <span className={`text-xs font-bold px-2 py-1 rounded ${
-                    bet.status === 'WON' ? 'bg-green-500/10 text-green-500' : 'bg-red-500/10 text-red-500'
-                  }`}>
-                    {bet.status}
-                  </span>
-                  {bet.pointsAwarded !== null && bet.pointsAwarded > 0 && (
-                    <p className="text-xs text-green-500 mt-1">+{bet.pointsAwarded} pts</p>
-                  )}
-                </div>
-              </div>
+              <BetRow key={bet.id} bet={bet} compact />
             ))}
           </div>
         )}

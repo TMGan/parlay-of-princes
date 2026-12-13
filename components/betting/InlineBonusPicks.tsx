@@ -183,18 +183,18 @@ function BonusPickCard({ pick, leagueId }: { pick: ActiveBonusPick; leagueId: st
         <div className="flex items-center gap-2 min-w-0">
           <Crown size={14} className="text-secondary shrink-0" />
           <span className="text-sm font-semibold text-secondary truncate">{pick.name}</span>
-          <span className="text-xs text-gray-500 shrink-0">{pick.sport}</span>
+          <span className="text-xs text-faint shrink-0">{pick.sport}</span>
           {hoursLeft <= 3 && (
             <span className="text-xs text-amber-400 shrink-0">⚠ {hoursLeft}h left</span>
           )}
         </div>
-        {form.open ? <ChevronUp size={14} className="text-gray-400 shrink-0" /> : <ChevronDown size={14} className="text-gray-400 shrink-0" />}
+        {form.open ? <ChevronUp size={14} className="text-dim shrink-0" /> : <ChevronDown size={14} className="text-dim shrink-0" />}
       </button>
 
       {/* Expandable claim form */}
       {form.open && (
         <div className="px-4 pb-4 space-y-3 border-t border-secondary/20">
-          <p className="text-xs text-gray-400 pt-3">{pick.description}</p>
+          <p className="text-xs text-dim pt-3">{pick.description}</p>
 
           {/* Screenshot upload */}
           <div>
@@ -231,29 +231,29 @@ function BonusPickCard({ pick, leagueId }: { pick: ActiveBonusPick; leagueId: st
               </p>
             )}
             {!form.slipError && !form.slipSuccess && !form.isParsingSlip && (
-              <p className="text-xs text-gray-500 mt-1 text-center">AI will auto-fill the fields below</p>
+              <p className="text-xs text-faint mt-1 text-center">AI will auto-fill the fields below</p>
             )}
           </div>
 
           {form.error && <p className="text-xs text-red-400">{form.error}</p>}
 
           <div>
-            <label className="block text-xs font-medium text-gray-400 mb-1">Your specific pick *</label>
+            <label className="block text-xs font-medium text-dim mb-1">Your specific pick *</label>
             <input
               type="text"
               value={form.description}
               onChange={(e) => set({ description: e.target.value })}
               placeholder="e.g. Aaron Judge to hit a home run"
               maxLength={300}
-              className="w-full px-3 py-2 bg-background border border-gray-700 rounded-xl text-sm focus:border-secondary focus:outline-none"
+              className="w-full px-3 py-2 bg-background border border-line-strong rounded-xl text-sm focus:border-secondary focus:outline-none"
             />
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-medium text-gray-400 mb-1">Odds (+) *</label>
+              <label className="block text-xs font-medium text-dim mb-1">Odds (+) *</label>
               <div className="relative">
-                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm">+</span>
+                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-dim text-sm">+</span>
                 <input
                   type="number"
                   value={form.odds}
@@ -261,28 +261,28 @@ function BonusPickCard({ pick, leagueId }: { pick: ActiveBonusPick; leagueId: st
                   placeholder="300"
                   min={100}
                   max={10000}
-                  className="w-full pl-7 pr-3 py-2 bg-background border border-gray-700 rounded-xl text-sm focus:border-secondary focus:outline-none"
+                  className="w-full pl-7 pr-3 py-2 bg-background border border-line-strong rounded-xl text-sm focus:border-secondary focus:outline-none"
                 />
               </div>
             </div>
             <div>
-              <label className="block text-xs font-medium text-gray-400 mb-1">Game Date *</label>
+              <label className="block text-xs font-medium text-dim mb-1">Game Date *</label>
               <input
                 type="date"
                 value={form.gameDate}
                 onChange={(e) => set({ gameDate: e.target.value })}
-                className="w-full px-3 py-2 bg-background border border-gray-700 rounded-xl text-sm focus:border-secondary focus:outline-none"
+                className="w-full px-3 py-2 bg-background border border-line-strong rounded-xl text-sm focus:border-secondary focus:outline-none"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-gray-400 mb-1">Game Start Time</label>
+            <label className="block text-xs font-medium text-dim mb-1">Game Start Time</label>
             <input
               type="time"
               value={form.gameTime}
               onChange={(e) => set({ gameTime: e.target.value })}
-              className="w-full px-3 py-2 bg-background border border-gray-700 rounded-xl text-sm focus:border-secondary focus:outline-none"
+              className="w-full px-3 py-2 bg-background border border-line-strong rounded-xl text-sm focus:border-secondary focus:outline-none"
             />
           </div>
 

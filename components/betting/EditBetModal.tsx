@@ -45,10 +45,10 @@ export function EditBetModal({ bet, onClose }: { bet: Bet; onClose: () => void }
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={onClose} />
-      <div className="relative bg-background-light border border-gray-800 rounded-xl shadow-2xl w-full max-w-md p-6 space-y-4">
+      <div className="relative bg-background-light border border-line rounded-xl shadow-2xl w-full max-w-md p-6 space-y-4">
         <div className="flex items-center justify-between">
           <h3 className="text-lg font-bold">Edit Bet</h3>
-          <button onClick={onClose} className="text-gray-400 hover:text-white transition-colors">
+          <button onClick={onClose} className="text-dim hover:text-white transition-colors">
             <X size={20} />
           </button>
         </div>
@@ -68,14 +68,14 @@ export function EditBetModal({ bet, onClose }: { bet: Bet; onClose: () => void }
               rows={3}
               maxLength={500}
               required
-              className="w-full px-4 py-2 bg-background border border-gray-800 rounded focus:border-primary focus:outline-none resize-none"
+              className="w-full px-4 py-2 bg-background border border-line rounded focus:border-primary focus:outline-none resize-none"
             />
           </div>
 
           <div>
             <label className="block text-sm font-medium mb-1">Odds (American)</label>
             <div className="relative">
-              <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400">+</span>
+              <span className="absolute left-4 top-1/2 -translate-y-1/2 text-dim">+</span>
               <input
                 type="number"
                 value={odds}
@@ -83,7 +83,7 @@ export function EditBetModal({ bet, onClose }: { bet: Bet; onClose: () => void }
                 min={100}
                 max={10000}
                 required
-                className="w-full pl-8 pr-4 py-2 bg-background border border-gray-800 rounded focus:border-primary focus:outline-none"
+                className="w-full pl-8 pr-4 py-2 bg-background border border-line rounded focus:border-primary focus:outline-none"
               />
             </div>
           </div>
@@ -92,7 +92,7 @@ export function EditBetModal({ bet, onClose }: { bet: Bet; onClose: () => void }
             <button
               type="button"
               onClick={onClose}
-              className="flex-1 px-4 py-2 border border-gray-700 rounded hover:bg-white/5 transition-colors text-sm"
+              className="flex-1 px-4 py-2 border border-line-strong rounded hover:bg-white/5 transition-colors text-sm"
             >
               Cancel
             </button>

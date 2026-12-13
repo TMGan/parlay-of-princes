@@ -179,7 +179,7 @@ export function StructuredBetForm(props: StructuredBetFormProps) {
               <button
                 key={sport.key}
                 onClick={() => setSelectedSport(sport.key)}
-                className="p-3 bg-background rounded-xl border border-gray-800 hover:border-primary transition-colors text-center font-medium"
+                className="p-3 bg-background rounded-xl border border-line hover:border-primary transition-colors text-center font-medium"
               >
                 {sport.label}
               </button>
@@ -199,7 +199,7 @@ export function StructuredBetForm(props: StructuredBetFormProps) {
                 setSelectedSport('');
                 setGames([]);
               }}
-              className="px-4 py-2 text-sm bg-secondary/80 text-gray-900 font-semibold rounded-full hover:bg-secondary transition-colors"
+              className="px-4 py-2 text-sm bg-secondary/80 text-background font-semibold rounded-full hover:bg-secondary transition-colors"
             >
               ← Change Sport
             </button>
@@ -210,19 +210,19 @@ export function StructuredBetForm(props: StructuredBetFormProps) {
               <Loader2 className="animate-spin text-primary" size={32} />
             </div>
           ) : games.length === 0 ? (
-            <p className="text-sm text-gray-400 py-4">No games available</p>
+            <p className="text-sm text-dim py-4">No games available</p>
           ) : (
             <div className="space-y-2 max-h-64 overflow-y-auto">
               {games.map((game) => (
                 <button
                   key={game.id}
                   onClick={() => setSelectedGame(game)}
-                  className="w-full p-3 bg-background rounded-xl border border-gray-800 hover:border-primary transition-colors text-left"
+                  className="w-full p-3 bg-background rounded-xl border border-line hover:border-primary transition-colors text-left"
                 >
                   <div className="font-medium text-sm">
                     {game.awayTeam} @ {game.homeTeam}
                   </div>
-                  <div className="text-xs text-gray-400 mt-1">
+                  <div className="text-xs text-dim mt-1">
                     {formatDateTimeET(game.commenceTime)}
                   </div>
                 </button>
@@ -244,7 +244,7 @@ export function StructuredBetForm(props: StructuredBetFormProps) {
                 setSelectedProp(null);
                 setPlayerProps([]);
               }}
-              className="px-4 py-2 text-sm bg-secondary/80 text-gray-900 font-semibold rounded-full hover:bg-secondary transition-colors"
+              className="px-4 py-2 text-sm bg-secondary/80 text-background font-semibold rounded-full hover:bg-secondary transition-colors"
             >
               ← Change Game
             </button>
@@ -255,7 +255,7 @@ export function StructuredBetForm(props: StructuredBetFormProps) {
               <Loader2 className="animate-spin text-primary" size={32} />
             </div>
           ) : playerProps.length === 0 ? (
-            <p className="text-sm text-gray-400 py-4">
+            <p className="text-sm text-dim py-4">
               {error || 'No props available for this game'}
             </p>
           ) : (

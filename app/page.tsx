@@ -4,12 +4,12 @@ import { redirect } from 'next/navigation';
 const highlights = [
   {
     title: "Build regal parlays",
-    body: "Chain your sharpest picks into royal stacks with transparent implied probability.",
+    body: "Lock in three picks and a King Lock each week, straight from live sportsbook odds.",
     tone: "primary"
   },
   {
     title: "Track every crown",
-    body: "Monitor performance, ROI, and closing line value with up-to-the-minute insights.",
+    body: "See your points, wins, win rate, and biggest hit for every league you play in.",
     tone: "secondary"
   },
   {
@@ -41,8 +41,8 @@ export default async function Home() {
             <span className="text-secondary">leaderboard.</span>
           </h1>
           <p className="max-w-2xl self-center text-lg text-foreground/80 md:self-start">
-            The arena for sharp bettors to build princely tickets, track their edge, and claim the
-            crown. Precision odds, rich analytics, and a throne worth defending.
+            A free weekly picks league for you and your friends. Make your picks against live odds,
+            stack points, and claim the crown.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <a
@@ -80,7 +80,7 @@ export default async function Home() {
                 <h2 className="text-3xl lg:text-4xl font-bold mb-6">
                   <span className="bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">Weekly Competition</span>
                 </h2>
-                <p className="text-gray-300 text-lg mb-8">
+                <p className="text-soft text-lg mb-8">
                   Place your picks every week, climb the leaderboard, and compete for the crown. Every Monday starts fresh with new opportunities to dominate.
                 </p>
 
@@ -89,7 +89,7 @@ export default async function Home() {
                     <div className="flex-shrink-0 w-2 h-2 mt-2 rounded-full bg-primary" />
                     <div>
                       <h3 className="font-semibold text-white mb-1">3 Regular Picks</h3>
-                      <p className="text-gray-400 text-sm">Choose your best bets across NFL, NBA, MLB, and NHL</p>
+                      <p className="text-dim text-sm">Choose your best bets across NFL, NBA, MLB, and NHL</p>
                     </div>
                   </div>
 
@@ -97,7 +97,7 @@ export default async function Home() {
                     <div className="flex-shrink-0 w-2 h-2 mt-2 rounded-full bg-secondary" />
                     <div>
                       <h3 className="font-semibold text-white mb-1">1 King Lock 👑</h3>
-                      <p className="text-gray-400 text-sm">Your most confident pick earns 2x points</p>
+                      <p className="text-dim text-sm">Your most confident pick earns 2x points</p>
                     </div>
                   </div>
 
@@ -105,46 +105,46 @@ export default async function Home() {
                     <div className="flex-shrink-0 w-2 h-2 mt-2 rounded-full bg-accent" />
                     <div>
                       <h3 className="font-semibold text-white mb-1">Parlay of Princes Bonus</h3>
-                      <p className="text-gray-400 text-sm">Hit all 4 picks to double your weekly points</p>
+                      <p className="text-dim text-sm">Hit all 4 picks to double your weekly points</p>
                     </div>
                   </div>
                 </div>
               </div>
 
-              <div className="bg-background-light rounded-xl p-6 border border-gray-800">
+              <div className="bg-background-light rounded-xl p-6 border border-line">
                 <div className="text-center mb-6">
-                  <div className="text-sm text-gray-400 uppercase tracking-wide mb-2">Example Week</div>
+                  <div className="text-sm text-dim uppercase tracking-wide mb-2">Example Week</div>
                   <div className="text-2xl font-bold text-primary">Week 52 Results</div>
                 </div>
 
                 <div className="space-y-3">
-                  <div className="flex justify-between items-center py-3 border-b border-gray-800">
+                  <div className="flex justify-between items-center py-3 border-b border-line">
                     <div>
-                      <div className="text-sm text-gray-400">Regular Pick 1</div>
+                      <div className="text-sm text-dim">Regular Pick 1</div>
                       <div className="font-medium">Chiefs ML (+150)</div>
                     </div>
                     <div className="text-green-500 font-bold">+150 pts</div>
                   </div>
 
-                  <div className="flex justify-between items-center py-3 border-b border-gray-800">
+                  <div className="flex justify-between items-center py-3 border-b border-line">
                     <div>
-                      <div className="text-sm text-gray-400">Regular Pick 2</div>
+                      <div className="text-sm text-dim">Regular Pick 2</div>
                       <div className="font-medium">Lakers +5.5 (+110)</div>
                     </div>
                     <div className="text-green-500 font-bold">+110 pts</div>
                   </div>
 
-                  <div className="flex justify-between items-center py-3 border-b border-gray-800">
+                  <div className="flex justify-between items-center py-3 border-b border-line">
                     <div>
-                      <div className="text-sm text-gray-400">Regular Pick 3</div>
+                      <div className="text-sm text-dim">Regular Pick 3</div>
                       <div className="font-medium">Over 9.5 (+120)</div>
                     </div>
                     <div className="text-red-500 font-bold">0 pts</div>
                   </div>
 
-                  <div className="flex justify-between items-center py-3 border-b border-gray-800">
+                  <div className="flex justify-between items-center py-3 border-b border-line">
                     <div>
-                      <div className="text-sm text-gray-400">👑 King Lock</div>
+                      <div className="text-sm text-dim">👑 King Lock</div>
                       <div className="font-medium">Mahomes Over 2.5 TDs (+200)</div>
                     </div>
                     <div className="text-green-500 font-bold">+400 pts</div>
@@ -165,7 +165,7 @@ export default async function Home() {
                 <span className="text-3xl">🎯</span>
               </div>
               <h3 className="text-xl font-bold mb-2">Browse Live Odds</h3>
-              <p className="text-gray-400">Real-time odds from major sportsbooks for NFL, NBA, MLB, and NHL games</p>
+              <p className="text-dim">Real-time odds from major sportsbooks for NFL, NBA, MLB, and NHL games</p>
             </div>
 
             <div className="card p-6 text-center">
@@ -173,7 +173,7 @@ export default async function Home() {
                 <span className="text-3xl">📊</span>
               </div>
               <h3 className="text-xl font-bold mb-2">Track Performance</h3>
-              <p className="text-gray-400">See your total points, wins, losses, win rate, and biggest hits on the dashboard</p>
+              <p className="text-dim">See your total points, wins, losses, win rate, and biggest hits on the dashboard</p>
             </div>
 
             <div className="card p-6 text-center">
@@ -181,7 +181,7 @@ export default async function Home() {
                 <span className="text-3xl">🏆</span>
               </div>
               <h3 className="text-xl font-bold mb-2">Compete & Win</h3>
-              <p className="text-gray-400">Climb the leaderboard week after week. Season runs January through December</p>
+              <p className="text-dim">Climb the leaderboard week after week. Season runs January through December</p>
             </div>
           </div>
         </section>
@@ -209,7 +209,7 @@ export default async function Home() {
                 <h3 className="text-xl font-bold text-amber-500 mb-3">
                   IMPORTANT DISCLAIMER
                 </h3>
-                <p className="text-gray-300 leading-relaxed text-sm">
+                <p className="text-soft leading-relaxed text-sm">
                   Parlay of Princes is a <strong className="text-white">FREE fantasy sports competition for entertainment purposes only</strong>. 
                   No real money is exchanged, wagered, or awarded. All bets are simulated using virtual points, and no actual sports betting occurs. 
                   This platform does not facilitate real gambling and is not affiliated with any sportsbook or betting operator. 

@@ -47,7 +47,7 @@ export function AllLeaguesView() {
   const totalMessages = leagues.reduce((s, l) => s + l._count.messages, 0);
 
   if (isLoading) {
-    return <div className="text-center py-12 text-gray-400">Loading leagues...</div>;
+    return <div className="text-center py-12 text-dim">Loading leagues...</div>;
   }
 
   return (
@@ -60,7 +60,7 @@ export function AllLeaguesView() {
               <Users className="text-primary" size={24} />
             </div>
             <div>
-              <p className="text-sm text-gray-400">Total Leagues</p>
+              <p className="text-sm text-dim">Total Leagues</p>
               <p className="text-2xl font-bold">{leagues.length}</p>
             </div>
           </div>
@@ -72,7 +72,7 @@ export function AllLeaguesView() {
               <Users className="text-secondary" size={24} />
             </div>
             <div>
-              <p className="text-sm text-gray-400">Total Members</p>
+              <p className="text-sm text-dim">Total Members</p>
               <p className="text-2xl font-bold">{totalMembers}</p>
             </div>
           </div>
@@ -80,11 +80,11 @@ export function AllLeaguesView() {
 
         <div className="card bg-background-light">
           <div className="flex items-center space-x-3">
-            <div className="p-3 bg-gray-700 rounded-lg">
-              <MessageSquare className="text-gray-400" size={24} />
+            <div className="p-3 bg-raised-strong rounded-lg">
+              <MessageSquare className="text-dim" size={24} />
             </div>
             <div>
-              <p className="text-sm text-gray-400">Total Messages</p>
+              <p className="text-sm text-dim">Total Messages</p>
               <p className="text-2xl font-bold">{totalMessages}</p>
             </div>
           </div>
@@ -98,21 +98,21 @@ export function AllLeaguesView() {
           placeholder="Search by league name, creator, or join code..."
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
-          className="w-full px-4 py-2 bg-background border border-gray-800 rounded focus:border-primary focus:outline-none"
+          className="w-full px-4 py-2 bg-background border border-line rounded focus:border-primary focus:outline-none"
         />
       </div>
 
       {/* Table */}
-      <div className="card overflow-hidden">
+      <div className="card p-0 overflow-hidden">
         {filtered.length === 0 ? (
-          <div className="text-center py-12 text-gray-400">
+          <div className="text-center py-12 text-dim">
             {searchTerm ? `No leagues matching "${searchTerm}"` : 'No leagues created yet'}
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full">
               <thead className="bg-background-light">
-                <tr className="text-left text-gray-400 text-sm">
+                <tr className="text-left text-dim text-sm">
                   <th className="px-6 py-4">League</th>
                   <th className="px-6 py-4">Creator</th>
                   <th className="px-6 py-4">Join Code</th>
@@ -123,20 +123,20 @@ export function AllLeaguesView() {
                   <th className="px-6 py-4">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-800">
+              <tbody className="divide-y divide-line">
                 {filtered.map((league) => (
                   <tr key={league.id} className="hover:bg-background-light transition-colors">
                     <td className="px-6 py-4">
                       <p className="font-medium">{league.name}</p>
                       {league.description && (
-                        <p className="text-xs text-gray-400 mt-0.5 line-clamp-1">
+                        <p className="text-xs text-dim mt-0.5 line-clamp-1">
                           {league.description}
                         </p>
                       )}
                     </td>
                     <td className="px-6 py-4">
                       <p className="text-sm">{league.creator.username}</p>
-                      <p className="text-xs text-gray-400">{league.creator.email}</p>
+                      <p className="text-xs text-dim">{league.creator.email}</p>
                     </td>
                     <td className="px-6 py-4">
                       <code className="text-sm bg-background px-2 py-1 rounded font-mono">
@@ -148,7 +148,7 @@ export function AllLeaguesView() {
                         className={`text-xs px-2 py-1 rounded ${
                           league.isPublic
                             ? 'bg-green-500/20 text-green-500'
-                            : 'bg-gray-700 text-gray-300'
+                            : 'bg-raised-strong text-soft'
                         }`}
                       >
                         {league.isPublic ? 'Public' : 'Private'}
@@ -162,7 +162,7 @@ export function AllLeaguesView() {
                     <td className="px-6 py-4 text-center">
                       <span className="text-sm">{league._count.messages}</span>
                     </td>
-                    <td className="px-6 py-4 text-sm text-gray-400">
+                    <td className="px-6 py-4 text-sm text-dim">
                       {formatDistanceToNow(new Date(league.createdAt), { addSuffix: true })}
                     </td>
                     <td className="px-6 py-4">

@@ -31,7 +31,7 @@ export default async function AdminInvitesPage() {
         <h1 className="text-4xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
           Invite Codes
         </h1>
-        <p className="text-gray-400 mt-2">Create and manage invite codes for new users</p>
+        <p className="text-dim mt-2">Create and manage invite codes for new users</p>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">

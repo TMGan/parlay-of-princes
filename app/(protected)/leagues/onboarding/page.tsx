@@ -8,7 +8,7 @@ export default function LeagueOnboardingPage() {
         <h1 className="text-5xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
           Welcome to Parlay of Princes!
         </h1>
-        <p className="text-xl text-gray-400">Join or create a league to start competing</p>
+        <p className="text-xl text-dim">Join or create a league to start competing</p>
       </div>
 
       <div className="card bg-primary/5 border-primary/20 p-8">
@@ -18,7 +18,7 @@ export default function LeagueOnboardingPage() {
           </div>
           <div>
             <h2 className="text-xl font-bold mb-2">Why Leagues?</h2>
-            <p className="text-gray-400">
+            <p className="text-dim">
               Leagues let you compete with friends, family, or coworkers in separate groups.
               Your bets count in all leagues you join, but each league has its own leaderboard
               and chat. Join multiple leagues to compete against different groups!
@@ -38,7 +38,7 @@ export default function LeagueOnboardingPage() {
             </div>
             <div>
               <h3 className="text-2xl font-bold mb-2">Create a League</h3>
-              <p className="text-gray-400">Start your own competition and invite friends</p>
+              <p className="text-dim">Start your own competition and invite friends</p>
             </div>
             <span className="btn-primary">Get Started</span>
           </div>
@@ -54,7 +54,7 @@ export default function LeagueOnboardingPage() {
             </div>
             <div>
               <h3 className="text-2xl font-bold mb-2">Join a League</h3>
-              <p className="text-gray-400">Enter a join code to join an existing league</p>
+              <p className="text-dim">Enter a join code to join an existing league</p>
             </div>
             <span className="btn-secondary">Join Now</span>
           </div>
@@ -74,7 +74,7 @@ export default function LeagueOnboardingPage() {
                 {step}
               </div>
               <h3 className="font-bold mb-2">{title}</h3>
-              <p className="text-sm text-gray-400">{desc}</p>
+              <p className="text-sm text-dim">{desc}</p>
             </div>
           ))}
         </div>

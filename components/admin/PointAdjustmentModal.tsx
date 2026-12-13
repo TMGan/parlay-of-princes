@@ -182,12 +182,12 @@ export function PointAdjustmentModal({ user, onClose }: Props) {
 
   return (
     <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4">
-      <div className="bg-background-light border border-gray-800 rounded-2xl max-w-md w-full shadow-2xl max-h-[90vh] overflow-y-auto">
+      <div className="bg-background-light border border-line rounded-2xl max-w-md w-full shadow-2xl max-h-[90vh] overflow-y-auto">
 
         {/* Header */}
-        <div className="border-b border-gray-800 px-6 py-4 flex items-center justify-between sticky top-0 bg-background-light z-10">
+        <div className="border-b border-line px-6 py-4 flex items-center justify-between sticky top-0 bg-background-light z-10">
           <h2 className="text-xl font-bold">Admin Adjustments</h2>
-          <button onClick={onClose} className="text-gray-400 hover:text-white transition-colors text-lg">✕</button>
+          <button onClick={onClose} className="text-dim hover:text-white transition-colors text-lg">✕</button>
         </div>
 
         <div className="p-6 space-y-6">
@@ -200,7 +200,7 @@ export function PointAdjustmentModal({ user, onClose }: Props) {
 
           {/* User label */}
           <div>
-            <p className="text-sm text-gray-400 mb-0.5">Adjusting for:</p>
+            <p className="text-sm text-dim mb-0.5">Adjusting for:</p>
             <p className="text-lg font-bold">@{user.username}</p>
           </div>
 
@@ -208,16 +208,16 @@ export function PointAdjustmentModal({ user, onClose }: Props) {
           <div>
             <label className="block text-sm font-medium mb-2">League *</label>
             {loadingLeagues ? (
-              <div className="flex items-center gap-2 text-gray-400 text-sm py-2">
+              <div className="flex items-center gap-2 text-dim text-sm py-2">
                 <Loader2 size={14} className="animate-spin" /> Loading leagues…
               </div>
             ) : leagues.length === 0 ? (
-              <p className="text-sm text-gray-500">This user is not in any leagues.</p>
+              <p className="text-sm text-faint">This user is not in any leagues.</p>
             ) : (
               <select
                 value={leagueId}
                 onChange={(e) => setLeagueId(e.target.value)}
-                className="w-full px-4 py-2 bg-background border border-gray-800 rounded-xl focus:border-primary focus:outline-none text-sm"
+                className="w-full px-4 py-2 bg-background border border-line rounded-xl focus:border-primary focus:outline-none text-sm"
               >
                 <option value="">Select a league…</option>
                 {leagues.map((l) => (
@@ -228,7 +228,7 @@ export function PointAdjustmentModal({ user, onClose }: Props) {
               </select>
             )}
             {selectedLeague && (
-              <p className="text-xs text-gray-500 mt-1">
+              <p className="text-xs text-faint mt-1">
                 Points:{' '}
                 <span className="text-primary font-semibold">{selectedLeague.leaguePoints}</span>
                 {' · '}Wins:{' '}
@@ -240,8 +240,8 @@ export function PointAdjustmentModal({ user, onClose }: Props) {
           </div>
 
           {/* ── Section 1: Point Adjustment ─────────────────────────────── */}
-          <form onSubmit={handleSubmitPoints} className="space-y-4 pt-2 border-t border-gray-800">
-            <h3 className="text-sm font-semibold text-gray-300 uppercase tracking-wide">Point Adjustment</h3>
+          <form onSubmit={handleSubmitPoints} className="space-y-4 pt-2 border-t border-line">
+            <h3 className="text-sm font-semibold text-soft uppercase tracking-wide">Point Adjustment</h3>
 
             <div>
               <label className="block text-sm font-medium mb-2">Amount *</label>
@@ -250,9 +250,9 @@ export function PointAdjustmentModal({ user, onClose }: Props) {
                 value={amount}
                 onChange={(e) => setAmount(e.target.value)}
                 placeholder="e.g. 100 or -50"
-                className="w-full px-4 py-2 bg-background border border-gray-800 rounded-xl focus:border-primary focus:outline-none"
+                className="w-full px-4 py-2 bg-background border border-line rounded-xl focus:border-primary focus:outline-none"
               />
-              <p className="text-xs text-gray-500 mt-1">Positive to add, negative to subtract</p>
+              <p className="text-xs text-faint mt-1">Positive to add, negative to subtract</p>
             </div>
 
             <div>
@@ -263,9 +263,9 @@ export function PointAdjustmentModal({ user, onClose }: Props) {
                 placeholder="e.g. Corrected incorrect bet resolution"
                 rows={2}
                 maxLength={200}
-                className="w-full px-4 py-2 bg-background border border-gray-800 rounded-xl focus:border-primary focus:outline-none resize-none text-sm"
+                className="w-full px-4 py-2 bg-background border border-line rounded-xl focus:border-primary focus:outline-none resize-none text-sm"
               />
-              <p className="text-xs text-gray-500 mt-1">{reason.length}/200</p>
+              <p className="text-xs text-faint mt-1">{reason.length}/200</p>
             </div>
 
             <div className="flex justify-end">
@@ -281,11 +281,11 @@ export function PointAdjustmentModal({ user, onClose }: Props) {
           </form>
 
           {/* ── Section 2: Stat Overrides ────────────────────────────────── */}
-          <div className="border-t border-gray-800 pt-2">
+          <div className="border-t border-line pt-2">
             <button
               type="button"
               onClick={() => setShowStatOverrides((v) => !v)}
-              className="flex items-center justify-between w-full text-sm font-semibold text-gray-300 uppercase tracking-wide hover:text-white transition-colors"
+              className="flex items-center justify-between w-full text-sm font-semibold text-soft uppercase tracking-wide hover:text-white transition-colors"
             >
               <span>Stat Overrides</span>
               <ChevronDown
@@ -293,7 +293,7 @@ export function PointAdjustmentModal({ user, onClose }: Props) {
                 className={`transition-transform ${showStatOverrides ? 'rotate-180' : ''}`}
               />
             </button>
-            <p className="text-xs text-gray-500 mt-1">
+            <p className="text-xs text-faint mt-1">
               Override wins count and biggest hit. These persist through bet resolutions.
             </p>
 
@@ -302,27 +302,27 @@ export function PointAdjustmentModal({ user, onClose }: Props) {
 
                 {/* League-level overrides */}
                 <div className="space-y-3">
-                  <p className="text-xs font-medium text-gray-400 uppercase tracking-wide">League Stats</p>
+                  <p className="text-xs font-medium text-dim uppercase tracking-wide">League Stats</p>
 
                   <div>
                     <label className="block text-sm font-medium mb-1">
                       Wins offset
-                      <span className="text-gray-500 font-normal ml-1">(added to derived count)</span>
+                      <span className="text-faint font-normal ml-1">(added to derived count)</span>
                     </label>
                     <input
                       type="number"
                       value={leagueBetsWonOffset}
                       onChange={(e) => setLeagueBetsWonOffset(e.target.value)}
                       placeholder="0"
-                      className="w-full px-4 py-2 bg-background border border-gray-800 rounded-xl focus:border-primary focus:outline-none text-sm"
+                      className="w-full px-4 py-2 bg-background border border-line rounded-xl focus:border-primary focus:outline-none text-sm"
                     />
-                    <p className="text-xs text-gray-500 mt-1">e.g. 1 to add a win, -1 to remove one</p>
+                    <p className="text-xs text-faint mt-1">e.g. 1 to add a win, -1 to remove one</p>
                   </div>
 
                   <div>
                     <label className="block text-sm font-medium mb-1">
                       Biggest hit override
-                      <span className="text-gray-500 font-normal ml-1">(replaces derived value)</span>
+                      <span className="text-faint font-normal ml-1">(replaces derived value)</span>
                     </label>
                     <input
                       type="number"
@@ -334,7 +334,7 @@ export function PointAdjustmentModal({ user, onClose }: Props) {
                       }}
                       placeholder={clearLeagueBiggestHit ? 'Will be cleared' : 'e.g. 500'}
                       disabled={clearLeagueBiggestHit}
-                      className="w-full px-4 py-2 bg-background border border-gray-800 rounded-xl focus:border-primary focus:outline-none text-sm disabled:opacity-40"
+                      className="w-full px-4 py-2 bg-background border border-line rounded-xl focus:border-primary focus:outline-none text-sm disabled:opacity-40"
                     />
                     <label className="flex items-center gap-2 mt-1.5 cursor-pointer">
                       <input
@@ -346,14 +346,14 @@ export function PointAdjustmentModal({ user, onClose }: Props) {
                         }}
                         className="w-3.5 h-3.5"
                       />
-                      <span className="text-xs text-gray-500">Clear override (revert to calculated)</span>
+                      <span className="text-xs text-faint">Clear override (revert to calculated)</span>
                     </label>
                   </div>
                 </div>
 
                 {/* Global user-level overrides */}
-                <div className="space-y-3 pt-3 border-t border-gray-800/60">
-                  <p className="text-xs font-medium text-gray-400 uppercase tracking-wide">Global Stats</p>
+                <div className="space-y-3 pt-3 border-t border-line/60">
+                  <p className="text-xs font-medium text-dim uppercase tracking-wide">Global Stats</p>
 
                   <div>
                     <label className="block text-sm font-medium mb-1">
@@ -364,7 +364,7 @@ export function PointAdjustmentModal({ user, onClose }: Props) {
                       value={betsWonOffset}
                       onChange={(e) => setBetsWonOffset(e.target.value)}
                       placeholder="0"
-                      className="w-full px-4 py-2 bg-background border border-gray-800 rounded-xl focus:border-primary focus:outline-none text-sm"
+                      className="w-full px-4 py-2 bg-background border border-line rounded-xl focus:border-primary focus:outline-none text-sm"
                     />
                   </div>
 
@@ -382,7 +382,7 @@ export function PointAdjustmentModal({ user, onClose }: Props) {
                       }}
                       placeholder={clearBiggestHit ? 'Will be cleared' : 'e.g. 500'}
                       disabled={clearBiggestHit}
-                      className="w-full px-4 py-2 bg-background border border-gray-800 rounded-xl focus:border-primary focus:outline-none text-sm disabled:opacity-40"
+                      className="w-full px-4 py-2 bg-background border border-line rounded-xl focus:border-primary focus:outline-none text-sm disabled:opacity-40"
                     />
                     <label className="flex items-center gap-2 mt-1.5 cursor-pointer">
                       <input
@@ -394,7 +394,7 @@ export function PointAdjustmentModal({ user, onClose }: Props) {
                         }}
                         className="w-3.5 h-3.5"
                       />
-                      <span className="text-xs text-gray-500">Clear override (revert to calculated)</span>
+                      <span className="text-xs text-faint">Clear override (revert to calculated)</span>
                     </label>
                   </div>
                 </div>
@@ -414,11 +414,11 @@ export function PointAdjustmentModal({ user, onClose }: Props) {
           </div>
 
           {/* Footer */}
-          <div className="border-t border-gray-800 pt-4 flex justify-end">
+          <div className="border-t border-line pt-4 flex justify-end">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 text-gray-400 hover:text-white transition-colors text-sm"
+              className="px-4 py-2 text-dim hover:text-white transition-colors text-sm"
             >
               Close
             </button>

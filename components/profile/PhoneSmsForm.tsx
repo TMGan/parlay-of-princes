@@ -63,30 +63,30 @@ export function PhoneSmsForm({ currentPhone, currentOptIn }: PhoneSmsFormProps) 
     : 'No phone number saved';
 
   return (
-    <div className="border border-gray-800 rounded-lg overflow-hidden">
+    <div className="border border-line rounded-lg overflow-hidden">
       <button
         type="button"
         onClick={toggle}
         className="w-full flex items-center justify-between px-4 py-3 text-left hover:bg-white/5 transition-colors"
       >
         <div className="flex items-center gap-3">
-          <Smartphone size={16} className="text-gray-400 shrink-0" />
+          <Smartphone size={16} className="text-dim shrink-0" />
           <div>
             <p className="font-medium">SMS Notifications</p>
-            <p className="text-sm text-gray-400">{statusLine}</p>
+            <p className="text-sm text-dim">{statusLine}</p>
           </div>
         </div>
         {isOpen ? (
-          <ChevronUp size={16} className="text-gray-400 shrink-0" />
+          <ChevronUp size={16} className="text-dim shrink-0" />
         ) : (
-          <ChevronDown size={16} className="text-gray-400 shrink-0" />
+          <ChevronDown size={16} className="text-dim shrink-0" />
         )}
       </button>
 
       {isOpen && (
         <form
           onSubmit={handleSubmit}
-          className="px-4 pb-4 space-y-4 border-t border-gray-800 pt-4"
+          className="px-4 pb-4 space-y-4 border-t border-line pt-4"
         >
           {error && <p className="text-sm text-accent">{error}</p>}
 
@@ -99,9 +99,9 @@ export function PhoneSmsForm({ currentPhone, currentOptIn }: PhoneSmsFormProps) 
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
               placeholder="+12015551234"
-              className="w-full px-4 py-2 bg-background border border-gray-800 rounded focus:border-primary focus:outline-none"
+              className="w-full px-4 py-2 bg-background border border-line rounded focus:border-primary focus:outline-none"
             />
-            <p className="text-xs text-gray-500 mt-1">
+            <p className="text-xs text-faint mt-1">
               Include country code, e.g.{' '}
               <span className="font-mono">+12015551234</span>. Leave blank to
               remove.
@@ -115,10 +115,10 @@ export function PhoneSmsForm({ currentPhone, currentOptIn }: PhoneSmsFormProps) 
               onChange={(e) => setOptIn(e.target.checked)}
               className="mt-0.5 w-4 h-4 shrink-0"
             />
-            <span className="text-sm text-gray-300">
+            <span className="text-sm text-soft">
               Send me text reminders when bonus picks go live and on Sunday when
               I haven&apos;t placed my picks yet.{' '}
-              <span className="text-gray-500">(Max 2 texts/week)</span>
+              <span className="text-faint">(Max 2 texts/week)</span>
             </span>
           </label>
 

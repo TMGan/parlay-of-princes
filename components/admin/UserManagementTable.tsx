@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { formatPoints } from '@/lib/utils/format';
 import { UserDetailsModal } from './UserDetailsModal';
 import { PointAdjustmentModal } from './PointAdjustmentModal';
+import { ResetLinkModal } from './ResetLinkModal';
 
 interface User {
   id: string;
@@ -28,6 +29,7 @@ export function UserManagementTable({ users, adminEmail, isSuperAdmin }: UserMan
   const [selectedUser, setSelectedUser] = useState<User | null>(null);
   const [showDetails, setShowDetails] = useState(false);
   const [showAdjustPoints, setShowAdjustPoints] = useState(false);
+  const [showResetLink, setShowResetLink] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
 
   const filteredUsers = users.filter(
@@ -91,15 +93,15 @@ export function UserManagementTable({ users, adminEmail, isSuperAdmin }: UserMan
           placeholder="Search by username or email..."
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
-          className="w-full px-4 py-2 bg-background border border-gray-800 rounded focus:border-primary focus:outline-none"
+          className="w-full px-4 py-2 bg-background border border-line rounded focus:border-primary focus:outline-none"
         />
       </div>
 
-      <div className="card overflow-hidden">
+      <div className="card p-0 overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full">
             <thead className="bg-background-light">
-              <tr className="text-left text-gray-400 text-sm">
+              <tr className="text-left text-dim text-sm">
                 <th className="px-6 py-4">Username</th>
                 <th className="px-6 py-4">Email</th>
                 <th className="px-6 py-4">Role</th>
@@ -109,7 +111,7 @@ export function UserManagementTable({ users, adminEmail, isSuperAdmin }: UserMan
                 <th className="px-6 py-4">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-800">
+            <tbody className="divide-y divide-line">
               {filteredUsers.map((user) => {
                 const isSuperAdminUser = user.email === 'admin@parlayofprinces.com';
 
@@ -125,13 +127,13 @@ export function UserManagementTable({ users, adminEmail, isSuperAdmin }: UserMan
                         )}
                       </div>
                     </td>
-                    <td className="px-6 py-4 text-sm text-gray-400">{user.email}</td>
+                    <td className="px-6 py-4 text-sm text-dim">{user.email}</td>
                     <td className="px-6 py-4">
                       <span
                         className={`text-xs px-2 py-1 rounded ${
                           user.role === 'ADMIN'
                             ? 'bg-secondary/20 text-secondary'
-                            : 'bg-gray-700 text-gray-300'
+                            : 'bg-raised-strong text-soft'
                         }`}
                       >
                         {user.role}
@@ -152,7 +154,7 @@ export function UserManagementTable({ users, adminEmail, isSuperAdmin }: UserMan
                             setSelectedUser(user);
                             setShowDetails(true);
                           }}
-                          className="text-xs px-3 py-1 bg-background border border-gray-700 rounded hover:border-primary transition-colors"
+                          className="text-xs px-3 py-1 bg-background border border-line-strong rounded hover:border-primary transition-colors"
                         >
                           Details
                         </button>
@@ -164,9 +166,19 @@ export function UserManagementTable({ users, adminEmail, isSuperAdmin }: UserMan
                                 setSelectedUser(user);
                                 setShowAdjustPoints(true);
                               }}
-                              className="text-xs px-3 py-1 bg-background border border-gray-700 rounded hover:border-primary transition-colors"
+                              className="text-xs px-3 py-1 bg-background border border-line-strong rounded hover:border-primary transition-colors"
                             >
                               Adjust Points
+                            </button>
+
+                            <button
+                              onClick={() => {
+                                setSelectedUser(user);
+                                setShowResetLink(true);
+                              }}
+                              className="text-xs px-3 py-1 bg-background border border-line-strong rounded hover:border-primary transition-colors whitespace-nowrap"
+                            >
+                              Reset Password
                             </button>
 
                             {(canPromote(user) || canDemote(user)) && (
@@ -196,7 +208,7 @@ export function UserManagementTable({ users, adminEmail, isSuperAdmin }: UserMan
         </div>
 
         {filteredUsers.length === 0 && (
-          <div className="text-center py-12 text-gray-400">
+          <div className="text-center py-12 text-dim">
             No users found matching &quot;{searchTerm}&quot;
           </div>
         )}
@@ -204,6 +216,10 @@ export function UserManagementTable({ users, adminEmail, isSuperAdmin }: UserMan
 
       {selectedUser && showDetails && (
         <UserDetailsModal user={selectedUser} onClose={() => setShowDetails(false)} />
+      )}
+
+      {selectedUser && showResetLink && (
+        <ResetLinkModal user={selectedUser} onClose={() => setShowResetLink(false)} />
       )}
 
       {selectedUser && showAdjustPoints && (

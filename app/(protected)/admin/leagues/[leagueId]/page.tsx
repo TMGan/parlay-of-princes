@@ -66,7 +66,7 @@ export default async function AdminLeagueDetailPage({
   return (
     <div className="space-y-8">
       {/* Back */}
-      <Link href="/admin/leagues" className="inline-flex items-center gap-1.5 text-sm text-gray-400 hover:text-white">
+      <Link href="/admin/leagues" className="inline-flex items-center gap-1.5 text-sm text-dim hover:text-white">
         <ArrowLeft size={14} /> All Leagues
       </Link>
 
@@ -76,15 +76,15 @@ export default async function AdminLeagueDetailPage({
           <div>
             <h1 className="text-3xl font-bold">{league.name}</h1>
             {league.description && (
-              <p className="text-gray-400 mt-1">{league.description}</p>
+              <p className="text-dim mt-1">{league.description}</p>
             )}
-            <div className="flex items-center gap-4 mt-2 text-sm text-gray-500">
-              <span>Created by <span className="text-gray-300">{league.creator.username}</span></span>
+            <div className="flex items-center gap-4 mt-2 text-sm text-faint">
+              <span>Created by <span className="text-soft">{league.creator.username}</span></span>
               <span>•</span>
               <span className="flex items-center gap-1"><Users size={13} /> {league.members.length}/{league.maxMembers} members</span>
               <span>•</span>
-              <code className="bg-background px-2 py-0.5 rounded font-mono text-xs text-gray-300">{league.joinCode}</code>
-              <span className={`text-xs px-2 py-0.5 rounded-full ${league.isPublic ? 'bg-green-500/10 text-green-400' : 'bg-gray-700 text-gray-300'}`}>
+              <code className="bg-background px-2 py-0.5 rounded font-mono text-xs text-soft">{league.joinCode}</code>
+              <span className={`text-xs px-2 py-0.5 rounded-full ${league.isPublic ? 'bg-green-500/10 text-green-400' : 'bg-raised-strong text-soft'}`}>
                 {league.isPublic ? 'Public' : 'Private'}
               </span>
             </div>
@@ -99,7 +99,7 @@ export default async function AdminLeagueDetailPage({
             <Crown size={18} className="text-secondary" /> League Leaderboard
           </h2>
           {leaderboard.length === 0 ? (
-            <p className="text-gray-500 text-sm py-4 text-center">No bets placed yet.</p>
+            <p className="text-faint text-sm py-4 text-center">No bets placed yet.</p>
           ) : (
             <div className="space-y-2">
               {leaderboard.map((entry, i) => {
@@ -108,9 +108,9 @@ export default async function AdminLeagueDetailPage({
                   <div key={entry.userId} className="flex items-center gap-3 p-2 rounded-lg hover:bg-background transition-colors">
                     <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold shrink-0 ${
                       rank === 1 ? 'bg-yellow-500/20 text-yellow-500' :
-                      rank === 2 ? 'bg-gray-400/20 text-gray-400' :
+                      rank === 2 ? 'bg-dim/20 text-dim' :
                       rank === 3 ? 'bg-amber-700/20 text-amber-700' :
-                      'bg-background text-gray-500'
+                      'bg-background text-faint'
                     }`}>
                       {rank === 1 ? '👑' : rank}
                     </div>
@@ -122,7 +122,7 @@ export default async function AdminLeagueDetailPage({
                     </div>
                     <div className="text-right shrink-0">
                       <p className="text-primary font-bold text-sm">{formatPoints(entry.totalPoints)}</p>
-                      <p className="text-xs text-gray-500">{entry.betsWon}W / {entry.betsLost}L · {entry.winRate}%</p>
+                      <p className="text-xs text-faint">{entry.betsWon}W / {entry.betsLost}L · {entry.winRate}%</p>
                     </div>
                   </div>
                 );
@@ -135,15 +135,15 @@ export default async function AdminLeagueDetailPage({
         <div className="card space-y-4">
           <h2 className="text-lg font-bold">Week {currentWeek} Picks</h2>
           {Object.keys(betsByUser).length === 0 ? (
-            <p className="text-gray-500 text-sm py-4 text-center">No bets placed this week yet.</p>
+            <p className="text-faint text-sm py-4 text-center">No bets placed this week yet.</p>
           ) : (
             <div className="space-y-4 max-h-96 overflow-y-auto pr-1">
               {Object.entries(betsByUser).map(([username, bets]) => (
                 <div key={username}>
-                  <p className="text-sm font-semibold text-gray-300 mb-1.5 flex items-center gap-1.5">
+                  <p className="text-sm font-semibold text-soft mb-1.5 flex items-center gap-1.5">
                     <Avatar username={username} size="sm" />
                     {username}
-                    <span className="text-xs text-gray-500 font-normal">{bets.length} bet{bets.length !== 1 ? 's' : ''}</span>
+                    <span className="text-xs text-faint font-normal">{bets.length} bet{bets.length !== 1 ? 's' : ''}</span>
                   </p>
                   <div className="space-y-1 pl-8">
                     {bets.map((bet) => (
@@ -151,11 +151,11 @@ export default async function AdminLeagueDetailPage({
                         <span className={`shrink-0 px-1.5 py-0.5 rounded font-bold ${
                           bet.status === 'WON' ? 'bg-green-500/10 text-green-400' :
                           bet.status === 'LOST' ? 'bg-red-500/10 text-red-400' :
-                          'bg-gray-700 text-gray-300'
+                          'bg-raised-strong text-soft'
                         }`}>
                           {bet.status === 'PENDING' ? 'PEND' : bet.status}
                         </span>
-                        <span className="flex-1 truncate text-gray-300">{bet.description}</span>
+                        <span className="flex-1 truncate text-soft">{bet.description}</span>
                         <span className="text-primary shrink-0 font-semibold">+{bet.oddsLocked}</span>
                         {bet.isKingLock && <span title="King Lock">👑</span>}
                         {bet.isBonusBet && <span title="Bonus">⭐</span>}
@@ -175,7 +175,7 @@ export default async function AdminLeagueDetailPage({
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="text-left text-gray-400 text-xs border-b border-gray-800">
+              <tr className="text-left text-dim text-xs border-b border-line">
                 <th className="pb-3 pr-4">Player</th>
                 <th className="pb-3 pr-4">Email</th>
                 <th className="pb-3 pr-4 text-right">League Pts</th>
@@ -183,7 +183,7 @@ export default async function AdminLeagueDetailPage({
                 <th className="pb-3 text-center">W / L</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-800/50">
+            <tbody className="divide-y divide-line/50">
               {league.members.map((m) => (
                 <tr key={m.userId} className="hover:bg-background-light transition-colors">
                   <td className="py-3 pr-4">
@@ -197,11 +197,11 @@ export default async function AdminLeagueDetailPage({
                       )}
                     </div>
                   </td>
-                  <td className="py-3 pr-4 text-gray-400">{m.user.email}</td>
+                  <td className="py-3 pr-4 text-dim">{m.user.email}</td>
                   <td className="py-3 pr-4 text-right font-bold text-primary">
                     {formatPoints(m.leaguePoints)}
                   </td>
-                  <td className="py-3 pr-4 text-right text-gray-300">
+                  <td className="py-3 pr-4 text-right text-soft">
                     {formatPoints(m.user.totalPoints)}
                   </td>
                   <td className="py-3 text-center">

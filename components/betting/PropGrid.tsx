@@ -150,7 +150,7 @@ export function PropGrid({ props, sport, selectedProp, onSelect }: PropGridProps
             className={`w-full p-3 rounded-xl border transition-colors text-left ${
               selectedProp?.id === prop.id
                 ? 'bg-primary/10 border-primary'
-                : 'bg-background border-gray-800 hover:border-primary'
+                : 'bg-background border-line hover:border-primary'
             }`}
           >
             <div className="flex justify-between items-center gap-2">
@@ -175,7 +175,7 @@ export function PropGrid({ props, sport, selectedProp, onSelect }: PropGridProps
             className={`px-3 py-1.5 rounded-full text-sm font-semibold whitespace-nowrap shrink-0 transition-colors ${
               activeCategory === cat.label
                 ? 'bg-primary text-black'
-                : 'bg-background border border-gray-800 text-gray-400 hover:text-white hover:border-gray-600'
+                : 'bg-background border border-line text-dim hover:text-white hover:border-line-hover'
             }`}
           >
             {cat.label}
@@ -186,7 +186,7 @@ export function PropGrid({ props, sport, selectedProp, onSelect }: PropGridProps
       {/* Selected prop summary (stays visible while scrolling) */}
       {selectedProp && (
         <div className="px-3 py-2 rounded-xl bg-primary/10 border border-primary/30 text-sm">
-          <span className="text-gray-400">Selected: </span>
+          <span className="text-dim">Selected: </span>
           <span className="font-semibold text-white">{selectedProp.description}</span>
           <span className="text-primary font-bold ml-2">+{selectedProp.odds}</span>
         </div>
@@ -194,7 +194,7 @@ export function PropGrid({ props, sport, selectedProp, onSelect }: PropGridProps
 
       {/* Market sections */}
       {sections.length === 0 ? (
-        <p className="text-sm text-gray-400 py-4 text-center">
+        <p className="text-sm text-dim py-4 text-center">
           No props available for this category.
         </p>
       ) : (
@@ -202,7 +202,7 @@ export function PropGrid({ props, sport, selectedProp, onSelect }: PropGridProps
           {sections.map((section) => (
             <div key={section.marketKey}>
               {/* Section label */}
-              <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">
+              <p className="text-xs font-semibold text-faint uppercase tracking-wider mb-2">
                 {section.marketName}
               </p>
 
@@ -215,7 +215,7 @@ export function PropGrid({ props, sport, selectedProp, onSelect }: PropGridProps
                 {section.colLabels.map((lbl) => (
                   <span
                     key={lbl}
-                    className="text-center text-xs font-semibold text-gray-500 uppercase tracking-wide"
+                    className="text-center text-xs font-semibold text-faint uppercase tracking-wide"
                   >
                     {lbl}
                   </span>
@@ -244,7 +244,7 @@ export function PropGrid({ props, sport, selectedProp, onSelect }: PropGridProps
                           className={`h-9 w-full rounded-lg text-sm font-bold transition-colors ${
                             isSelected
                               ? 'bg-primary text-black'
-                              : 'bg-background-light border border-gray-700 text-primary hover:border-primary hover:bg-primary/5'
+                              : 'bg-background-light border border-line-strong text-primary hover:border-primary hover:bg-primary/5'
                           }`}
                         >
                           +{prop.odds}

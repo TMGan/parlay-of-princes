@@ -61,7 +61,7 @@ export function InviteCodeForm() {
             value={code}
             onChange={(e) => setCode(e.target.value.toUpperCase())}
             className="input flex-1"
-            placeholder="PARLAY2024"
+            placeholder="e.g. SPRING-CREW"
             maxLength={20}
             required
           />

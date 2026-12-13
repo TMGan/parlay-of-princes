@@ -70,7 +70,7 @@ export default function CreateLeaguePage() {
         <h1 className="text-4xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
           Create a League
         </h1>
-        <p className="text-gray-400 mt-2">Start your own competition and invite friends</p>
+        <p className="text-dim mt-2">Start your own competition and invite friends</p>
       </div>
 
       <form onSubmit={handleSubmit} className="card space-y-6">
@@ -91,11 +91,11 @@ export default function CreateLeaguePage() {
             onChange={(e) => updateForm({ name: e.target.value })}
             placeholder="e.g., Work Squad, College Friends"
             maxLength={50}
-            className="w-full px-4 py-2 bg-background border border-gray-800 rounded focus:border-primary focus:outline-none"
+            className="w-full px-4 py-2 bg-background border border-line rounded focus:border-primary focus:outline-none"
             required
             aria-required="true"
           />
-          <p className="text-xs text-gray-500 mt-1">{form.name.length}/50 characters</p>
+          <p className="text-xs text-faint mt-1">{form.name.length}/50 characters</p>
         </div>
 
         <div>
@@ -109,9 +109,9 @@ export default function CreateLeaguePage() {
             placeholder="Tell others what this league is about..."
             rows={3}
             maxLength={200}
-            className="w-full px-4 py-2 bg-background border border-gray-800 rounded focus:border-primary focus:outline-none resize-none"
+            className="w-full px-4 py-2 bg-background border border-line rounded focus:border-primary focus:outline-none resize-none"
           />
-          <p className="text-xs text-gray-500 mt-1">{form.description.length}/200 characters</p>
+          <p className="text-xs text-faint mt-1">{form.description.length}/200 characters</p>
         </div>
 
         <div>
@@ -122,7 +122,7 @@ export default function CreateLeaguePage() {
             id="maxMembers"
             value={form.maxMembers}
             onChange={(e) => updateForm({ maxMembers: parseInt(e.target.value) })}
-            className="w-full px-4 py-2 bg-background border border-gray-800 rounded focus:border-primary focus:outline-none"
+            className="w-full px-4 py-2 bg-background border border-line rounded focus:border-primary focus:outline-none"
           >
             {[5, 10, 15, 20, 25, 30].map((n) => (
               <option key={n} value={n}>
@@ -142,7 +142,7 @@ export default function CreateLeaguePage() {
             />
             <div>
               <span className="text-sm font-medium">Public League</span>
-              <p className="text-xs text-gray-400 mt-1">
+              <p className="text-xs text-dim mt-1">
                 Anyone with the join code can join immediately. If unchecked, you must approve
                 join requests.
               </p>
@@ -150,11 +150,11 @@ export default function CreateLeaguePage() {
           </label>
         </div>
 
-        <div className="flex items-center justify-between pt-4 border-t border-gray-800">
+        <div className="flex items-center justify-between pt-4 border-t border-line">
           <button
             type="button"
             onClick={() => router.back()}
-            className="text-gray-400 hover:text-white transition-colors"
+            className="text-dim hover:text-white transition-colors"
           >
             Cancel
           </button>

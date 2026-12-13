@@ -21,7 +21,7 @@ interface LeagueLeaderboardProps {
 
 const RANK_STYLES: Record<number, string> = {
   1: 'bg-yellow-500/20 text-yellow-500',
-  2: 'bg-gray-400/20 text-gray-400',
+  2: 'bg-dim/20 text-dim',
   3: 'bg-amber-700/20 text-amber-700',
 };
 
@@ -95,11 +95,11 @@ export function LeagueLeaderboard({ leaderboard, currentUserId }: LeagueLeaderbo
     <div className="space-y-4">
       <div className="flex items-center justify-between flex-wrap gap-2">
         <h2 className="text-2xl font-bold">Leaderboard</h2>
-        <p className="text-sm text-gray-400">{leaderboard.length} competitor{leaderboard.length !== 1 ? 's' : ''}</p>
+        <p className="text-sm text-dim">{leaderboard.length} competitor{leaderboard.length !== 1 ? 's' : ''}</p>
       </div>
 
       {/* Tab bar */}
-      <div className="flex gap-1 p-1 bg-background rounded-xl border border-gray-800 w-fit">
+      <div className="flex gap-1 p-1 bg-background rounded-xl border border-line w-fit">
         {TABS.map((tab) => (
           <button
             key={tab.id}
@@ -108,7 +108,7 @@ export function LeagueLeaderboard({ leaderboard, currentUserId }: LeagueLeaderbo
             className={`px-4 py-1.5 rounded-lg text-sm font-medium transition-all ${
               activeTab === tab.id
                 ? 'bg-primary text-background'
-                : 'text-gray-400 hover:text-white'
+                : 'text-dim hover:text-white'
             }`}
           >
             {tab.label}
@@ -116,16 +116,16 @@ export function LeagueLeaderboard({ leaderboard, currentUserId }: LeagueLeaderbo
         ))}
       </div>
 
-      <div className="card overflow-hidden">
+      <div className="card p-0 overflow-hidden">
         {sorted.length === 0 ? (
-          <div className="text-center py-12 text-gray-400">
+          <div className="text-center py-12 text-dim">
             No bets placed yet. Be the first to compete!
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full">
               <thead className="bg-background-light">
-                <tr className="text-left text-gray-400 text-sm">
+                <tr className="text-left text-dim text-sm">
                   <th className="px-6 py-4 w-16">Rank</th>
                   <th className="px-6 py-4">Player</th>
 
@@ -154,11 +154,11 @@ export function LeagueLeaderboard({ leaderboard, currentUserId }: LeagueLeaderbo
                 </tr>
               </thead>
 
-              <tbody className="divide-y divide-gray-800">
+              <tbody className="divide-y divide-line">
                 {sorted.map((entry, index) => {
                   const isCurrentUser = entry.userId === currentUserId;
                   const rank = index + 1;
-                  const rankStyle = RANK_STYLES[rank] ?? 'bg-background text-gray-500';
+                  const rankStyle = RANK_STYLES[rank] ?? 'bg-background text-faint';
                   const hint = isCurrentUser ? getPositionHint(sorted, index, activeTab) : null;
 
                   return (

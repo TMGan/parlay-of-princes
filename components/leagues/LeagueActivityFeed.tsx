@@ -32,13 +32,13 @@ export function LeagueActivityFeed({ activities }: { activities: ActivityItem[] 
   return (
     <div className="card space-y-4">
       <h2 className="text-lg font-bold flex items-center gap-2">
-        <Activity size={18} className="text-gray-400" />
+        <Activity size={18} className="text-dim" />
         Recent Activity
       </h2>
 
       {activities.length === 0 ? (
         <div className="text-center py-8">
-          <p className="text-gray-500 text-sm">No activity yet. Activity will appear here as bets are resolved.</p>
+          <p className="text-faint text-sm">No activity yet. Activity will appear here as bets are resolved.</p>
         </div>
       ) : (
         <div className="space-y-2 max-h-80 overflow-y-auto pr-1">
@@ -48,7 +48,7 @@ export function LeagueActivityFeed({ activities }: { activities: ActivityItem[] 
               <div className="flex-1 min-w-0">
                 <p className="text-sm">{a.message}</p>
               </div>
-              <span className="text-xs text-gray-500 flex-shrink-0">{timeAgo(a.createdAt)}</span>
+              <span className="text-xs text-faint flex-shrink-0">{timeAgo(a.createdAt)}</span>
             </div>
           ))}
         </div>

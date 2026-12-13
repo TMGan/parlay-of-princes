@@ -49,7 +49,7 @@ export default async function AdminResolvePage({
           <h1 className="text-4xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
             Resolve Bets
           </h1>
-          <p className="text-gray-400 mt-2">
+          <p className="text-dim mt-2">
             Week {selectedWeek}
             {selectedUser && <> · <span className="text-primary">@{selectedUser}</span></>}
             {' '}· {pendingBets.length} pending
@@ -65,7 +65,7 @@ export default async function AdminResolvePage({
         <div className="card text-center py-12">
           <div className="text-4xl mb-4">✅</div>
           <h2 className="text-xl font-bold mb-2">All Clear</h2>
-          <p className="text-gray-400">
+          <p className="text-dim">
             {selectedUser
               ? `No pending bets for @${selectedUser} in week ${selectedWeek}.`
               : `No pending bets for week ${selectedWeek}.`}
@@ -84,7 +84,7 @@ export default async function AdminResolvePage({
                       <span className="text-sm font-semibold text-secondary px-2 py-1 bg-secondary/10 rounded">
                         {bet.sport}
                       </span>
-                      <span className="text-sm text-gray-400">Wk {bet.weekNumber}</span>
+                      <span className="text-sm text-dim">Wk {bet.weekNumber}</span>
                       {bet.isKingLock && (
                         <span className="text-sm font-semibold text-primary px-2 py-1 bg-primary/10 rounded">
                           👑 KING LOCK
@@ -102,7 +102,7 @@ export default async function AdminResolvePage({
                         <BetSlipPreview imageDataUrl={bet.betSlipImage} username={bet.user.username} />
                       )}
                     </div>
-                    <p className="text-sm text-gray-400">
+                    <p className="text-sm text-dim">
                       @{bet.user.username} · {formatOdds(bet.oddsLocked)} ·{' '}
                       {formatDateTimeET(bet.gameStartTime)}
                     </p>

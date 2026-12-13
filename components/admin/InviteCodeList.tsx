@@ -17,14 +17,14 @@ export function InviteCodeList({ codes }: { codes: InviteCode[] }) {
     <div className="overflow-x-auto">
       <table className="w-full">
         <thead className="bg-background-light">
-          <tr className="text-left text-gray-400 text-sm">
+          <tr className="text-left text-dim text-sm">
             <th className="px-4 py-3">Code</th>
             <th className="px-4 py-3">Status</th>
             <th className="px-4 py-3">Used By</th>
             <th className="px-4 py-3">Created</th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-gray-800">
+        <tbody className="divide-y divide-line">
           {codes.map((code) => (
             <tr key={code.id} className="hover:bg-background-light transition-colors">
               <td className="px-4 py-3 font-mono font-semibold">{code.code}</td>
@@ -41,8 +41,8 @@ export function InviteCodeList({ codes }: { codes: InviteCode[] }) {
                   </span>
                 )}
               </td>
-              <td className="px-4 py-3 text-gray-400">{code.usedByUser?.username || "—"}</td>
-              <td className="px-4 py-3 text-gray-400 text-sm">
+              <td className="px-4 py-3 text-dim">{code.usedByUser?.username || "—"}</td>
+              <td className="px-4 py-3 text-dim text-sm">
                 {formatDateET(code.createdAt)}
               </td>
             </tr>

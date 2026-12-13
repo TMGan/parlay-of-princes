@@ -60,7 +60,7 @@ function JoinLeagueForm() {
         <h1 className="text-4xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
           Join a League
         </h1>
-        <p className="text-gray-400 mt-2">Enter the join code to join an existing league</p>
+        <p className="text-dim mt-2">Enter the join code to join an existing league</p>
       </div>
 
       <form onSubmit={handleSubmit} className="card space-y-6">
@@ -86,20 +86,20 @@ function JoinLeagueForm() {
             onChange={(e) => setJoinCode(e.target.value.toUpperCase())}
             placeholder="e.g., ABC123"
             maxLength={10}
-            className="w-full px-4 py-2 bg-background border border-gray-800 rounded focus:border-primary focus:outline-none text-center text-2xl tracking-widest font-mono uppercase"
+            className="w-full px-4 py-2 bg-background border border-line rounded focus:border-primary focus:outline-none text-center text-2xl tracking-widest font-mono uppercase"
             required
             aria-required="true"
           />
-          <p className="text-xs text-gray-500 mt-2 text-center">
+          <p className="text-xs text-faint mt-2 text-center">
             Ask the league admin for the join code
           </p>
         </div>
 
-        <div className="flex items-center justify-between pt-4 border-t border-gray-800">
+        <div className="flex items-center justify-between pt-4 border-t border-line">
           <button
             type="button"
             onClick={() => router.back()}
-            className="text-gray-400 hover:text-white transition-colors"
+            className="text-dim hover:text-white transition-colors"
           >
             Cancel
           </button>
@@ -122,7 +122,7 @@ function JoinLeagueForm() {
 
       <div className="card bg-background-light/50 p-6">
         <h3 className="text-sm font-semibold mb-3">How to Join</h3>
-        <ol className="text-sm text-gray-400 space-y-1.5 list-decimal list-inside">
+        <ol className="text-sm text-dim space-y-1.5 list-decimal list-inside">
           <li>Get the join code from the league admin</li>
           <li>Enter it above and click &quot;Join League&quot;</li>
           <li>If it&apos;s a public league, you&apos;re in immediately</li>

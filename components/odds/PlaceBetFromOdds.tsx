@@ -113,19 +113,19 @@ export function PlaceBetFromOdds({ sport, description, odds, gameStartTime, onCl
 
           <div className="bg-background p-4 rounded space-y-2">
             <div className="flex justify-between">
-              <span className="text-gray-400">Sport</span>
+              <span className="text-dim">Sport</span>
               <span className="font-semibold">{sport}</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-gray-400">Bet</span>
+              <span className="text-dim">Bet</span>
               <span className="font-semibold text-right max-w-[60%]">{description}</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-gray-400">Odds</span>
+              <span className="text-dim">Odds</span>
               <span className="font-semibold text-primary">{formatOdds(odds)}</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-gray-400">Game Time</span>
+              <span className="text-dim">Game Time</span>
               <span className="font-semibold text-sm">{formatDateTimeET(gameStartTime)}</span>
             </div>
           </div>
@@ -156,15 +156,15 @@ export function PlaceBetFromOdds({ sport, description, odds, gameStartTime, onCl
               />
               <label htmlFor="bonusBetOdds" className="text-sm cursor-pointer">
                 Use as 🎯 <span className="font-bold text-secondary">Bonus Pick</span>
-                <span className="block text-xs text-gray-400 mt-0.5">{activeBonusBet.name}</span>
+                <span className="block text-xs text-dim mt-0.5">{activeBonusBet.name}</span>
               </label>
             </div>
           )}
 
           <div className="bg-primary/10 border border-primary p-4 rounded">
-            <p className="text-sm text-gray-400 mb-1">Potential Points</p>
+            <p className="text-sm text-dim mb-1">Potential Points</p>
             <p className="text-2xl font-bold text-primary">+{effectivePoints} pts</p>
-            {isKingLock && <p className="text-xs text-gray-400 mt-1">King Lock 2× multiplier applied</p>}
+            {isKingLock && <p className="text-xs text-dim mt-1">King Lock 2× multiplier applied</p>}
           </div>
 
           <div className="flex space-x-3">

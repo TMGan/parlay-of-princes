@@ -41,7 +41,7 @@ export default async function BonusBetsPage() {
         <h1 className="text-4xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
           Bonus Picks
         </h1>
-        <p className="text-gray-400 mt-2">
+        <p className="text-dim mt-2">
           Admin drops a themed event — you pick your angle, set your odds, submit your bet.
         </p>
       </div>
@@ -67,7 +67,7 @@ export default async function BonusBetsPage() {
                     </span>
                   )}
                 </div>
-                <p className="text-sm text-gray-400 mt-0.5">{activePick.sport}</p>
+                <p className="text-sm text-dim mt-0.5">{activePick.sport}</p>
               </div>
             </div>
           </div>
@@ -79,9 +79,9 @@ export default async function BonusBetsPage() {
           </div>
 
           {/* Meta row */}
-          <div className="flex flex-wrap gap-4 text-sm text-gray-400">
+          <div className="flex flex-wrap gap-4 text-sm text-dim">
             <div className="flex items-center gap-1.5">
-              <CalendarDays size={14} className="text-gray-500" />
+              <CalendarDays size={14} className="text-faint" />
               Open until: {formatDateET(activePick.expiryDate, { weekday: 'short', month: 'short', day: 'numeric' })}{' '}
               @ {formatTimeET(activePick.expiryDate)}
             </div>
@@ -106,12 +106,12 @@ export default async function BonusBetsPage() {
           />
         </div>
       ) : (
-        <div className="card border border-gray-800 text-center py-16 space-y-4">
-          <div className="w-16 h-16 rounded-full bg-gray-800 flex items-center justify-center mx-auto">
-            <Crown className="text-gray-600" size={28} />
+        <div className="card border border-line text-center py-16 space-y-4">
+          <div className="w-16 h-16 rounded-full bg-raised flex items-center justify-center mx-auto">
+            <Crown className="text-ghost" size={28} />
           </div>
-          <h2 className="text-xl font-bold text-gray-400">No Active Bonus Pick</h2>
-          <p className="text-gray-500 text-sm max-w-xs mx-auto">
+          <h2 className="text-xl font-bold text-dim">No Active Bonus Pick</h2>
+          <p className="text-faint text-sm max-w-xs mx-auto">
             Check back soon — when the admin drops one, the green dot on the nav will light up!
           </p>
         </div>
@@ -120,18 +120,18 @@ export default async function BonusBetsPage() {
       {/* Past picks */}
       {pastPicks.length > 0 && (
         <div className="space-y-4">
-          <h2 className="text-xl font-bold text-gray-300">Past Events</h2>
+          <h2 className="text-xl font-bold text-soft">Past Events</h2>
           <div className="space-y-3">
             {pastPicks.slice(0, 8).map((pick) => (
               <div key={pick.id} className="card flex items-center justify-between gap-4 py-3">
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
                     <p className="font-semibold text-sm">{pick.name}</p>
-                    <span className="text-xs text-gray-500 bg-gray-800 px-2 py-0.5 rounded-full">{pick.sport}</span>
+                    <span className="text-xs text-faint bg-raised px-2 py-0.5 rounded-full">{pick.sport}</span>
                   </div>
-                  <p className="text-xs text-gray-400 mt-0.5 truncate">{pick.description}</p>
+                  <p className="text-xs text-dim mt-0.5 truncate">{pick.description}</p>
                 </div>
-                <p className="text-xs text-gray-500 shrink-0">
+                <p className="text-xs text-faint shrink-0">
                   {formatDateET(pick.availableDate, { month: 'short', day: 'numeric' })}
                 </p>
               </div>

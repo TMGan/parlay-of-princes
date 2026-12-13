@@ -8,6 +8,15 @@ export function canManageAdmins(email: string): boolean {
   return isSuperAdmin(email);
 }
 
+/** Same rules as point adjustments: admins can't reset other admins' passwords. */
+export function canResetUserPassword(
+  adminEmail: string,
+  targetUserEmail: string,
+  targetUserRole: string
+): boolean {
+  return canAdjustUserPoints(adminEmail, targetUserEmail, targetUserRole);
+}
+
 export function canAdjustUserPoints(
   adminEmail: string,
   targetUserEmail: string,

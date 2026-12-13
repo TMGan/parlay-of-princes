@@ -263,12 +263,12 @@ export function EventCard({ event, sport, userId }: EventCardProps) {
             <span className="text-sm font-semibold text-secondary px-2 py-1 bg-secondary/10 rounded-full">
               {sportLabel}
             </span>
-            <span className="text-sm text-gray-400">
+            <span className="text-sm text-dim">
               {formatDateTimeET(startTime)}
             </span>
           </div>
           <h3 className="text-xl font-bold">{awayTeam} @ {homeTeam}</h3>
-          {bookmaker && <p className="text-sm text-gray-400 mt-1">Odds from {bookmaker.title}</p>}
+          {bookmaker && <p className="text-sm text-dim mt-1">Odds from {bookmaker.title}</p>}
         </div>
         <button
           onClick={() => setIsExpanded(!isExpanded)}
@@ -283,14 +283,14 @@ export function EventCard({ event, sport, userId }: EventCardProps) {
         <div className="grid grid-cols-2 gap-4">
           {homeSpread && (
             <div className="bg-background p-3 rounded-xl">
-              <p className="text-xs text-gray-400 mb-1">Home Spread</p>
+              <p className="text-xs text-dim mb-1">Home Spread</p>
               <p className="font-semibold">{homeTeam} {(homeSpread.point ?? 0) > 0 ? '+' : ''}{homeSpread.point ?? 0}</p>
               <p className="text-sm text-primary">{formatOdds(homeSpread.price)}</p>
             </div>
           )}
           {overTotal && (
             <div className="bg-background p-3 rounded-xl">
-              <p className="text-xs text-gray-400 mb-1">Total</p>
+              <p className="text-xs text-dim mb-1">Total</p>
               <p className="font-semibold">Over {overTotal.point}</p>
               <p className="text-sm text-primary">{formatOdds(overTotal.price)}</p>
             </div>
@@ -304,12 +304,12 @@ export function EventCard({ event, sport, userId }: EventCardProps) {
           {/* Spreads */}
           {(homeSpread || awaySpread) && (
             <div>
-              <h4 className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-3">Spreads</h4>
+              <h4 className="text-xs font-semibold text-faint uppercase tracking-wide mb-3">Spreads</h4>
               <div className="grid grid-cols-2 gap-3">
                 {homeSpread && (
                   <button
                     onClick={() => handleSelectProp(`${homeTeam} ${(homeSpread.point ?? 0) > 0 ? '+' : ''}${homeSpread.point ?? 0}`, homeSpread.price)}
-                    className="bg-background p-4 rounded-xl hover:border-primary border border-gray-800 transition-colors text-left"
+                    className="bg-background p-4 rounded-xl hover:border-primary border border-line transition-colors text-left"
                   >
                     <p className="font-semibold mb-1 text-sm">{homeTeam} {(homeSpread.point ?? 0) > 0 ? '+' : ''}{homeSpread.point ?? 0}</p>
                     <p className="text-lg text-primary font-bold">{formatOdds(homeSpread.price)}</p>
@@ -318,7 +318,7 @@ export function EventCard({ event, sport, userId }: EventCardProps) {
                 {awaySpread && (
                   <button
                     onClick={() => handleSelectProp(`${awayTeam} ${(awaySpread.point ?? 0) > 0 ? '+' : ''}${awaySpread.point ?? 0}`, awaySpread.price)}
-                    className="bg-background p-4 rounded-xl hover:border-primary border border-gray-800 transition-colors text-left"
+                    className="bg-background p-4 rounded-xl hover:border-primary border border-line transition-colors text-left"
                   >
                     <p className="font-semibold mb-1 text-sm">{awayTeam} {(awaySpread.point ?? 0) > 0 ? '+' : ''}{awaySpread.point ?? 0}</p>
                     <p className="text-lg text-primary font-bold">{formatOdds(awaySpread.price)}</p>
@@ -331,12 +331,12 @@ export function EventCard({ event, sport, userId }: EventCardProps) {
           {/* Totals */}
           {(overTotal || underTotal) && (
             <div>
-              <h4 className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-3">Totals</h4>
+              <h4 className="text-xs font-semibold text-faint uppercase tracking-wide mb-3">Totals</h4>
               <div className="grid grid-cols-2 gap-3">
                 {overTotal && (
                   <button
                     onClick={() => handleSelectProp(`Over ${overTotal.point}`, overTotal.price)}
-                    className="bg-background p-4 rounded-xl hover:border-primary border border-gray-800 transition-colors text-left"
+                    className="bg-background p-4 rounded-xl hover:border-primary border border-line transition-colors text-left"
                   >
                     <p className="font-semibold mb-1 text-sm">Over {overTotal.point ?? 0}</p>
                     <p className="text-lg text-primary font-bold">{formatOdds(overTotal.price)}</p>
@@ -345,7 +345,7 @@ export function EventCard({ event, sport, userId }: EventCardProps) {
                 {underTotal && (
                   <button
                     onClick={() => handleSelectProp(`Under ${underTotal.point}`, underTotal.price)}
-                    className="bg-background p-4 rounded-xl hover:border-primary border border-gray-800 transition-colors text-left"
+                    className="bg-background p-4 rounded-xl hover:border-primary border border-line transition-colors text-left"
                   >
                     <p className="font-semibold mb-1 text-sm">Under {underTotal.point ?? 0}</p>
                     <p className="text-lg text-primary font-bold">{formatOdds(underTotal.price)}</p>
@@ -374,7 +374,7 @@ export function EventCard({ event, sport, userId }: EventCardProps) {
           {showPlayerProps && !isLoadingProps && (
             <div className="space-y-4">
               {playerProps.length === 0 ? (
-                <p className="text-gray-400 text-center py-4">No player props available for this game yet</p>
+                <p className="text-dim text-center py-4">No player props available for this game yet</p>
               ) : (
                 <>
                   {/* Category tabs */}
@@ -386,7 +386,7 @@ export function EventCard({ event, sport, userId }: EventCardProps) {
                         className={`px-3 py-1.5 rounded-full text-sm font-medium transition-all border ${
                           activeMarket === g.marketKey
                             ? 'bg-primary/20 border-primary text-primary'
-                            : 'border-gray-700 text-gray-400 hover:text-white hover:border-gray-500'
+                            : 'border-line-strong text-dim hover:text-white hover:border-line-hover'
                         }`}
                       >
                         {marketLabel(g.marketKey)}
@@ -396,15 +396,15 @@ export function EventCard({ event, sport, userId }: EventCardProps) {
 
                   {/* Active category table */}
                   {activeGroup && (
-                    <div className="overflow-x-auto rounded-xl border border-gray-800">
+                    <div className="overflow-x-auto rounded-xl border border-line">
                       <table className="w-full text-sm">
                         <thead>
-                          <tr className="border-b border-gray-800 bg-background-light">
-                            <th className="text-left px-4 py-2.5 font-semibold text-gray-400 min-w-[140px]">
+                          <tr className="border-b border-line bg-background-light">
+                            <th className="text-left px-4 py-2.5 font-semibold text-dim min-w-[140px]">
                               Player
                             </th>
                             {activeGroup.cols.map((c) => (
-                              <th key={c} className="px-4 py-2.5 font-semibold text-gray-400 text-right whitespace-nowrap">
+                              <th key={c} className="px-4 py-2.5 font-semibold text-dim text-right whitespace-nowrap">
                                 {activeGroup.colLabels[c]}
                               </th>
                             ))}
@@ -414,9 +414,9 @@ export function EventCard({ event, sport, userId }: EventCardProps) {
                           {activeGroup.playerOrder.map((player, idx) => (
                             <tr
                               key={player}
-                              className={`border-b border-gray-800 last:border-0 ${idx % 2 === 0 ? '' : 'bg-background-light/30'}`}
+                              className={`border-b border-line last:border-0 ${idx % 2 === 0 ? '' : 'bg-background-light/30'}`}
                             >
-                              <td className="px-4 py-3 font-medium text-gray-200 whitespace-nowrap">
+                              <td className="px-4 py-3 font-medium text-soft whitespace-nowrap">
                                 {player}
                               </td>
                               {activeGroup.cols.map((c) => {
@@ -431,7 +431,7 @@ export function EventCard({ event, sport, userId }: EventCardProps) {
                                         {formatOdds(prop.odds)}
                                       </button>
                                     ) : (
-                                      <span className="text-gray-700">—</span>
+                                      <span className="text-ghost">—</span>
                                     )}
                                   </td>
                                 );
