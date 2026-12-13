@@ -147,15 +147,15 @@ export function PropGrid({ props, sport, selectedProp, onSelect }: PropGridProps
             key={prop.id}
             type="button"
             onClick={() => onSelect(prop)}
-            className={`w-full p-3 rounded-xl border transition-colors text-left ${
+            className={`w-full rounded-lg border px-3.5 py-3 text-left transition-colors ${
               selectedProp?.id === prop.id
-                ? 'bg-primary/10 border-primary'
-                : 'bg-background border-line hover:border-primary'
+                ? 'border-line-hover bg-raised'
+                : 'border-line bg-background hover:border-line-strong hover:bg-raised'
             }`}
           >
             <div className="flex justify-between items-center gap-2">
-              <span className="text-sm font-medium">{prop.description}</span>
-              <span className="text-primary font-bold shrink-0">+{prop.odds}</span>
+              <span className="text-sm">{prop.description}</span>
+              <span className="shrink-0 font-mono text-sm tabular-nums">+{prop.odds}</span>
             </div>
           </button>
         ))}
@@ -172,10 +172,10 @@ export function PropGrid({ props, sport, selectedProp, onSelect }: PropGridProps
             key={cat.label}
             type="button"
             onClick={() => setActiveCategory(cat.label)}
-            className={`px-3 py-1.5 rounded-full text-sm font-semibold whitespace-nowrap shrink-0 transition-colors ${
+            className={`h-8 shrink-0 whitespace-nowrap rounded-lg px-3 text-sm transition-colors ${
               activeCategory === cat.label
-                ? 'bg-primary text-black'
-                : 'bg-background border border-line text-dim hover:text-white hover:border-line-hover'
+                ? 'bg-raised text-foreground shadow-[inset_0_1px_0_rgb(255_255_255/0.06)]'
+                : 'text-dim hover:text-foreground'
             }`}
           >
             {cat.label}
@@ -185,24 +185,23 @@ export function PropGrid({ props, sport, selectedProp, onSelect }: PropGridProps
 
       {/* Selected prop summary (stays visible while scrolling) */}
       {selectedProp && (
-        <div className="px-3 py-2 rounded-xl bg-primary/10 border border-primary/30 text-sm">
-          <span className="text-dim">Selected: </span>
-          <span className="font-semibold text-white">{selectedProp.description}</span>
-          <span className="text-primary font-bold ml-2">+{selectedProp.odds}</span>
+        <div className="flex items-center justify-between gap-3 rounded-lg border border-line-strong bg-raised px-3 py-2 text-sm">
+          <span className="min-w-0 truncate">{selectedProp.description}</span>
+          <span className="shrink-0 font-mono tabular-nums">+{selectedProp.odds}</span>
         </div>
       )}
 
       {/* Market sections */}
       {sections.length === 0 ? (
         <p className="text-sm text-dim py-4 text-center">
-          No props available for this category.
+          Nothing posted in this category yet
         </p>
       ) : (
         <div className="space-y-6 max-h-[420px] overflow-y-auto pr-1">
           {sections.map((section) => (
             <div key={section.marketKey}>
               {/* Section label */}
-              <p className="text-xs font-semibold text-faint uppercase tracking-wider mb-2">
+              <p className="mb-2 text-xs text-dim">
                 {section.marketName}
               </p>
 
@@ -215,7 +214,7 @@ export function PropGrid({ props, sport, selectedProp, onSelect }: PropGridProps
                 {section.colLabels.map((lbl) => (
                   <span
                     key={lbl}
-                    className="text-center text-xs font-semibold text-faint uppercase tracking-wide"
+                    className="text-center font-mono text-[11px] text-faint"
                   >
                     {lbl}
                   </span>
@@ -241,10 +240,10 @@ export function PropGrid({ props, sport, selectedProp, onSelect }: PropGridProps
                           key={colKey}
                           type="button"
                           onClick={() => onSelect(prop)}
-                          className={`h-9 w-full rounded-lg text-sm font-bold transition-colors ${
+                          className={`h-9 w-full rounded-lg font-mono text-[13px] tabular-nums transition-colors ${
                             isSelected
-                              ? 'bg-primary text-black'
-                              : 'bg-background-light border border-line-strong text-primary hover:border-primary hover:bg-primary/5'
+                              ? 'bg-foreground text-background'
+                              : 'border border-line-strong bg-background text-soft hover:border-line-hover hover:bg-raised'
                           }`}
                         >
                           +{prop.odds}

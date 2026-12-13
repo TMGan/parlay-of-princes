@@ -4,12 +4,13 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Trash2 } from "lucide-react";
 
-export function DeleteBetButton({ betId }: { betId: string }) {
+/** tone="paper" when the button sits on the printed bet slip. */
+export function DeleteBetButton({ betId, tone = "dark" }: { betId: string; tone?: "dark" | "paper" | undefined }) {
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
 
   const handleDelete = async () => {
-    if (!confirm("Are you sure you want to delete this bet?")) {
+    if (!confirm("Delete this pick?")) {
       return;
     }
 
@@ -21,13 +22,15 @@ export function DeleteBetButton({ betId }: { betId: string }) {
       });
 
       if (!response.ok) {
-        throw new Error("Failed to delete bet");
+        const data = await response.json().catch(() => null);
+        throw new Error(data?.error || "Couldn't delete this pick");
       }
 
       router.refresh();
     } catch (error) {
       console.error("Error deleting bet:", error);
-      alert("Failed to delete bet");
+      alert(error instanceof Error ? error.message : "Couldn't delete this pick");
+      router.refresh();
     } finally {
       setIsLoading(false);
     }
@@ -37,10 +40,15 @@ export function DeleteBetButton({ betId }: { betId: string }) {
     <button
       onClick={handleDelete}
       disabled={isLoading}
-      className="p-2 text-red-500 hover:bg-red-500/10 rounded transition-colors disabled:opacity-50"
-      title="Delete bet"
+      aria-label="Delete pick"
+      title="Delete"
+      className={
+        tone === "paper"
+          ? "flex h-8 w-8 items-center justify-center rounded-md text-ink-muted transition-colors hover:bg-paper-line hover:text-ink-loss disabled:opacity-50"
+          : "flex h-8 w-8 items-center justify-center rounded-md text-faint transition-colors hover:bg-raised hover:text-loss disabled:opacity-50"
+      }
     >
-      <Trash2 size={18} />
+      <Trash2 size={14} strokeWidth={1.5} />
     </button>
   );
 }

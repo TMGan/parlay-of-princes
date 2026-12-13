@@ -140,12 +140,6 @@ export async function updateBetStatus(
   });
 }
 
-export async function deleteBet(betId: string) {
-  return prisma.bet.delete({
-    where: { id: betId }
-  });
-}
-
 // Update user stats after bet resolution or point adjustment.
 // totalPoints = sum of won bet points + all manual adjustments (never overwrite adjustments).
 // betsWon and biggestHit respect admin-set offsets/overrides so corrections survive recalculations.

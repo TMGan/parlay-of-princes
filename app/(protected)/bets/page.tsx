@@ -1,13 +1,17 @@
-import { redirect } from 'next/navigation';
-import Link from 'next/link';
-import { getCurrentUser } from '@/lib/auth/session';
-import { getUserBetsForWeek, getUserLeagues } from '@/lib/db/queries';
-import { getActiveBonusBets, getUserClaimForBonusBet } from '@/lib/db/bonus-bet-queries';
-import { getWeekNumber, formatWeekRange } from '@/lib/utils/format';
-import { StructuredBetForm } from '@/components/betting/StructuredBetForm';
-import { ManualBetForm } from '@/components/betting/ManualBetForm';
-import { UserBetsList } from '@/components/betting/UserBetsList';
-import { InlineBonusPicks } from '@/components/betting/InlineBonusPicks';
+import { redirect } from "next/navigation";
+import Link from "next/link";
+import { getCurrentUser } from "@/lib/auth/session";
+import { getUserBetsForWeek, getUserLeagues } from "@/lib/db/queries";
+import { getActiveBonusBets, getUserClaimForBonusBet } from "@/lib/db/bonus-bet-queries";
+import { getWeekNumber, formatWeekRange } from "@/lib/utils/format";
+import { cn } from "@/lib/utils/cn";
+import { StructuredBetForm } from "@/components/betting/StructuredBetForm";
+import { ManualBetForm } from "@/components/betting/ManualBetForm";
+import { InlineBonusPicks } from "@/components/betting/InlineBonusPicks";
+import { EditableSlip } from "@/components/betting/EditableSlip";
+import { PadlockMark } from "@/components/ui/PadlockMark";
+import { PastWeeks } from "@/components/betting/PastWeeks";
+import { prisma } from "@/lib/db/client";
 
 export default async function BetsPage({
   searchParams,
@@ -18,11 +22,11 @@ export default async function BetsPage({
   if (!user) return null;
 
   const userLeagues = await getUserLeagues(user.id);
-  if (userLeagues.length === 0) redirect('/leagues/onboarding');
+  if (userLeagues.length === 0) redirect("/leagues/onboarding");
 
   const { leagueId: paramLeagueId } = await searchParams;
 
-  // Determine active league — URL param first, then default to first
+  // Active league: URL param first, then the most recently joined
   const activeLeagueMembership =
     (paramLeagueId ? userLeagues.find((m) => m.league.id === paramLeagueId) : null) ??
     userLeagues[0]!;
@@ -32,23 +36,32 @@ export default async function BetsPage({
   const currentWeek = getWeekNumber(now);
   const weekRange = formatWeekRange(currentWeek, now);
 
-  // Fetch bets and active bonus picks in parallel
-  const [userBets, activeBonusBets] = await Promise.all([
+  const [userBets, activeBonusBets, pastPicks] = await Promise.all([
     getUserBetsForWeek(user.id, currentWeek, leagueId),
     getActiveBonusBets(),
+    prisma.bet.findMany({
+      where: { userId: user.id, leagueId, weekNumber: { lt: currentWeek, gte: currentWeek - 12 } },
+      select: {
+        id: true,
+        weekNumber: true,
+        description: true,
+        status: true,
+        isKingLock: true,
+        isBonusBet: true,
+        pointsAwarded: true,
+      },
+      orderBy: { weekNumber: "desc" },
+    }),
   ]);
 
-  // Separate bet types
+  // 3 regular picks + 1 King Lock per league per week; bonus picks are separate
   const regularBets = userBets.filter((bet) => !bet.isKingLock && !bet.isBonusBet);
   const kingLock = userBets.find((bet) => bet.isKingLock);
-  const bonusBets = userBets.filter((bet) => bet.isBonusBet);
-
-  // Regular slots: 3 regular + 1 king lock = 4 total (bonus picks are separate)
   const canPlaceRegularBet = regularBets.length < 3;
   const canPlaceKingLock = !kingLock;
-  const regularSlotsFilled = regularBets.length + (kingLock ? 1 : 0);
+  const slipFull = !canPlaceRegularBet && !canPlaceKingLock;
 
-  // Filter active bonus bets to only those the user hasn't claimed yet
+  // Active bonus picks the user hasn't claimed yet
   const claimStatuses = await Promise.all(
     activeBonusBets.map((b) => getUserClaimForBonusBet(user.id, b.id))
   );
@@ -62,92 +75,104 @@ export default async function BetsPage({
       expiryDate: b.expiryDate.toISOString(),
     }));
 
+  const initials = (user.username ?? user.name ?? "PP").slice(0, 2).toUpperCase();
+
   return (
-    <div className="space-y-6">
-      {/* League tabs — only show if in multiple leagues */}
-      {userLeagues.length > 1 && (
-        <div className="flex gap-2 flex-wrap">
-          {userLeagues.map((m) => (
-            <Link
-              key={m.league.id}
-              href={`/bets?leagueId=${m.league.id}`}
-              className={`px-4 py-2 rounded-full border text-sm font-medium transition-all ${
-                m.league.id === leagueId
-                  ? 'border-primary bg-primary/10 text-primary'
-                  : 'border-line-strong text-dim hover:text-white hover:border-line-hover'
-              }`}
-            >
-              {m.league.name}
-            </Link>
-          ))}
-        </div>
-      )}
-
-      <div>
-        <h1 className="text-4xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
-          Place Your Bets
-        </h1>
-        <p className="text-dim mt-2">
-          {activeLeagueMembership.league.name} · Week {currentWeek} ({weekRange}) · {regularSlotsFilled}/4 bets placed
-          {bonusBets.length > 0 && (
-            <span className="text-secondary ml-2">· {bonusBets.length} bonus</span>
-          )}
+    <div>
+      <header className="mb-6 md:mb-8">
+        <p className="font-mono text-xs text-faint">
+          Wk {currentWeek} · {weekRange}
         </p>
-      </div>
+        <h1 className="mt-2 text-2xl font-medium tracking-tight">My bets</h1>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Bet Entry Forms */}
-        <div className="card lg:col-span-1 space-y-6">
-          <div>
-            <h2 className="text-xl font-bold mb-4">New Bet</h2>
-            <StructuredBetForm
-              userId={user.id}
-              currentWeek={currentWeek}
-              leagueId={leagueId}
-              canPlaceRegularBet={canPlaceRegularBet}
-              canPlaceKingLock={canPlaceKingLock}
-            />
-          </div>
+        {userLeagues.length > 1 && (
+          <nav aria-label="League" className="mt-4 flex gap-1 overflow-x-auto">
+            {userLeagues.map((m) => {
+              const active = m.league.id === leagueId;
+              return (
+                <Link
+                  key={m.league.id}
+                  href={`/bets?leagueId=${m.league.id}`}
+                  aria-current={active ? "page" : undefined}
+                  className={cn(
+                    "h-8 shrink-0 rounded-lg px-3 text-sm leading-8 transition-colors",
+                    active
+                      ? "bg-raised text-foreground shadow-[inset_0_1px_0_rgb(255_255_255/0.06)]"
+                      : "text-dim hover:text-foreground"
+                  )}
+                >
+                  {m.league.name}
+                </Link>
+              );
+            })}
+          </nav>
+        )}
+      </header>
 
-          <div className="relative">
-            <div className="absolute inset-0 flex items-center">
-              <div className="w-full border-t border-line" />
-            </div>
-            <div className="relative flex justify-center text-sm">
-              <span className="px-2 bg-background-light text-dim">OR</span>
-            </div>
-          </div>
-
-          <ManualBetForm
-            userId={user.id}
-            currentWeek={currentWeek}
-            leagueId={leagueId}
-            canPlaceRegularBet={canPlaceRegularBet}
-            canPlaceKingLock={canPlaceKingLock}
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] lg:gap-12">
+        <div className="lg:sticky lg:top-10 lg:self-start">
+          <EditableSlip
+            bets={userBets}
+            weekNumber={currentWeek}
+            ticketCode={`${String(currentWeek).padStart(4, "0")}-${initials}`}
           />
+          <p className="mt-3 text-xs text-faint">
+            Open picks can be edited until their game starts
+          </p>
+        </div>
 
-          {/* Inline bonus picks — only rendered when there are unclaimed active picks */}
-          {unclaimedBonusPicks.length > 0 && (
-            <>
-              <div className="relative">
-                <div className="absolute inset-0 flex items-center">
-                  <div className="w-full border-t border-line" />
-                </div>
-                <div className="relative flex justify-center text-sm">
-                  <span className="px-2 bg-background-light text-dim">BONUS</span>
+        <div className="space-y-8">
+          <section id="new-pick" aria-labelledby="new-pick-title" className="scroll-mt-24">
+            <h2 id="new-pick-title" className="mb-3 text-xs text-faint">
+              New pick
+            </h2>
+            {slipFull ? (
+              <div className="flex items-start gap-3 rounded-xl border border-line px-4 py-4">
+                <span className="mt-0.5 flex shrink-0 items-center gap-1" aria-hidden="true">
+                  {[0, 1, 2].map((i) => (
+                    <span key={i} className="h-2.5 w-2.5 rounded-full bg-soft/70" />
+                  ))}
+                  <PadlockMark size={13} className="ml-0.5 text-brass" />
+                </span>
+                <div>
+                  <p className="text-sm">Slip full for week {currentWeek}</p>
+                  <p className="mt-1 text-sm text-dim">
+                    To swap a pick, delete an open one on your slip, then add the new one here
+                  </p>
                 </div>
               </div>
-              <InlineBonusPicks picks={unclaimedBonusPicks} leagueId={leagueId} />
-            </>
-          )}
-        </div>
+            ) : (
+              <div className="card space-y-5">
+                <StructuredBetForm
+                  userId={user.id}
+                  currentWeek={currentWeek}
+                  leagueId={leagueId}
+                  canPlaceRegularBet={canPlaceRegularBet}
+                  canPlaceKingLock={canPlaceKingLock}
+                />
+                <div className="border-t border-line pt-3">
+                  <ManualBetForm
+                    userId={user.id}
+                    currentWeek={currentWeek}
+                    leagueId={leagueId}
+                    canPlaceRegularBet={canPlaceRegularBet}
+                    canPlaceKingLock={canPlaceKingLock}
+                  />
+                </div>
+              </div>
+            )}
+          </section>
 
-        {/* Current Week Bets */}
-        <div className="card lg:col-span-2">
-          <h2 className="text-xl font-bold mb-4">
-            {activeLeagueMembership.league.name} · Week {currentWeek} Bets <span className="text-sm font-normal text-dim">({weekRange})</span>
-          </h2>
-          <UserBetsList bets={userBets} />
+          {unclaimedBonusPicks.length > 0 && (
+            <section aria-labelledby="bonus-title">
+              <h2 id="bonus-title" className="mb-3 text-xs text-faint">
+                Bonus picks
+              </h2>
+              <InlineBonusPicks picks={unclaimedBonusPicks} leagueId={leagueId} />
+            </section>
+          )}
+
+          <PastWeeks picks={pastPicks} />
         </div>
       </div>
     </div>

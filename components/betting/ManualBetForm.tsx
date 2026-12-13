@@ -2,7 +2,8 @@
 
 import { useState, useRef } from 'react';
 import { useRouter } from 'next/navigation';
-import { Loader2, Camera, X } from 'lucide-react';
+import { Camera, Loader2, PenLine, X } from 'lucide-react';
+import { PadlockMark } from '@/components/ui/PadlockMark';
 import { MANUAL_SPORTS } from '@/lib/constants/sports';
 import { etWallClockToISO } from '@/lib/utils/format';
 
@@ -187,10 +188,12 @@ export function ManualBetForm(props: ManualBetFormProps) {
   if (!isExpanded) {
     return (
       <button
+        type="button"
         onClick={() => setIsExpanded(true)}
-        className="w-full px-4 py-3 bg-background border border-line rounded-full hover:border-primary transition-colors text-sm font-medium"
+        className="inline-flex h-9 items-center gap-1.5 text-sm text-dim transition-colors hover:text-foreground"
       >
-        📝 Enter Bet Manually
+        <PenLine size={14} strokeWidth={1.5} aria-hidden="true" />
+        Can&apos;t find it? Enter a pick by hand
       </button>
     );
   }
@@ -198,13 +201,14 @@ export function ManualBetForm(props: ManualBetFormProps) {
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       <div className="flex items-center justify-between mb-2">
-        <h3 className="text-sm font-semibold text-soft">Manual Entry</h3>
+        <h3 className="text-sm text-soft">Enter a pick by hand</h3>
         <button
           type="button"
           onClick={() => setIsExpanded(false)}
-          className="text-xs text-dim hover:text-white"
+          aria-label="Close"
+          className="flex h-8 w-8 items-center justify-center rounded-md text-dim transition-colors hover:bg-raised hover:text-foreground"
         >
-          ✕ Close
+          <X size={14} strokeWidth={1.5} />
         </button>
       </div>
 
@@ -224,12 +228,12 @@ export function ManualBetForm(props: ManualBetFormProps) {
           type="button"
           onClick={() => fileInputRef.current?.click()}
           disabled={isParsingSlip}
-          className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-full border border-dashed border-primary/40 text-sm text-primary hover:bg-primary/5 transition-colors disabled:opacity-50"
+          className="flex h-10 w-full items-center justify-center gap-2 rounded-lg border border-dashed border-line-strong text-sm text-soft transition-colors hover:border-line-hover hover:bg-raised disabled:opacity-50"
         >
           {isParsingSlip ? (
             <><Loader2 size={15} className="animate-spin" /> Reading slip…</>
           ) : (
-            <><Camera size={15} /> Upload Bet Slip Screenshot</>
+            <><Camera size={15} strokeWidth={1.5} /> Fill from a slip screenshot</>
           )}
         </button>
         {slipError && (
@@ -255,14 +259,14 @@ export function ManualBetForm(props: ManualBetFormProps) {
 
       {/* Sport Dropdown */}
       <div>
-        <label htmlFor="sport" className="block text-sm font-medium mb-2">
+        <label htmlFor="sport" className="block text-sm text-dim mb-1.5">
           Sport *
         </label>
         <select
           id="sport"
           value={sport}
           onChange={(e) => setSport(e.target.value)}
-          className="w-full px-4 py-2 bg-background border border-line rounded-xl focus:border-primary focus:outline-none"
+          className="w-full px-4 py-2 bg-background border border-line rounded-lg focus:border-brass focus:outline-none"
           required
         >
           <option value="">Select sport...</option>
@@ -279,14 +283,14 @@ export function ManualBetForm(props: ManualBetFormProps) {
             placeholder="Enter sport name..."
             maxLength={50}
             required
-            className="w-full mt-2 px-4 py-2 bg-background border border-line rounded-xl focus:border-primary focus:outline-none"
+            className="w-full mt-2 px-4 py-2 bg-background border border-line rounded-lg focus:border-brass focus:outline-none"
           />
         )}
       </div>
 
       {/* Description */}
       <div>
-        <label htmlFor="description" className="block text-sm font-medium mb-2">
+        <label htmlFor="description" className="block text-sm text-dim mb-1.5">
           Bet Description *
         </label>
         <input
@@ -296,7 +300,7 @@ export function ManualBetForm(props: ManualBetFormProps) {
           onChange={(e) => setDescription(e.target.value)}
           placeholder="e.g., Patrick Mahomes Over 2.5 TD Passes"
           maxLength={500}
-          className="w-full px-4 py-2 bg-background border border-line rounded-xl focus:border-primary focus:outline-none"
+          className="w-full px-4 py-2 bg-background border border-line rounded-lg focus:border-brass focus:outline-none"
           required
         />
         <p className="text-xs text-faint mt-1">{description.length}/500 characters</p>
@@ -304,7 +308,7 @@ export function ManualBetForm(props: ManualBetFormProps) {
 
       {/* Odds */}
       <div>
-        <label htmlFor="odds" className="block text-sm font-medium mb-2">
+        <label htmlFor="odds" className="block text-sm text-dim mb-1.5">
           Odds (American) *
         </label>
         <div className="relative">
@@ -317,7 +321,7 @@ export function ManualBetForm(props: ManualBetFormProps) {
             placeholder="150"
             min={100}
             max={10000}
-            className="w-full pl-8 pr-4 py-2 bg-background border border-line rounded-xl focus:border-primary focus:outline-none"
+            className="w-full pl-8 pr-4 py-2 bg-background border border-line rounded-lg focus:border-brass focus:outline-none"
             required
           />
         </div>
@@ -326,7 +330,7 @@ export function ManualBetForm(props: ManualBetFormProps) {
 
       {/* Game Date + Time (split for better UX) */}
       <div>
-        <label className="block text-sm font-medium mb-2">Game Start *</label>
+        <label className="block text-sm text-dim mb-1.5">Game Start *</label>
         <div className="grid grid-cols-2 gap-2">
           <input
             type="date"
@@ -346,18 +350,23 @@ export function ManualBetForm(props: ManualBetFormProps) {
       </div>
 
       {/* King Lock */}
-      <div className="flex items-center space-x-2 pt-2">
+      <label
+        className={`flex cursor-pointer items-center justify-between rounded-xl border px-3.5 py-3 transition-colors ${
+          isKingLock ? 'border-brass/50 bg-brass/10' : 'border-line hover:border-line-strong'
+        }`}
+      >
+        <span className="flex items-center gap-2.5">
+          <PadlockMark size={16} className={isKingLock ? 'text-brass' : 'text-faint'} />
+          <span className="text-sm">King Lock</span>
+          <span className="font-mono text-xs text-faint">2x</span>
+        </span>
         <input
           type="checkbox"
-          id="manualKingLock"
           checked={isKingLock}
           onChange={(e) => setIsKingLock(e.target.checked)}
-          className="w-4 h-4"
+          className="h-4 w-4 accent-[var(--brass)]"
         />
-        <label htmlFor="manualKingLock" className="text-sm">
-          Make this my 👑 <span className="font-bold text-primary">King Lock</span> (2x points)
-        </label>
-      </div>
+      </label>
 
       {/* Submit */}
       <button
@@ -368,18 +377,16 @@ export function ManualBetForm(props: ManualBetFormProps) {
         {isSubmitting ? (
           <span className="flex items-center justify-center">
             <Loader2 className="animate-spin mr-2" size={16} />
-            Placing Bet...
+            Adding
           </span>
         ) : (
-          'Place Bet'
+          'Add to slip'
         )}
       </button>
 
       {!canSubmit && (
-        <p className="text-sm text-yellow-500">
-          {isKingLock
-            ? 'You have already placed your King Lock for this week'
-            : 'You have placed all 3 regular bets for this week'}
+        <p className="text-sm text-dim">
+          {isKingLock ? 'Your King Lock is already on the slip' : 'Your 3 picks are already on the slip'}
         </p>
       )}
     </form>

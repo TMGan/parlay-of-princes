@@ -1,6 +1,5 @@
 import { NextResponse } from 'next/server';
 import { requireAuth } from '@/lib/auth/session';
-import { deleteBet } from '@/lib/db/queries';
 import { prisma } from '@/lib/db/client';
 import { sanitizeString, validateOdds } from '@/lib/security/validation';
 import { handleError, handleValidationError } from '@/lib/security/error-handler';
@@ -72,7 +71,25 @@ export async function DELETE(
       );
     }
 
-    await deleteBet(betId);
+    // A pick is locked once its game starts; deleting it then would let a player
+    // drop a pick that is going badly and replace it.
+    if (new Date(bet.gameStartTime) <= new Date()) {
+      return NextResponse.json(
+        { error: 'This game has started, so the pick is locked' },
+        { status: 400 }
+      );
+    }
+
+    // Same conditions inside the delete, so a game that starts mid-request can't slip through.
+    const { count } = await prisma.bet.deleteMany({
+      where: { id: betId, userId: user.id, status: 'PENDING', gameStartTime: { gt: new Date() } },
+    });
+    if (count === 0) {
+      return NextResponse.json(
+        { error: 'This game has started, so the pick is locked' },
+        { status: 400 }
+      );
+    }
 
     return NextResponse.json({ success: true });
   } catch (error: unknown) {
