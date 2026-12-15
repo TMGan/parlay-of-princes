@@ -65,24 +65,24 @@ export default async function AdminLeagueDetailPage({
           <ArrowLeft size={14} strokeWidth={1.5} /> All leagues
         </Link>
         <header className="mt-4">
-          <p className="font-mono text-xs text-faint">
+          <p className="font-display text-sm font-semibold uppercase tracking-wide text-brass">
             {league.isPublic ? 'Public' : 'Private'} · {league.members.length} of {league.maxMembers} seats · run by{' '}
             {league.creator.username} · code {league.joinCode}
           </p>
-          <h1 className="mt-2 text-2xl font-medium tracking-tight">{league.name}</h1>
+          <h1 className="mt-2 font-display text-[32px] font-bold uppercase leading-none tracking-wide">{league.name}</h1>
           {league.description && <p className="mt-1.5 text-sm text-dim">{league.description}</p>}
         </header>
       </div>
 
       <section aria-labelledby="admin-week-picks">
-        <h2 id="admin-week-picks" className="mb-3 text-sm text-dim">
+        <h2 id="admin-week-picks" className="mb-3 font-display text-base font-bold uppercase tracking-wider text-foreground">
           Week {currentWeek} picks
         </h2>
         <LeagueWeeklyPicks bets={weeklyBets} currentUserId={admin.id} />
       </section>
 
       <section aria-labelledby="admin-standings">
-        <h2 id="admin-standings" className="mb-3 text-sm text-dim">
+        <h2 id="admin-standings" className="mb-3 font-display text-base font-bold uppercase tracking-wider text-foreground">
           Standings
         </h2>
         <StandingsTable rows={standings.rows} meId={admin.id} formWeeks={standings.formWeeks} />
@@ -90,7 +90,7 @@ export default async function AdminLeagueDetailPage({
 
       {/* All members */}
       <section className="space-y-3">
-        <h2 className="text-sm text-dim">Members <span className="font-mono text-xs text-faint">{league.members.length}</span></h2>
+        <h2 className="font-display text-base font-bold uppercase tracking-wider text-foreground">Members <span className="font-mono text-xs text-faint">{league.members.length}</span></h2>
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>

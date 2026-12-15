@@ -25,7 +25,7 @@ export default async function ProfilePage() {
     <div className="mx-auto max-w-4xl space-y-10">
       <header className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
-          <h1 className="truncate text-2xl font-medium tracking-tight">{user.username}</h1>
+          <h1 className="truncate font-display text-[32px] font-bold uppercase leading-none tracking-wide">{user.username}</h1>
           <p className="mt-0.5 truncate font-mono text-xs text-faint">
             {user.email} · since {formatDateET(user.createdAt, { month: 'short', year: 'numeric' })}
             {user.role === 'ADMIN' && ' · admin'}
@@ -35,7 +35,7 @@ export default async function ProfilePage() {
       </header>
 
       <section aria-labelledby="my-leagues">
-        <h2 id="my-leagues" className="mb-3 text-sm text-dim">
+        <h2 id="my-leagues" className="mb-3 font-display text-base font-bold uppercase tracking-wider text-foreground">
           By league
         </h2>
         {userLeagues.length === 0 ? (
@@ -52,13 +52,13 @@ export default async function ProfilePage() {
               ];
               return (
                 <li key={m.league.id} className="py-4 md:grid md:grid-cols-[minmax(0,1fr)_auto] md:items-center md:gap-8">
-                  <p className="truncate text-sm">{m.league.name}</p>
+                  <p className="truncate font-display text-base font-bold uppercase tracking-wide">{m.league.name}</p>
                   <dl className="mt-3 grid grid-cols-4 gap-3 md:mt-0 md:gap-8">
                     {figures.map((f) => (
                       <div key={f.label} className="md:text-right">
-                        <dt className="text-[11px] text-faint">{f.label}</dt>
+                        <dt className="font-display text-xs font-semibold uppercase tracking-wider text-dim">{f.label}</dt>
                         <dd
-                          className={`mt-1 font-mono tabular-nums ${f.strong ? 'text-base font-medium' : 'text-sm text-dim'} ${f.brass ? 'text-brass' : ''}`}
+                          className={`mt-1 font-display font-bold leading-none tabular-nums ${f.strong ? 'text-[28px]' : 'text-[22px]'} ${f.brass ? 'text-brass' : 'text-foreground'}`}
                         >
                           {f.value}
                         </dd>
@@ -73,14 +73,14 @@ export default async function ProfilePage() {
       </section>
 
       <section aria-labelledby="my-form">
-        <h2 id="my-form" className="mb-3 text-sm text-dim">
+        <h2 id="my-form" className="mb-3 font-display text-base font-bold uppercase tracking-wider text-foreground">
           Last {Math.min(settled.length, 30)} picks
         </h2>
         <ResultStrip bets={settled.slice(0, 30)} />
       </section>
 
       <section aria-labelledby="settings">
-        <h2 id="settings" className="mb-3 text-sm text-dim">
+        <h2 id="settings" className="mb-3 font-display text-base font-bold uppercase tracking-wider text-foreground">
           Settings
         </h2>
         <div className="max-w-xl divide-y divide-line overflow-hidden rounded-[14px] border border-line bg-muted">

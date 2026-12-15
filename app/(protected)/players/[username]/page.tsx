@@ -46,7 +46,7 @@ export default async function PlayerProfilePage({ params }: { params: Promise<{ 
       <div className="flex items-center gap-4">
         <Avatar username={profile.username} size="lg" />
         <div className="min-w-0">
-          <h1 className="truncate text-2xl font-medium tracking-tight">{profile.username}</h1>
+          <h1 className="truncate font-display text-[32px] font-bold uppercase leading-none tracking-wide">{profile.username}</h1>
           <p className="mt-0.5 font-mono text-xs text-faint">
             Since {memberSince}
             {profile.role === 'ADMIN' && ' · admin'}
@@ -68,7 +68,7 @@ export default async function PlayerProfilePage({ params }: { params: Promise<{ 
       </div>
 
       <section aria-labelledby="recent-form">
-        <h2 id="recent-form" className="mb-3 text-sm text-dim">
+        <h2 id="recent-form" className="mb-3 font-display text-base font-bold uppercase tracking-wider text-foreground">
           Last {Math.min(resolvedBets.length, 30)} picks
         </h2>
         <ResultStrip bets={resolvedBets.slice(0, 30)} />
@@ -76,7 +76,7 @@ export default async function PlayerProfilePage({ params }: { params: Promise<{ 
 
       <div className="grid grid-cols-[minmax(0,1fr)] gap-10 md:grid-cols-2">
         <section aria-labelledby="by-sport">
-          <h2 id="by-sport" className="mb-3 text-sm text-dim">
+          <h2 id="by-sport" className="mb-3 font-display text-base font-bold uppercase tracking-wider text-foreground">
             By sport
           </h2>
           <SportSplit rows={topSports} />
@@ -84,7 +84,7 @@ export default async function PlayerProfilePage({ params }: { params: Promise<{ 
 
         <section aria-labelledby="leagues" className="space-y-6">
           <div>
-            <h2 id="leagues" className="mb-3 text-sm text-dim">
+            <h2 id="leagues" className="mb-3 font-display text-base font-bold uppercase tracking-wider text-foreground">
               Leagues
             </h2>
             {leagues.length === 0 ? (
@@ -123,7 +123,7 @@ export default async function PlayerProfilePage({ params }: { params: Promise<{ 
       </div>
 
       <section aria-labelledby="recent-bets">
-        <h2 id="recent-bets" className="mb-3 text-sm text-dim">
+        <h2 id="recent-bets" className="mb-3 font-display text-base font-bold uppercase tracking-wider text-foreground">
           Recent picks
         </h2>
         {resolvedBets.length === 0 ? (

@@ -11,7 +11,7 @@ export default async function ManageUsersPage() {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-2xl font-medium tracking-tight">
+        <h1 className="font-display text-[32px] font-bold uppercase leading-none tracking-wide">
           Players
         </h1>
         <p className="mt-1.5 text-sm text-dim">

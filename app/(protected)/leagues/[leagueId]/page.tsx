@@ -46,11 +46,11 @@ export default async function LeaguePage({ params }: { params: Promise<{ leagueI
         <div className="min-w-0">
           <section aria-labelledby="week-picks">
             <div className="mb-3 flex items-baseline justify-between gap-4">
-              <h2 id="week-picks" className="text-sm text-dim">
+              <h2 id="week-picks" className="font-display text-base font-bold uppercase tracking-wider text-foreground">
                 Week {currentWeek} picks{" "}
-                <span className="font-mono text-xs text-faint">{weekRange}</span>
+                <span className="font-display text-sm font-semibold text-dim">{weekRange}</span>
               </h2>
-              <span className="font-mono text-xs text-faint">{weeklyPicks.length} placed</span>
+              <span className="font-display text-sm font-semibold uppercase tracking-wide text-dim">{weeklyPicks.length} placed</span>
             </div>
             <LeagueWeeklyPicks bets={weeklyPicks} currentUserId={user.id} />
           </section>
@@ -65,7 +65,7 @@ export default async function LeaguePage({ params }: { params: Promise<{ leagueI
 
       <section aria-labelledby="league-standings">
         <div className="mb-3">
-          <h2 id="league-standings" className="text-sm text-dim">
+          <h2 id="league-standings" className="font-display text-base font-bold uppercase tracking-wider text-foreground">
             Standings
           </h2>
         </div>

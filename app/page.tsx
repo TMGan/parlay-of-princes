@@ -52,7 +52,7 @@ export default async function Home() {
 
         <section className="grid items-center gap-12 py-12 md:py-20 lg:grid-cols-[1fr_minmax(0,26rem)] lg:gap-16">
           <div className="max-w-xl">
-            <p className="font-mono text-xs text-faint">Free · invite only · real odds</p>
+            <p className="font-display text-sm font-semibold uppercase tracking-wide text-brass">Free · invite only · real odds</p>
             <h1 className="mt-4 text-[40px] font-medium leading-[1.05] tracking-tight sm:text-6xl">
               The weekly picks league for you and your friends
             </h1>
@@ -78,7 +78,7 @@ export default async function Home() {
         </section>
 
         <section aria-labelledby="how" className="border-t border-line py-14 md:py-20">
-          <h2 id="how" className="text-xs text-faint">
+          <h2 id="how" className="font-display text-base font-bold uppercase tracking-wider text-foreground">
             How a week works
           </h2>
           <ol className="mt-8 grid gap-10 md:grid-cols-3 md:gap-8">

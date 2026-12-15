@@ -51,8 +51,8 @@ export function OddsBrowser({ userId }: OddsBrowserProps) {
           <button
             key={sport.key}
             onClick={() => setSelectedSport(sport.key)}
-            className={`shrink-0 rounded-lg px-3 py-1.5 text-sm transition-colors ${
-              selectedSport === sport.key ? "bg-raised-strong text-foreground" : "text-dim hover:bg-raised hover:text-foreground"
+            className={`shrink-0 rounded-lg px-3 py-1.5 font-display text-base font-bold uppercase tracking-wide transition-colors ${
+              selectedSport === sport.key ? "bg-brass text-black" : "text-dim hover:bg-raised hover:text-foreground"
             }`}
           >
             {sport.label}

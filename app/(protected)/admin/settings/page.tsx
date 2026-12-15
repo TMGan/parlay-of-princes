@@ -66,8 +66,8 @@ export default async function AdminStatsPage() {
   return (
     <div className="mx-auto max-w-4xl space-y-10">
       <header>
-        <p className="font-mono text-xs text-faint">Week {currentWeek} · all leagues</p>
-        <h1 className="mt-2 text-2xl font-medium tracking-tight">Site stats</h1>
+        <p className="font-display text-sm font-semibold uppercase tracking-wide text-brass">Week {currentWeek} · all leagues</p>
+        <h1 className="mt-2 font-display text-[32px] font-bold uppercase leading-none tracking-wide">Site stats</h1>
       </header>
 
       <dl className="grid grid-cols-2 border-y border-line sm:grid-cols-3">
@@ -79,14 +79,14 @@ export default async function AdminStatsPage() {
             } ${i >= 2 ? 'max-sm:border-t max-sm:border-line' : ''} ${i >= 3 ? 'sm:border-t sm:border-line' : ''}`}
           >
             <dt className="text-xs text-faint">{f.label}</dt>
-            <dd className="mt-2 font-mono text-2xl font-medium tabular-nums">{f.value}</dd>
+            <dd className="mt-2 font-display text-[36px] font-bold leading-none tabular-nums">{f.value}</dd>
           </div>
         ))}
       </dl>
 
       <div className="grid grid-cols-[minmax(0,1fr)] gap-10 md:grid-cols-2">
         <section aria-labelledby="by-week">
-          <h2 id="by-week" className="mb-3 text-sm text-dim">
+          <h2 id="by-week" className="mb-3 font-display text-base font-bold uppercase tracking-wider text-foreground">
             Picks per week
           </h2>
           {weeklyActivity.length === 0 ? (
@@ -111,7 +111,7 @@ export default async function AdminStatsPage() {
         </section>
 
         <section aria-labelledby="by-sport">
-          <h2 id="by-sport" className="mb-3 text-sm text-dim">
+          <h2 id="by-sport" className="mb-3 font-display text-base font-bold uppercase tracking-wider text-foreground">
             Most picked sports
           </h2>
           {sportBreakdown.length === 0 ? (
@@ -137,7 +137,7 @@ export default async function AdminStatsPage() {
         </section>
 
         <section aria-labelledby="top-player">
-          <h2 id="top-player" className="mb-3 text-sm text-dim">
+          <h2 id="top-player" className="mb-3 font-display text-base font-bold uppercase tracking-wider text-foreground">
             Top player
           </h2>
           {topUser ? (
@@ -156,7 +156,7 @@ export default async function AdminStatsPage() {
         </section>
 
         <section aria-labelledby="signups">
-          <h2 id="signups" className="mb-3 text-sm text-dim">
+          <h2 id="signups" className="mb-3 font-display text-base font-bold uppercase tracking-wider text-foreground">
             Newest players
           </h2>
           {recentSignups.length === 0 ? (

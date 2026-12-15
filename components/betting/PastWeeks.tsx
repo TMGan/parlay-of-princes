@@ -16,7 +16,7 @@ export interface PastPick {
 /** One mark per pick: filled green for a win, red ring for a loss, grey dash for a void. */
 function PickMark({ pick }: { pick: PastPick }) {
   const label = `${pick.description}: ${pick.status.toLowerCase()}`;
-  const tone = pick.status === 'WON' ? 'text-win' : pick.status === 'LOST' ? 'text-loss/70' : 'text-faint';
+  const tone = pick.status === 'WON' ? 'text-win' : pick.status === 'LOST' ? 'text-loss' : 'text-dim';
   if (pick.isBonusBet) {
     return (
       <span role="img" aria-label={`Bonus: ${label}`} title={`Bonus: ${label}`} className={tone}>
@@ -39,11 +39,11 @@ function PickMark({ pick }: { pick: PastPick }) {
       aria-label={label}
       title={label}
       className={cn(
-        'h-2.5 w-2.5 rounded-full',
+        'h-3 w-3 rounded-full',
         pick.status === 'WON' && 'bg-win',
-        pick.status === 'LOST' && 'border-[1.5px] border-loss/70',
-        pick.status === 'VOIDED' && 'h-[2px] w-2.5 rounded-none bg-faint',
-        pick.status === 'PENDING' && 'border border-dashed border-faint'
+        pick.status === 'LOST' && 'bg-loss',
+        pick.status === 'VOIDED' && 'h-[3px] w-3 rounded-none bg-dim',
+        pick.status === 'PENDING' && 'border-[1.5px] border-dashed border-dim'
       )}
     />
   );
@@ -60,7 +60,7 @@ export function PastWeeks({ picks }: { picks: PastPick[] }) {
 
   return (
     <section aria-labelledby="past-weeks-title">
-      <h2 id="past-weeks-title" className="mb-3 text-xs text-faint">
+      <h2 id="past-weeks-title" className="mb-3 font-display text-base font-bold uppercase tracking-wider text-foreground">
         Past weeks
       </h2>
       <ol className="divide-y divide-line border-y border-line">
@@ -71,7 +71,7 @@ export function PastWeeks({ picks }: { picks: PastPick[] }) {
           const ordered = [...ps].sort((a, b) => rank(a) - rank(b));
           return (
             <li key={week} className="grid grid-cols-[3.5rem_1fr_auto] items-center gap-3 py-3">
-              <span className="font-mono text-xs text-faint">Wk {week}</span>
+              <span className="font-display text-base font-bold uppercase text-dim">Wk {week}</span>
               <span className="flex items-center gap-2">
                 {ordered.map((p) => (
                   <PickMark key={p.id} pick={p} />
@@ -79,8 +79,8 @@ export function PastWeeks({ picks }: { picks: PastPick[] }) {
               </span>
               <span
                 className={cn(
-                  'font-mono text-sm tabular-nums',
-                  points === 0 ? 'text-faint' : points === best ? 'text-brass' : 'text-soft'
+                  'font-display text-xl font-bold tabular-nums',
+                  points === 0 ? 'text-dim' : points === best ? 'text-brass' : 'text-win'
                 )}
               >
                 {points > 0 ? `+${formatPoints(points)}` : '0'}

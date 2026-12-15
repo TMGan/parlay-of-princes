@@ -47,7 +47,7 @@ export default async function AdminResolvePage({
     <div className="space-y-8">
       <div className="flex items-start justify-between flex-wrap gap-4">
         <div>
-          <h1 className="text-2xl font-medium tracking-tight">
+          <h1 className="font-display text-[32px] font-bold uppercase leading-none tracking-wide">
             Resolve picks
           </h1>
           <p className="mt-1.5 text-sm text-dim">

@@ -18,7 +18,7 @@ export default async function StandingsPage({
   if (userLeagues.length === 0) {
     return (
       <div className="mx-auto max-w-sm py-16 text-center">
-        <h1 className="text-2xl font-medium tracking-tight">Standings</h1>
+        <h1 className="font-display text-[32px] font-bold uppercase leading-none tracking-wide">Standings</h1>
         <p className="mt-2 text-sm text-dim">Join a league to see where you stand</p>
         <Link href="/leagues/join" className="btn-primary mt-6">
           Find a league
@@ -37,10 +37,10 @@ export default async function StandingsPage({
     <div>
       <header className="mb-6 flex items-end justify-between gap-4 md:mb-8">
         <div className="min-w-0">
-          <p className="font-mono text-xs text-faint">
+          <p className="font-display text-sm font-semibold uppercase tracking-wide text-brass">
             {league.name} · {rows.length} players
           </p>
-          <h1 className="mt-2 text-2xl font-medium tracking-tight">Standings</h1>
+          <h1 className="mt-2 font-display text-[32px] font-bold uppercase leading-none tracking-wide">Standings</h1>
         </div>
         <Link
           href={`/leagues/${league.id}`}

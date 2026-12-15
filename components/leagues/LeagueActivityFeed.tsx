@@ -31,7 +31,7 @@ function timeAgo(date: Date) {
 export function LeagueActivityFeed({ activities }: { activities: ActivityItem[] }) {
   return (
     <section aria-labelledby="league-activity">
-      <h2 id="league-activity" className="mb-3 text-sm text-dim">
+      <h2 id="league-activity" className="mb-3 font-display text-base font-bold uppercase tracking-wider text-foreground">
         Recent activity
       </h2>
 

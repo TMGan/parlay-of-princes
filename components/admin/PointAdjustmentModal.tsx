@@ -187,7 +187,7 @@ export function PointAdjustmentModal({ user, onClose }: Props) {
 
         {/* Header */}
         <div className="border-b border-line px-6 py-4 flex items-center justify-between sticky top-0 bg-background-light z-10">
-          <h2 className="text-xl font-medium">Admin Adjustments</h2>
+          <h2 className="font-display text-xl font-bold uppercase tracking-wide">Admin Adjustments</h2>
           <button onClick={onClose} aria-label="Close" className="text-dim hover:text-foreground transition-colors"><X size={16} strokeWidth={1.5} /></button>
         </div>
 

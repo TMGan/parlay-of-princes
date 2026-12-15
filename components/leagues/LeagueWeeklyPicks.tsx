@@ -23,10 +23,10 @@ interface Props {
 
 /** Status mark: solid dot won, ring lost, dash void, dashed ring still open. */
 function Mark({ status }: { status: string }) {
-  if (status === 'WON') return <span className="h-2 w-2 rounded-full bg-win" aria-label="Won" />;
-  if (status === 'LOST') return <span className="h-2 w-2 rounded-full border-[1.5px] border-loss/80" aria-label="Lost" />;
+  if (status === 'WON') return <span className="h-2.5 w-2.5 rounded-full bg-win" aria-label="Won" />;
+  if (status === 'LOST') return <span className="h-2.5 w-2.5 rounded-full bg-loss" aria-label="Lost" />;
   if (status === 'VOIDED') return <span className="h-px w-2 bg-faint" aria-label="Void" />;
-  return <span className="h-2 w-2 rounded-full border border-dashed border-faint" aria-label="Open" />;
+  return <span className="h-2.5 w-2.5 rounded-full border-[1.5px] border-dashed border-dim" aria-label="Open" />;
 }
 
 /** Everyone's picks this week, one block per player, you first. */
@@ -64,23 +64,23 @@ export function LeagueWeeklyPicks({ bets, currentUserId }: Props) {
             <div className="flex items-baseline justify-between gap-3">
               <Link
                 href={isMe ? '/profile' : `/players/${username}`}
-                className="truncate text-sm font-medium hover:underline"
+                className="truncate font-display text-base font-bold uppercase tracking-wide hover:underline"
               >
                 {username}
               </Link>
-              <span className="font-mono text-xs text-faint">{userBets.length} picks</span>
+              <span className="font-display text-sm font-semibold uppercase tracking-wide text-dim">{userBets.length} picks</span>
             </div>
             <ul className="mt-2 space-y-1.5">
               {ordered.map((bet) => (
-                <li key={bet.id} className="grid grid-cols-[0.75rem_minmax(0,1fr)_auto] items-center gap-x-2.5 text-sm">
-                  <span className="flex justify-center">
+                <li key={bet.id} className="grid grid-cols-[0.75rem_minmax(0,1fr)_auto] items-start gap-x-2.5 text-sm">
+                  <span className="mt-1.5 flex justify-center">
                     <Mark status={bet.status} />
                   </span>
-                  <span className={cn('truncate', bet.status === 'LOST' ? 'text-faint' : 'text-soft')} title={bet.description}>
+                  <span className={cn('leading-snug', bet.status === 'LOST' ? 'text-dim' : 'font-medium text-foreground')}>
                     {bet.isBonusBet && <span className="text-faint">{bet.bonusBetName || 'Bonus'} · </span>}
                     {bet.description}
                   </span>
-                  <span className="flex items-center gap-1.5 font-mono text-xs tabular-nums text-dim">
+                  <span className={cn('flex items-center gap-1.5 font-display text-base font-bold tabular-nums', bet.status === 'WON' ? 'text-win' : bet.status === 'LOST' ? 'text-dim line-through' : 'text-foreground')}>
                     {bet.isKingLock && <PadlockMark size={12} className="text-brass" title="King Lock" />}
                     {formatOdds(bet.oddsLocked)}
                   </span>

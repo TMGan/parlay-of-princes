@@ -80,10 +80,10 @@ export default async function BetsPage({
   return (
     <div>
       <header className="mb-6 md:mb-8">
-        <p className="font-mono text-xs text-faint">
+        <p className="font-display text-sm font-semibold uppercase tracking-wide text-brass">
           Wk {currentWeek} · {weekRange}
         </p>
-        <h1 className="mt-2 text-2xl font-medium tracking-tight">My bets</h1>
+        <h1 className="mt-2 font-display text-[32px] font-bold uppercase leading-none tracking-wide">My bets</h1>
 
         {userLeagues.length > 1 && (
           <nav aria-label="League" className="mt-4 flex gap-1 overflow-x-auto">
@@ -123,7 +123,7 @@ export default async function BetsPage({
 
         <div className="space-y-8">
           <section id="new-pick" aria-labelledby="new-pick-title" className="scroll-mt-24">
-            <h2 id="new-pick-title" className="mb-3 text-xs text-faint">
+            <h2 id="new-pick-title" className="mb-3 font-display text-base font-bold uppercase tracking-wider text-foreground">
               New pick
             </h2>
             {slipFull ? (
@@ -165,7 +165,7 @@ export default async function BetsPage({
 
           {unclaimedBonusPicks.length > 0 && (
             <section aria-labelledby="bonus-title">
-              <h2 id="bonus-title" className="mb-3 text-xs text-faint">
+              <h2 id="bonus-title" className="mb-3 font-display text-base font-bold uppercase tracking-wider text-foreground">
                 Bonus picks
               </h2>
               <InlineBonusPicks picks={unclaimedBonusPicks} leagueId={leagueId} />

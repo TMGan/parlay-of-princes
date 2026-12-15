@@ -67,7 +67,7 @@ export default function CreateLeaguePage() {
   return (
     <div className="mx-auto max-w-md space-y-8">
       <header>
-        <h1 className="text-2xl font-medium tracking-tight">Create a league</h1>
+        <h1 className="font-display text-[32px] font-bold uppercase leading-none tracking-wide">Create a league</h1>
         <p className="mt-1.5 text-sm text-dim">You get a join code to send to friends</p>
       </header>
 

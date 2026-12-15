@@ -8,6 +8,7 @@ import { REGULAR_PICKS_PER_WEEK, ordinal, pickValue, timeUntilWeekCloses } from 
 import { BetSlip } from "@/components/dashboard/BetSlip";
 import { StandingsBars, type BarPlayer } from "@/components/dashboard/StandingsBars";
 import { Scoreboard, type ScoreFigure } from "@/components/dashboard/Scoreboard";
+import { ResultsTicker, type TickerItem } from "@/components/dashboard/ResultsTicker";
 
 const sumWon = (bets: { status: string; pointsAwarded: number | null }[]) =>
   bets.reduce((sum, b) => sum + (b.status === "WON" ? (b.pointsAwarded ?? 0) : 0), 0);
@@ -25,10 +26,11 @@ export default async function DashboardPage() {
   // The home screen follows one league: the most recently joined (getUserLeagues orders by joinedAt desc).
   const league = userLeagues[0]!.league;
 
-  const [leagueBets, standings, lastWeekBets] = await Promise.all([
+  const [leagueBets, standings, lastWeekBets, lastWeekLeagueBets] = await Promise.all([
     getLeagueMemberBetsForWeek(league.id, week),
     getLeagueLeaderboard(league.id),
     week > 1 ? getUserBetsForWeek(currentUser.id, week - 1, league.id) : Promise.resolve([]),
+    week > 1 ? getLeagueMemberBetsForWeek(league.id, week - 1) : Promise.resolve([]),
   ]);
 
   // ── This week, from your side ─────────────────────────────────────────
@@ -97,13 +99,20 @@ export default async function DashboardPage() {
   }
   const weekLeader = [...weekPointsByUser.values()].sort((a, b) => b.points - a.points)[0];
 
+  // Latest results in the league; early in a week, last week's results fill in.
+  const ticker: TickerItem[] = [...leagueBets, ...lastWeekLeagueBets]
+    .filter((b) => b.status === "WON" || b.status === "LOST")
+    .sort((a, b) => new Date(b.resolvedAt ?? b.updatedAt).getTime() - new Date(a.resolvedAt ?? a.updatedAt).getTime())
+    .slice(0, 5)
+    .map((b) => ({ id: b.id, username: b.user.username, description: b.description, odds: b.oddsLocked, won: b.status === "WON" }));
+
   const initials = (currentUser.username ?? currentUser.name ?? "PP").slice(0, 2).toUpperCase();
   const lastWeekTotal = sumWon(lastWeekBets);
 
   return (
     <div>
       <h1 className="sr-only">Week {week} in {league.name}</h1>
-      <Scoreboard caption={`Wk ${week} · ${league.name}`} figures={figures} />
+      <Scoreboard tag={`Wk ${week}`} caption={league.name} figures={figures} />
 
       <div className="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] lg:gap-12">
         <div className="space-y-4">
@@ -115,7 +124,7 @@ export default async function DashboardPage() {
           />
 
           {slotsOpen && (
-            <Link href="/odds" className="btn-primary h-11 w-full">
+            <Link href="/odds" className="btn-primary h-12 w-full font-display text-base font-bold uppercase tracking-wider">
               Browse this week&apos;s odds
             </Link>
           )}
@@ -125,31 +134,33 @@ export default async function DashboardPage() {
               href="/bets"
               className="flex items-center justify-between rounded-xl border border-line px-4 py-3 text-sm transition-colors hover:border-line-strong"
             >
-              <span className="text-dim">Last week</span>
-              <span className="font-mono tabular-nums">+{formatPoints(lastWeekTotal)}</span>
+              <span className="font-display text-sm font-semibold uppercase tracking-wider text-dim">Your last week</span>
+              <span className={`font-display text-2xl font-bold tabular-nums ${lastWeekTotal > 0 ? "text-win" : "text-foreground"}`}>+{formatPoints(lastWeekTotal)}</span>
             </Link>
           )}
 
+          <ResultsTicker items={ticker} leagueId={league.id} />
+
           {(bestHit || (weekLeader && weekLeader.points > 0)) && (
             <section aria-labelledby="league-week">
-              <h2 id="league-week" className="mb-2 mt-4 text-sm text-dim">
+              <h2 id="league-week" className="mb-2 mt-4 font-display text-base font-bold uppercase tracking-wider text-foreground">
                 This week in the league
               </h2>
               <div className="grid grid-cols-2 gap-2">
                 {bestHit && (
                   <div className="card !p-3.5">
-                    <p className="text-xs text-dim">Best hit</p>
-                    <p className="mt-2 font-mono text-lg tabular-nums">{formatOdds(bestHit.oddsLocked)}</p>
-                    <p className="mt-0.5 truncate text-xs text-faint">
+                    <p className="font-display text-xs font-semibold uppercase tracking-wider text-dim">Best hit</p>
+                    <p className="mt-1.5 font-display text-[32px] font-bold leading-none tabular-nums text-win">{formatOdds(bestHit.oddsLocked)}</p>
+                    <p className="mt-1.5 truncate text-sm text-dim">
                       {bestHit.user.username} · {bestHit.description}
                     </p>
                   </div>
                 )}
                 {weekLeader && weekLeader.points > 0 && (
                   <div className="card !p-3.5">
-                    <p className="text-xs text-dim">Week leader</p>
-                    <p className="mt-2 font-mono text-lg tabular-nums">+{formatPoints(weekLeader.points)}</p>
-                    <p className="mt-0.5 truncate text-xs text-faint">{weekLeader.username}</p>
+                    <p className="font-display text-xs font-semibold uppercase tracking-wider text-dim">Week leader</p>
+                    <p className="mt-1.5 font-display text-[32px] font-bold leading-none tabular-nums text-win">+{formatPoints(weekLeader.points)}</p>
+                    <p className="mt-1.5 truncate text-sm text-dim">{weekLeader.username}</p>
                   </div>
                 )}
               </div>
