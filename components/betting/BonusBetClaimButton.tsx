@@ -8,17 +8,17 @@ import { etWallClockToISO } from '@/lib/utils/format';
 type BetStatus = 'PENDING' | 'WON' | 'LOST' | 'VOIDED';
 
 const STATUS_STYLES: Record<BetStatus, string> = {
-  WON:    'text-green-400 bg-green-500/10 border-green-500/30',
-  LOST:   'text-red-400 bg-red-500/10 border-red-500/30',
+  WON:    'text-win bg-win/10 border-win/40',
+  LOST:   'text-loss bg-loss/10 border-loss/40',
   VOIDED: 'text-dim bg-faint/10 border-line-hover/30',
-  PENDING:'text-yellow-400 bg-yellow-500/10 border-yellow-500/30',
+  PENDING:'text-dim bg-raised border-line-strong',
 };
 
 const STATUS_LABELS: Record<BetStatus, string> = {
-  WON: '✅ Won!',
-  LOST: '❌ Lost',
-  VOIDED: '↩️ Voided',
-  PENDING: '⏳ Pending result',
+  WON: 'Won',
+  LOST: 'Lost',
+  VOIDED: 'Void',
+  PENDING: 'Pending',
 };
 
 interface Props {
@@ -156,9 +156,9 @@ export function BonusBetClaimButton({ bonusBetId, sport, claimed, claimedBet, le
 
   if (step === 'done') {
     return (
-      <div className="flex items-center gap-2 px-4 py-3 rounded-xl bg-green-500/10 border border-green-500/30 text-green-400 font-semibold">
+      <div className="flex items-center gap-2 px-4 py-3 rounded-xl bg-win/10 border border-win/40 text-win font-medium">
         <CheckCircle2 size={18} />
-        You&apos;re in! Good luck 🤞
+        You&apos;re in
       </div>
     );
   }
@@ -167,7 +167,7 @@ export function BonusBetClaimButton({ bonusBetId, sport, claimed, claimedBet, le
     const s = claimedBet.status;
     return (
       <div className={`space-y-2 px-4 py-3 rounded-xl border ${STATUS_STYLES[s]}`}>
-        <div className="flex items-center justify-between font-semibold">
+        <div className="flex items-center justify-between font-medium">
           <span>Your pick: <span className="font-normal">{claimedBet.description}</span></span>
           <span>{STATUS_LABELS[s]}</span>
         </div>
@@ -177,9 +177,9 @@ export function BonusBetClaimButton({ bonusBetId, sport, claimed, claimedBet, le
 
   if (claimed) {
     return (
-      <div className="flex items-center gap-2 px-4 py-3 rounded-xl bg-yellow-500/10 border border-yellow-500/30 text-yellow-400 font-semibold">
+      <div className="flex items-center gap-2 px-4 py-3 rounded-xl bg-raised border border-line-strong text-dim font-medium">
         <CheckCircle2 size={18} />
-        Claimed — waiting on results
+        Claimed, waiting on the result
       </div>
     );
   }
@@ -190,17 +190,17 @@ export function BonusBetClaimButton({ bonusBetId, sport, claimed, claimedBet, le
         onClick={() => setStep('form')}
         className="btn-primary w-full text-base py-3"
       >
-        🎯 Make My Pick
+        Make my pick
       </button>
     );
   }
 
   // Form step — user fills in their specific pick
   return (
-    <div className="space-y-4 border border-primary/30 rounded-xl p-4 bg-primary/5">
+    <div className="space-y-4 border border-line-hover rounded-xl p-4 bg-raised">
       <div className="flex items-center justify-between">
-        <p className="font-semibold text-sm text-primary">Your Pick ({sport})</p>
-        <button onClick={() => { setStep('idle'); setError(''); }} className="text-xs text-dim hover:text-white">✕ Cancel</button>
+        <p className="font-medium text-sm text-foreground">Your Pick ({sport})</p>
+        <button onClick={() => { setStep('idle'); setError(''); }} className="text-xs text-dim hover:text-foreground">Cancel</button>
       </div>
 
       {/* Screenshot upload */}
@@ -219,7 +219,7 @@ export function BonusBetClaimButton({ bonusBetId, sport, claimed, claimedBet, le
           type="button"
           onClick={() => fileInputRef.current?.click()}
           disabled={isParsingSlip}
-          className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-full border border-dashed border-primary/40 text-sm text-primary hover:bg-primary/5 transition-colors disabled:opacity-50"
+          className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg border border-dashed border-line-hover text-sm text-foreground hover:bg-raised transition-colors disabled:opacity-50"
         >
           {isParsingSlip ? (
             <><Loader2 size={15} className="animate-spin" /> Reading slip…</>
@@ -228,13 +228,13 @@ export function BonusBetClaimButton({ bonusBetId, sport, claimed, claimedBet, le
           )}
         </button>
         {slipError && (
-          <p className="text-xs text-red-400 mt-1 flex items-center gap-1">
+          <p className="text-xs text-loss mt-1 flex items-center gap-1">
             <X size={12} /> {slipError}
           </p>
         )}
         {slipSuccess && !slipError && (
-          <p className="text-xs text-green-400 mt-1 text-center">
-            ✓ Slip read — review the fields below and adjust if needed
+          <p className="text-xs text-win mt-1 text-center">
+            Slip read. Check the fields below
           </p>
         )}
         {!slipError && !slipSuccess && !isParsingSlip && (
@@ -242,7 +242,7 @@ export function BonusBetClaimButton({ bonusBetId, sport, claimed, claimedBet, le
         )}
       </div>
 
-      {error && <p className="text-sm text-red-400">{error}</p>}
+      {error && <p className="text-sm text-loss">{error}</p>}
 
       <div className="space-y-3">
         <div>
@@ -253,7 +253,7 @@ export function BonusBetClaimButton({ bonusBetId, sport, claimed, claimedBet, le
             onChange={(e) => setDescription(e.target.value)}
             placeholder="e.g. Aaron Judge to hit a home run"
             maxLength={300}
-            className="w-full px-3 py-2 bg-background border border-line-strong rounded-xl text-sm focus:border-primary focus:outline-none"
+            className="w-full px-3 py-2 bg-background border border-line-strong rounded-xl text-sm focus:border-brass focus:outline-none"
           />
         </div>
 
@@ -265,7 +265,7 @@ export function BonusBetClaimButton({ bonusBetId, sport, claimed, claimedBet, le
               <input
                 type="number" value={odds} onChange={(e) => setOdds(e.target.value)}
                 placeholder="300" min={100} max={10000}
-                className="w-full pl-7 pr-3 py-2 bg-background border border-line-strong rounded-xl text-sm focus:border-primary focus:outline-none"
+                className="w-full pl-7 pr-3 py-2 bg-background border border-line-strong rounded-xl text-sm focus:border-brass focus:outline-none"
               />
             </div>
             <p className="text-xs text-faint mt-0.5">From your sportsbook</p>
@@ -275,7 +275,7 @@ export function BonusBetClaimButton({ bonusBetId, sport, claimed, claimedBet, le
             <label className="block text-xs font-medium text-dim mb-1">Game / Event Date *</label>
             <input
               type="date" value={gameDate} onChange={(e) => setGameDate(e.target.value)}
-              className="w-full px-3 py-2 bg-background border border-line-strong rounded-xl text-sm focus:border-primary focus:outline-none"
+              className="w-full px-3 py-2 bg-background border border-line-strong rounded-xl text-sm focus:border-brass focus:outline-none"
             />
           </div>
         </div>
@@ -284,7 +284,7 @@ export function BonusBetClaimButton({ bonusBetId, sport, claimed, claimedBet, le
           <label className="block text-xs font-medium text-dim mb-1">Game Start Time</label>
           <input
             type="time" value={gameTime} onChange={(e) => setGameTime(e.target.value)}
-            className="w-full px-3 py-2 bg-background border border-line-strong rounded-xl text-sm focus:border-primary focus:outline-none"
+            className="w-full px-3 py-2 bg-background border border-line-strong rounded-xl text-sm focus:border-brass focus:outline-none"
           />
         </div>
       </div>

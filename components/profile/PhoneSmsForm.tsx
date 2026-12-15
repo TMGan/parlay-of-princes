@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Loader2, ChevronDown, ChevronUp, CheckCircle, Smartphone } from 'lucide-react';
+import { Loader2, ChevronDown, ChevronUp, CheckCircle } from 'lucide-react';
 
 interface PhoneSmsFormProps {
   currentPhone: string | null;
@@ -46,7 +46,7 @@ export function PhoneSmsForm({ currentPhone, currentOptIn }: PhoneSmsFormProps) 
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Update failed');
 
-      setSuccess('SMS settings saved!');
+      setSuccess('SMS settings saved');
       setIsOpen(false);
       router.refresh();
     } catch (err) {
@@ -63,23 +63,20 @@ export function PhoneSmsForm({ currentPhone, currentOptIn }: PhoneSmsFormProps) 
     : 'No phone number saved';
 
   return (
-    <div className="border border-line rounded-lg overflow-hidden">
+    <div>
       <button
         type="button"
         onClick={toggle}
-        className="w-full flex items-center justify-between px-4 py-3 text-left hover:bg-white/5 transition-colors"
+        className="flex w-full items-center justify-between px-4 py-3 text-left transition-colors hover:bg-raised"
       >
-        <div className="flex items-center gap-3">
-          <Smartphone size={16} className="text-dim shrink-0" />
-          <div>
-            <p className="font-medium">SMS Notifications</p>
-            <p className="text-sm text-dim">{statusLine}</p>
-          </div>
+        <div>
+          <p className="text-sm">Text alerts</p>
+          <p className="font-mono text-xs text-faint">{statusLine}</p>
         </div>
         {isOpen ? (
-          <ChevronUp size={16} className="text-dim shrink-0" />
+          <ChevronUp size={16} strokeWidth={1.5} className="shrink-0 text-faint" />
         ) : (
-          <ChevronDown size={16} className="text-dim shrink-0" />
+          <ChevronDown size={16} strokeWidth={1.5} className="shrink-0 text-faint" />
         )}
       </button>
 
@@ -88,7 +85,7 @@ export function PhoneSmsForm({ currentPhone, currentOptIn }: PhoneSmsFormProps) 
           onSubmit={handleSubmit}
           className="px-4 pb-4 space-y-4 border-t border-line pt-4"
         >
-          {error && <p className="text-sm text-accent">{error}</p>}
+          {error && <p className="text-sm text-loss">{error}</p>}
 
           <div>
             <label className="block text-sm font-medium mb-1">
@@ -99,7 +96,7 @@ export function PhoneSmsForm({ currentPhone, currentOptIn }: PhoneSmsFormProps) 
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
               placeholder="+12015551234"
-              className="w-full px-4 py-2 bg-background border border-line rounded focus:border-primary focus:outline-none"
+              className="w-full px-4 py-2 bg-background border border-line rounded focus:border-brass focus:outline-none"
             />
             <p className="text-xs text-faint mt-1">
               Include country code, e.g.{' '}
@@ -123,7 +120,7 @@ export function PhoneSmsForm({ currentPhone, currentOptIn }: PhoneSmsFormProps) 
           </label>
 
           {success && (
-            <div className="flex items-center gap-2 text-green-500 text-sm bg-green-500/10 border border-green-500/20 rounded px-4 py-3">
+            <div className="flex items-center gap-2 text-win text-sm bg-win/10 border border-win/40 rounded px-4 py-3">
               <CheckCircle size={16} />
               {success}
             </div>

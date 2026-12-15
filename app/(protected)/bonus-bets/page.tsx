@@ -3,7 +3,7 @@ import { getActiveBonusBet, getAllBonusBets, getUserClaimForBonusBet } from '@/l
 import { getUserLeagues } from '@/lib/db/league-queries';
 import { formatDateET, formatTimeET } from '@/lib/utils/format';
 import { BonusBetClaimButton } from '@/components/betting/BonusBetClaimButton';
-import { Crown, Clock, Zap, CalendarDays } from 'lucide-react';
+import { Star } from 'lucide-react';
 
 export default async function BonusBetsPage() {
   const user = await requireAuth();
@@ -14,130 +14,105 @@ export default async function BonusBetsPage() {
     getUserLeagues(user.id),
   ]);
 
-  // Scope the claim check to THIS specific bonus pick — not any bonus bet this week.
+  // Scope the claim check to THIS specific bonus pick, not any bonus bet this week.
   // Without this, a prior pick's claim (same week, different bonusBetId) would
   // incorrectly mark the new pick as already claimed.
-  const userClaim = activePick
-    ? await getUserClaimForBonusBet(user.id, activePick.id)
-    : null;
+  const userClaim = activePick ? await getUserClaimForBonusBet(user.id, activePick.id) : null;
 
   // Use first league as default context for bonus claim
   const defaultLeagueId = userLeagues[0]?.league.id;
 
   const claimed = !!userClaim;
   const now = new Date();
-  const pastPicks = allPicks.filter(
-    (p) => new Date(p.expiryDate) < now && p.id !== activePick?.id
-  );
+  const pastPicks = allPicks.filter((p) => new Date(p.expiryDate) < now && p.id !== activePick?.id);
 
   const expiry = activePick ? new Date(activePick.expiryDate) : null;
-  const timeLeft = expiry && !claimed
-    ? Math.max(0, Math.round((expiry.getTime() - now.getTime()) / 1000 / 60 / 60))
-    : null;
+  const hoursLeft =
+    expiry && !claimed ? Math.max(0, Math.round((expiry.getTime() - now.getTime()) / 1000 / 60 / 60)) : null;
 
   return (
-    <div className="max-w-3xl mx-auto space-y-8">
-      <div>
-        <h1 className="text-4xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
-          Bonus Picks
-        </h1>
-        <p className="text-dim mt-2">
-          Admin drops a themed event — you pick your angle, set your odds, submit your bet.
-        </p>
-      </div>
+    <div className="mx-auto max-w-3xl space-y-10">
+      <header>
+        <p className="font-mono text-xs text-faint">Separate from your weekly slip</p>
+        <h1 className="mt-2 text-2xl font-medium tracking-tight">Bonus picks</h1>
+      </header>
 
       {activePick ? (
-        <div className="card border border-secondary/40 bg-gradient-to-br from-secondary/5 to-primary/5 space-y-6">
-          {/* Title row */}
-          <div className="flex items-start justify-between flex-wrap gap-3">
-            <div className="flex items-center gap-3">
-              <div className="p-2 rounded-xl bg-secondary/10">
-                <Crown className="text-secondary" size={24} />
-              </div>
-              <div>
-                <div className="flex items-center gap-2 flex-wrap">
-                  <h2 className="text-2xl font-bold text-secondary">{activePick.name}</h2>
-                  {claimed ? (
-                    <span className="text-xs px-2 py-1 rounded-full bg-green-500/10 text-green-400 border border-green-500/20 font-semibold">
-                      ✓ Submitted
-                    </span>
-                  ) : (
-                    <span className="flex items-center gap-1 text-xs px-2 py-1 rounded-full bg-green-500/10 text-green-400 border border-green-500/20 font-semibold animate-pulse">
-                      <Zap size={11} /> Live Now
-                    </span>
-                  )}
-                </div>
-                <p className="text-sm text-dim mt-0.5">{activePick.sport}</p>
-              </div>
+        <section className="card space-y-5" aria-labelledby="active-bonus">
+          <div className="flex items-start justify-between gap-4">
+            <div className="min-w-0">
+              <p className="flex items-center gap-2 font-mono text-xs text-faint">
+                <span className="h-1.5 w-1.5 rounded-full bg-brass" aria-hidden="true" />
+                {claimed ? 'Submitted' : 'Open now'} · {activePick.sport}
+              </p>
+              <h2 id="active-bonus" className="mt-2 text-xl font-medium tracking-tight">
+                {activePick.name}
+              </h2>
+            </div>
+            <div className="shrink-0 text-right">
+              <p className="font-mono text-sm tabular-nums">
+                {hoursLeft === null ? 'In' : hoursLeft <= 0 ? '<1h' : `${hoursLeft}h`}
+              </p>
+              <p className="mt-0.5 text-xs text-faint">{hoursLeft === null ? 'you\u2019re in' : 'left'}</p>
             </div>
           </div>
 
-          {/* Description — the event parameters */}
-          <div className="bg-background/60 rounded-xl p-4">
-            <p className="text-sm text-secondary/80 uppercase tracking-wide font-semibold mb-1">Event Parameters</p>
-            <p className="text-base font-medium">{activePick.description}</p>
-          </div>
+          <p className="border-l-2 border-brass/60 pl-3 text-[15px] leading-relaxed text-soft">{activePick.description}</p>
 
-          {/* Meta row */}
-          <div className="flex flex-wrap gap-4 text-sm text-dim">
-            <div className="flex items-center gap-1.5">
-              <CalendarDays size={14} className="text-faint" />
-              Open until: {formatDateET(activePick.expiryDate, { weekday: 'short', month: 'short', day: 'numeric' })}{' '}
-              @ {formatTimeET(activePick.expiryDate)}
-            </div>
-            {timeLeft !== null && !claimed && (
-              <div className={`flex items-center gap-1.5 ${timeLeft <= 2 ? 'text-amber-400' : ''}`}>
-                <Clock size={14} />
-                {timeLeft <= 0 ? 'Closing soon' : timeLeft === 1 ? '~1 hr left' : `~${timeLeft} hrs left`}
-              </div>
-            )}
-          </div>
-
-          {/* Claim form — user supplies their pick, odds, game time */}
-          <BonusBetClaimButton
-            bonusBetId={activePick.id}
-            sport={activePick.sport}
-            claimed={claimed}
-            claimedBet={userClaim ? {
-              status: userClaim.status as 'PENDING' | 'WON' | 'LOST' | 'VOIDED',
-              description: userClaim.description,
-            } : null}
-            leagueId={defaultLeagueId}
-          />
-        </div>
-      ) : (
-        <div className="card border border-line text-center py-16 space-y-4">
-          <div className="w-16 h-16 rounded-full bg-raised flex items-center justify-center mx-auto">
-            <Crown className="text-ghost" size={28} />
-          </div>
-          <h2 className="text-xl font-bold text-dim">No Active Bonus Pick</h2>
-          <p className="text-faint text-sm max-w-xs mx-auto">
-            Check back soon — when the admin drops one, the green dot on the nav will light up!
+          <p className="font-mono text-xs text-faint">
+            Closes {formatDateET(activePick.expiryDate, { weekday: 'short', month: 'short', day: 'numeric' })},{' '}
+            {formatTimeET(activePick.expiryDate)}
           </p>
-        </div>
+
+          <div className="border-t border-line pt-5">
+            <BonusBetClaimButton
+              bonusBetId={activePick.id}
+              sport={activePick.sport}
+              claimed={claimed}
+              claimedBet={
+                userClaim
+                  ? {
+                      status: userClaim.status as 'PENDING' | 'WON' | 'LOST' | 'VOIDED',
+                      description: userClaim.description,
+                    }
+                  : null
+              }
+              leagueId={defaultLeagueId}
+            />
+          </div>
+        </section>
+      ) : (
+        <section className="flex items-center gap-4 rounded-[14px] border border-dashed border-line-strong px-5 py-6">
+          <Star size={18} strokeWidth={1.5} className="shrink-0 text-faint" />
+          <div>
+            <p className="font-medium">No bonus pick open</p>
+            <p className="mt-0.5 text-sm text-dim">A brass dot appears on Bonus picks in the menu when one drops</p>
+          </div>
+        </section>
       )}
 
-      {/* Past picks */}
       {pastPicks.length > 0 && (
-        <div className="space-y-4">
-          <h2 className="text-xl font-bold text-soft">Past Events</h2>
-          <div className="space-y-3">
-            {pastPicks.slice(0, 8).map((pick) => (
-              <div key={pick.id} className="card flex items-center justify-between gap-4 py-3">
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <p className="font-semibold text-sm">{pick.name}</p>
-                    <span className="text-xs text-faint bg-raised px-2 py-0.5 rounded-full">{pick.sport}</span>
-                  </div>
-                  <p className="text-xs text-dim mt-0.5 truncate">{pick.description}</p>
-                </div>
-                <p className="text-xs text-faint shrink-0">
+        <section aria-labelledby="past-bonus">
+          <h2 id="past-bonus" className="text-sm text-dim">
+            Past events
+          </h2>
+          <ul className="mt-3 divide-y divide-line border-y border-line">
+            {pastPicks.slice(0, 12).map((pick) => (
+              <li key={pick.id} className="grid grid-cols-[3.5rem_minmax(0,1fr)] gap-x-4 py-3 sm:grid-cols-[4rem_minmax(0,1fr)_auto]">
+                <span className="font-mono text-xs leading-5 text-faint tabular-nums">
                   {formatDateET(pick.availableDate, { month: 'short', day: 'numeric' })}
-                </p>
-              </div>
+                </span>
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-medium">{pick.name}</p>
+                  <p className="mt-0.5 line-clamp-2 text-xs text-dim">{pick.description}</p>
+                </div>
+                <span className="col-start-2 mt-1 font-mono text-xs text-faint sm:col-start-auto sm:mt-0 sm:leading-5">
+                  {pick.sport}
+                </span>
+              </li>
             ))}
-          </div>
-        </div>
+          </ul>
+        </section>
       )}
     </div>
   );

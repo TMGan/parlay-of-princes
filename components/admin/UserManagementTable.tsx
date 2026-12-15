@@ -87,28 +87,28 @@ export function UserManagementTable({ users, adminEmail, isSuperAdmin }: UserMan
 
   return (
     <div className="space-y-6">
-      <div className="card p-4">
+      <div>
         <input
           type="text"
-          placeholder="Search by username or email..."
+          placeholder="Search"
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
-          className="w-full px-4 py-2 bg-background border border-line rounded focus:border-primary focus:outline-none"
+          className="input w-full max-w-sm"
         />
       </div>
 
-      <div className="card p-0 overflow-hidden">
+      <div className="overflow-hidden rounded-[14px] border border-line bg-muted">
         <div className="overflow-x-auto">
-          <table className="w-full">
-            <thead className="bg-background-light">
-              <tr className="text-left text-dim text-sm">
-                <th className="px-6 py-4">Username</th>
-                <th className="px-6 py-4">Email</th>
-                <th className="px-6 py-4">Role</th>
-                <th className="px-6 py-4">Points</th>
-                <th className="px-6 py-4">W/L</th>
-                <th className="px-6 py-4">Win Rate</th>
-                <th className="px-6 py-4">Actions</th>
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="border-b border-line text-left text-xs text-faint">
+                <th className="px-4 py-2.5 font-normal">Username</th>
+                <th className="px-4 py-2.5 font-normal">Email</th>
+                <th className="px-4 py-2.5 font-normal">Role</th>
+                <th className="px-4 py-2.5 font-normal">Points</th>
+                <th className="px-4 py-2.5 font-normal">W/L</th>
+                <th className="px-4 py-2.5 font-normal">Hit rate</th>
+                <th className="px-4 py-2.5 font-normal"><span className="sr-only">Actions</span></th>
               </tr>
             </thead>
             <tbody className="divide-y divide-line">
@@ -116,45 +116,36 @@ export function UserManagementTable({ users, adminEmail, isSuperAdmin }: UserMan
                 const isSuperAdminUser = user.email === 'admin@parlayofprinces.com';
 
                 return (
-                  <tr key={user.id} className="hover:bg-background-light transition-colors">
-                    <td className="px-6 py-4">
+                  <tr key={user.id} className="transition-colors hover:bg-raised/50">
+                    <td className="px-4 py-3">
                       <div className="flex items-center space-x-2">
-                        <span className="font-medium">{user.username}</span>
+                        <span>{user.username}</span>
                         {isSuperAdminUser && (
-                          <span className="text-xs bg-primary/20 text-primary px-2 py-1 rounded">
-                            SUPER
-                          </span>
+                          <span className="font-mono text-xs text-faint">super</span>
                         )}
                       </div>
                     </td>
-                    <td className="px-6 py-4 text-sm text-dim">{user.email}</td>
-                    <td className="px-6 py-4">
-                      <span
-                        className={`text-xs px-2 py-1 rounded ${
-                          user.role === 'ADMIN'
-                            ? 'bg-secondary/20 text-secondary'
-                            : 'bg-raised-strong text-soft'
-                        }`}
-                      >
-                        {user.role}
+                    <td className="px-4 py-3 text-dim">{user.email}</td>
+                    <td className="px-4 py-3">
+                      <span className="text-xs text-dim">{user.role === 'ADMIN' ? 'Admin' : 'Player'}</span>
+                    </td>
+                    <td className="px-4 py-3">
+                      <span className="font-mono tabular-nums">{formatPoints(user.totalPoints)}</span>
+                    </td>
+                    <td className="px-4 py-3">
+                      <span className="font-mono tabular-nums text-dim">
+                        {user.betsWon}-{user.betsLost}
                       </span>
                     </td>
-                    <td className="px-6 py-4">
-                      <span className="text-primary font-bold">{formatPoints(user.totalPoints)}</span>
-                    </td>
-                    <td className="px-6 py-4 text-sm">
-                      <span className="text-green-500">{user.betsWon}</span> /{' '}
-                      <span className="text-red-500">{user.betsLost}</span>
-                    </td>
-                    <td className="px-6 py-4 text-sm">{user.winRate}%</td>
-                    <td className="px-6 py-4">
-                      <div className="flex items-center space-x-2">
+                    <td className="px-4 py-3"><span className="font-mono tabular-nums text-dim">{user.winRate}%</span></td>
+                    <td className="px-4 py-3">
+                      <div className="flex items-center justify-end gap-0.5">
                         <button
                           onClick={() => {
                             setSelectedUser(user);
                             setShowDetails(true);
                           }}
-                          className="text-xs px-3 py-1 bg-background border border-line-strong rounded hover:border-primary transition-colors"
+                          className="inline-flex h-7 items-center whitespace-nowrap rounded-md px-2 text-xs text-dim transition-colors hover:bg-raised hover:text-foreground"
                         >
                           Details
                         </button>
@@ -166,9 +157,9 @@ export function UserManagementTable({ users, adminEmail, isSuperAdmin }: UserMan
                                 setSelectedUser(user);
                                 setShowAdjustPoints(true);
                               }}
-                              className="text-xs px-3 py-1 bg-background border border-line-strong rounded hover:border-primary transition-colors"
+                              className="inline-flex h-7 items-center whitespace-nowrap rounded-md px-2 text-xs text-dim transition-colors hover:bg-raised hover:text-foreground"
                             >
-                              Adjust Points
+                              Points
                             </button>
 
                             <button
@@ -176,9 +167,9 @@ export function UserManagementTable({ users, adminEmail, isSuperAdmin }: UserMan
                                 setSelectedUser(user);
                                 setShowResetLink(true);
                               }}
-                              className="text-xs px-3 py-1 bg-background border border-line-strong rounded hover:border-primary transition-colors whitespace-nowrap"
+                              className="inline-flex h-7 items-center whitespace-nowrap rounded-md px-2 text-xs text-dim transition-colors hover:bg-raised hover:text-foreground"
                             >
-                              Reset Password
+                              Reset link
                             </button>
 
                             {(canPromote(user) || canDemote(user)) && (
@@ -187,13 +178,9 @@ export function UserManagementTable({ users, adminEmail, isSuperAdmin }: UserMan
                                 title={user.role === 'ADMIN'
                                   ? 'Remove site admin access (cannot resolve bets or manage picks)'
                                   : 'Grant site admin access (can resolve bets, manage picks & invites)'}
-                                className={`text-xs px-3 py-1 rounded border transition-colors ${
-                                  user.role === 'ADMIN'
-                                    ? 'bg-red-500/10 border-red-500/30 text-red-400 hover:bg-red-500/20'
-                                    : 'bg-secondary/20 border-secondary/50 text-secondary hover:bg-secondary/30'
-                                }`}
+                                className={`inline-flex h-7 items-center whitespace-nowrap rounded-md px-2 text-xs text-dim transition-colors hover:bg-raised hover:text-foreground ${user.role === 'ADMIN' ? 'hover:text-loss' : ''}`}
                               >
-                                {user.role === 'ADMIN' ? 'Remove Admin' : 'Make Site Admin'}
+                                {user.role === 'ADMIN' ? 'Remove admin' : 'Make admin'}
                               </button>
                             )}
                           </>

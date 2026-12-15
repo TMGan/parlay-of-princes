@@ -45,16 +45,16 @@ export function EditBetModal({ bet, onClose }: { bet: Bet; onClose: () => void }
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={onClose} />
-      <div className="relative bg-background-light border border-line rounded-xl shadow-2xl w-full max-w-md p-6 space-y-4">
+      <div className="relative bg-background-light border border-line rounded-xl w-full max-w-md p-6 space-y-4">
         <div className="flex items-center justify-between">
-          <h3 className="text-lg font-bold">Edit Bet</h3>
-          <button onClick={onClose} className="text-dim hover:text-white transition-colors">
+          <h3 className="text-lg font-medium">Edit Bet</h3>
+          <button onClick={onClose} className="text-dim hover:text-foreground transition-colors">
             <X size={20} />
           </button>
         </div>
 
         {error && (
-          <p className="text-sm text-accent bg-accent/10 border border-accent/20 rounded px-3 py-2">
+          <p className="text-sm text-loss bg-loss/10 border border-loss/40/20 rounded px-3 py-2">
             {error}
           </p>
         )}
@@ -68,7 +68,7 @@ export function EditBetModal({ bet, onClose }: { bet: Bet; onClose: () => void }
               rows={3}
               maxLength={500}
               required
-              className="w-full px-4 py-2 bg-background border border-line rounded focus:border-primary focus:outline-none resize-none"
+              className="w-full px-4 py-2 bg-background border border-line rounded focus:border-brass focus:outline-none resize-none"
             />
           </div>
 
@@ -83,7 +83,7 @@ export function EditBetModal({ bet, onClose }: { bet: Bet; onClose: () => void }
                 min={100}
                 max={10000}
                 required
-                className="w-full pl-8 pr-4 py-2 bg-background border border-line rounded focus:border-primary focus:outline-none"
+                className="w-full pl-8 pr-4 py-2 bg-background border border-line rounded focus:border-brass focus:outline-none"
               />
             </div>
           </div>

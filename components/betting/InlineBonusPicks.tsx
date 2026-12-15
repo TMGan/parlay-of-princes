@@ -163,29 +163,29 @@ function BonusPickCard({ pick, leagueId }: { pick: ActiveBonusPick; leagueId: st
 
   if (form.done) {
     return (
-      <div className="flex items-center gap-2 px-4 py-3 rounded-xl bg-green-500/10 border border-green-500/30 text-green-400 text-sm font-semibold">
+      <div className="flex items-center gap-2 px-4 py-3 rounded-xl bg-win/10 border border-win/40 text-win text-sm font-medium">
         <CheckCircle2 size={15} />
         <span>
-          <span className="text-white">{pick.name}</span> — you&apos;re in! Good luck 🤞
+          <span className="text-foreground">{pick.name}</span>: you&apos;re in
         </span>
       </div>
     );
   }
 
   return (
-    <div className="border border-secondary/30 rounded-2xl overflow-hidden bg-secondary/5">
+    <div className="border border-line rounded-2xl overflow-hidden bg-raised">
       {/* Header row — always visible */}
       <button
         type="button"
         onClick={() => set({ open: !form.open })}
-        className="w-full flex items-center justify-between gap-3 px-4 py-3 hover:bg-secondary/10 transition-colors"
+        className="w-full flex items-center justify-between gap-3 px-4 py-3 hover:bg-raised transition-colors"
       >
         <div className="flex items-center gap-2 min-w-0">
-          <Crown size={14} className="text-secondary shrink-0" />
-          <span className="text-sm font-semibold text-secondary truncate">{pick.name}</span>
+          <Crown size={14} className="text-dim shrink-0" />
+          <span className="text-sm font-medium text-dim truncate">{pick.name}</span>
           <span className="text-xs text-faint shrink-0">{pick.sport}</span>
           {hoursLeft <= 3 && (
-            <span className="text-xs text-amber-400 shrink-0">⚠ {hoursLeft}h left</span>
+            <span className="text-xs text-dim shrink-0">{hoursLeft}h left</span>
           )}
         </div>
         {form.open ? <ChevronUp size={14} className="text-dim shrink-0" /> : <ChevronDown size={14} className="text-dim shrink-0" />}
@@ -193,7 +193,7 @@ function BonusPickCard({ pick, leagueId }: { pick: ActiveBonusPick; leagueId: st
 
       {/* Expandable claim form */}
       {form.open && (
-        <div className="px-4 pb-4 space-y-3 border-t border-secondary/20">
+        <div className="px-4 pb-4 space-y-3 border-t border-line">
           <p className="text-xs text-dim pt-3">{pick.description}</p>
 
           {/* Screenshot upload */}
@@ -212,7 +212,7 @@ function BonusPickCard({ pick, leagueId }: { pick: ActiveBonusPick; leagueId: st
               type="button"
               onClick={() => fileInputRef.current?.click()}
               disabled={form.isParsingSlip}
-              className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl border border-dashed border-secondary/40 text-xs text-secondary hover:bg-secondary/5 transition-colors disabled:opacity-50"
+              className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl border border-dashed border-line text-xs text-dim hover:bg-raised transition-colors disabled:opacity-50"
             >
               {form.isParsingSlip ? (
                 <><Loader2 size={13} className="animate-spin" /> Reading slip…</>
@@ -221,13 +221,13 @@ function BonusPickCard({ pick, leagueId }: { pick: ActiveBonusPick; leagueId: st
               )}
             </button>
             {form.slipError && (
-              <p className="text-xs text-red-400 mt-1 flex items-center gap-1">
+              <p className="text-xs text-loss mt-1 flex items-center gap-1">
                 <X size={11} /> {form.slipError}
               </p>
             )}
             {form.slipSuccess && !form.slipError && (
-              <p className="text-xs text-green-400 mt-1 text-center">
-                ✓ Slip read — review fields below and adjust if needed
+              <p className="text-xs text-win mt-1 text-center">
+                Slip read. Check the fields below
               </p>
             )}
             {!form.slipError && !form.slipSuccess && !form.isParsingSlip && (
@@ -235,7 +235,7 @@ function BonusPickCard({ pick, leagueId }: { pick: ActiveBonusPick; leagueId: st
             )}
           </div>
 
-          {form.error && <p className="text-xs text-red-400">{form.error}</p>}
+          {form.error && <p className="text-xs text-loss">{form.error}</p>}
 
           <div>
             <label className="block text-xs font-medium text-dim mb-1">Your specific pick *</label>
@@ -245,7 +245,7 @@ function BonusPickCard({ pick, leagueId }: { pick: ActiveBonusPick; leagueId: st
               onChange={(e) => set({ description: e.target.value })}
               placeholder="e.g. Aaron Judge to hit a home run"
               maxLength={300}
-              className="w-full px-3 py-2 bg-background border border-line-strong rounded-xl text-sm focus:border-secondary focus:outline-none"
+              className="w-full px-3 py-2 bg-background border border-line-strong rounded-xl text-sm focus:border-brass focus:outline-none"
             />
           </div>
 
@@ -261,7 +261,7 @@ function BonusPickCard({ pick, leagueId }: { pick: ActiveBonusPick; leagueId: st
                   placeholder="300"
                   min={100}
                   max={10000}
-                  className="w-full pl-7 pr-3 py-2 bg-background border border-line-strong rounded-xl text-sm focus:border-secondary focus:outline-none"
+                  className="w-full pl-7 pr-3 py-2 bg-background border border-line-strong rounded-xl text-sm focus:border-brass focus:outline-none"
                 />
               </div>
             </div>
@@ -271,7 +271,7 @@ function BonusPickCard({ pick, leagueId }: { pick: ActiveBonusPick; leagueId: st
                 type="date"
                 value={form.gameDate}
                 onChange={(e) => set({ gameDate: e.target.value })}
-                className="w-full px-3 py-2 bg-background border border-line-strong rounded-xl text-sm focus:border-secondary focus:outline-none"
+                className="w-full px-3 py-2 bg-background border border-line-strong rounded-xl text-sm focus:border-brass focus:outline-none"
               />
             </div>
           </div>
@@ -282,7 +282,7 @@ function BonusPickCard({ pick, leagueId }: { pick: ActiveBonusPick; leagueId: st
               type="time"
               value={form.gameTime}
               onChange={(e) => set({ gameTime: e.target.value })}
-              className="w-full px-3 py-2 bg-background border border-line-strong rounded-xl text-sm focus:border-secondary focus:outline-none"
+              className="w-full px-3 py-2 bg-background border border-line-strong rounded-xl text-sm focus:border-brass focus:outline-none"
             />
           </div>
 
@@ -290,10 +290,10 @@ function BonusPickCard({ pick, leagueId }: { pick: ActiveBonusPick; leagueId: st
             type="button"
             onClick={() => void handleSubmit()}
             disabled={form.submitting}
-            className="w-full py-2 rounded-xl bg-secondary text-background text-sm font-semibold hover:bg-secondary/90 transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
+            className="btn-primary h-10 w-full gap-2 disabled:opacity-50"
           >
             {form.submitting && <Loader2 size={14} className="animate-spin" />}
-            {form.submitting ? 'Submitting…' : '🎯 Submit My Pick'}
+            {form.submitting ? 'Submitting…' : 'Submit pick'}
           </button>
         </div>
       )}
@@ -306,7 +306,7 @@ export function InlineBonusPicks({ picks, leagueId }: Props) {
 
   return (
     <div className="space-y-2">
-      <p className="text-xs font-semibold text-secondary uppercase tracking-wide flex items-center gap-1.5">
+      <p className="text-xs font-medium text-dim flex items-center gap-1.5">
         <Crown size={12} />
         {picks.length === 1 ? 'Bonus Pick Available' : `${picks.length} Bonus Picks Available`}
       </p>

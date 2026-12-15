@@ -13,10 +13,10 @@ export default async function AdminLeaguesPage() {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-4xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
-          All Leagues
+        <h1 className="text-2xl font-medium tracking-tight">
+          All leagues
         </h1>
-        <p className="text-dim mt-2">Super Admin • Site-wide league management</p>
+        <p className="mt-1.5 text-sm text-dim">Every league on the site</p>
       </div>
 
       <AllLeaguesView />

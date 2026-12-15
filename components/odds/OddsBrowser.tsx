@@ -46,13 +46,13 @@ export function OddsBrowser({ userId }: OddsBrowserProps) {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap gap-2">
+      <div className="-mx-1 flex gap-1 overflow-x-auto px-1 pb-1">
         {sports.map((sport) => (
           <button
             key={sport.key}
             onClick={() => setSelectedSport(sport.key)}
-            className={`px-3 py-1.5 rounded-lg text-sm font-semibold transition-colors ${
-              selectedSport === sport.key ? "bg-primary text-white" : "bg-background-light text-dim hover:text-white"
+            className={`shrink-0 rounded-lg px-3 py-1.5 text-sm transition-colors ${
+              selectedSport === sport.key ? "bg-raised-strong text-foreground" : "text-dim hover:bg-raised hover:text-foreground"
             }`}
           >
             {sport.label}
@@ -61,30 +61,27 @@ export function OddsBrowser({ userId }: OddsBrowserProps) {
       </div>
 
       {error && (
-        <div className="card bg-accent/10 border-accent">
-          <p className="text-accent">{error}</p>
+        <div className="rounded-lg border border-loss/40 px-4 py-3">
+          <p className="text-sm text-loss">{error}</p>
         </div>
       )}
 
       {isLoading && (
         <div className="flex items-center justify-center py-12">
-          <Loader2 className="animate-spin text-primary" size={48} />
+          <Loader2 className="animate-spin text-faint" size={20} />
         </div>
       )}
 
       {!isLoading && !error && (
         <>
           {events.length === 0 ? (
-            <div className="card text-center py-12">
-              <h3 className="text-xl font-semibold mb-2">No Games Available</h3>
-              <p className="text-dim">Check back later for upcoming games and odds.</p>
-            </div>
+            <p className="rounded-[14px] border border-dashed border-line-strong px-5 py-6 text-sm text-dim">No upcoming games with odds for this sport</p>
           ) : (
-            <div className="grid grid-cols-1 gap-6">
+            <ul className="divide-y divide-line overflow-hidden rounded-[14px] border border-line bg-muted">
               {events.map((event) => (
                 <EventCard key={event.id} event={event} sport={selectedSport} userId={userId} />
               ))}
-            </div>
+            </ul>
           )}
         </>
       )}

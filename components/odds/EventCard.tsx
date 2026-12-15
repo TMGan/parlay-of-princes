@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { formatOdds, formatDateTimeET } from '@/lib/utils/format';
-import { ChevronDown, ChevronUp, Loader2 } from 'lucide-react';
+import { ChevronDown, Loader2 } from 'lucide-react';
 import { PlaceBetFromOdds } from './PlaceBetFromOdds';
 import { API_SPORTS } from '@/lib/constants/sports';
 
@@ -254,139 +254,105 @@ export function EventCard({ event, sport, userId }: EventCardProps) {
   const propGroups = groupProps(playerProps);
   const activeGroup = propGroups.find((g) => g.marketKey === activeMarket) ?? propGroups[0] ?? null;
 
+  const spreadLabel = (team: string, o: Outcome) => `${team} ${(o.point ?? 0) > 0 ? '+' : ''}${o.point ?? 0}`;
+  const quickPicks = [
+    awaySpread && { label: spreadLabel(awayTeam, awaySpread), short: `${(awaySpread.point ?? 0) > 0 ? '+' : ''}${awaySpread.point ?? 0}`, price: awaySpread.price, kind: 'Spread' },
+    homeSpread && { label: spreadLabel(homeTeam, homeSpread), short: `${(homeSpread.point ?? 0) > 0 ? '+' : ''}${homeSpread.point ?? 0}`, price: homeSpread.price, kind: 'Spread' },
+    overTotal && { label: `Over ${overTotal.point ?? 0}`, short: `O ${overTotal.point ?? 0}`, price: overTotal.price, kind: 'Total' },
+    underTotal && { label: `Under ${underTotal.point ?? 0}`, short: `U ${underTotal.point ?? 0}`, price: underTotal.price, kind: 'Total' },
+  ].filter(Boolean) as { label: string; short: string; price: number; kind: string }[];
+
+  const timeLabel = formatDateTimeET(startTime);
+
   return (
-    <div className="card">
-      {/* Event Header */}
-      <div className="flex items-center justify-between mb-4">
-        <div className="flex-1">
-          <div className="flex items-center space-x-2 mb-2">
-            <span className="text-sm font-semibold text-secondary px-2 py-1 bg-secondary/10 rounded-full">
-              {sportLabel}
+    <li>
+      <button
+        type="button"
+        onClick={() => setIsExpanded(!isExpanded)}
+        aria-expanded={isExpanded}
+        className="grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 px-4 py-3.5 text-left transition-colors hover:bg-raised/50 sm:grid-cols-[9rem_minmax(0,1fr)_auto] sm:px-5"
+      >
+        <span className="col-span-2 font-mono text-xs text-faint tabular-nums sm:col-span-1">{timeLabel}</span>
+        <span className="mt-1 min-w-0 sm:mt-0">
+          <span className="block truncate text-[15px] font-medium">{awayTeam}</span>
+          <span className="block truncate text-[15px] text-dim">
+            <span className="text-faint">at </span>
+            {homeTeam}
+          </span>
+        </span>
+        <span className="flex items-center gap-3 self-end sm:self-center">
+          {showSpreadPreview && positiveOddsCount > 0 && !isExpanded && (
+            <span className="hidden font-mono text-xs text-faint tabular-nums md:inline">
+              {positiveOddsCount} plus-money line{positiveOddsCount === 1 ? '' : 's'}
             </span>
-            <span className="text-sm text-dim">
-              {formatDateTimeET(startTime)}
-            </span>
-          </div>
-          <h3 className="text-xl font-bold">{awayTeam} @ {homeTeam}</h3>
-          {bookmaker && <p className="text-sm text-dim mt-1">Odds from {bookmaker.title}</p>}
-        </div>
-        <button
-          onClick={() => setIsExpanded(!isExpanded)}
-          className="p-2 hover:bg-background rounded-xl transition-colors"
-        >
-          {isExpanded ? <ChevronUp size={24} /> : <ChevronDown size={24} />}
-        </button>
-      </div>
-
-      {/* Quick preview — only for sports with meaningful spread/totals */}
-      {!isExpanded && showSpreadPreview && positiveOddsCount > 0 && (
-        <div className="grid grid-cols-2 gap-4">
-          {homeSpread && (
-            <div className="bg-background p-3 rounded-xl">
-              <p className="text-xs text-dim mb-1">Home Spread</p>
-              <p className="font-semibold">{homeTeam} {(homeSpread.point ?? 0) > 0 ? '+' : ''}{homeSpread.point ?? 0}</p>
-              <p className="text-sm text-primary">{formatOdds(homeSpread.price)}</p>
-            </div>
           )}
-          {overTotal && (
-            <div className="bg-background p-3 rounded-xl">
-              <p className="text-xs text-dim mb-1">Total</p>
-              <p className="font-semibold">Over {overTotal.point}</p>
-              <p className="text-sm text-primary">{formatOdds(overTotal.price)}</p>
-            </div>
-          )}
-        </div>
-      )}
+          <ChevronDown
+            size={16}
+            strokeWidth={1.5}
+            className={`text-faint transition-transform duration-200 ${isExpanded ? 'rotate-180' : ''}`}
+          />
+        </span>
+      </button>
 
-      {/* Expanded */}
       {isExpanded && (
-        <div className="space-y-6 mt-6">
-          {/* Spreads */}
-          {(homeSpread || awaySpread) && (
+        <div className="space-y-5 border-t border-line bg-background-light/40 px-4 py-5 sm:px-5">
+          {quickPicks.length > 0 && (
             <div>
-              <h4 className="text-xs font-semibold text-faint uppercase tracking-wide mb-3">Spreads</h4>
-              <div className="grid grid-cols-2 gap-3">
-                {homeSpread && (
+              <p className="text-xs text-faint">Game lines</p>
+              <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
+                {quickPicks.map((q) => (
                   <button
-                    onClick={() => handleSelectProp(`${homeTeam} ${(homeSpread.point ?? 0) > 0 ? '+' : ''}${homeSpread.point ?? 0}`, homeSpread.price)}
-                    className="bg-background p-4 rounded-xl hover:border-primary border border-line transition-colors text-left"
+                    key={q.label}
+                    type="button"
+                    onClick={() => handleSelectProp(q.label, q.price)}
+                    className="flex items-baseline justify-between gap-2 rounded-lg border border-line px-3 py-2.5 text-left transition-colors hover:border-line-hover hover:bg-raised"
                   >
-                    <p className="font-semibold mb-1 text-sm">{homeTeam} {(homeSpread.point ?? 0) > 0 ? '+' : ''}{homeSpread.point ?? 0}</p>
-                    <p className="text-lg text-primary font-bold">{formatOdds(homeSpread.price)}</p>
+                    <span className="min-w-0 truncate text-sm">{q.label}</span>
+                    <span className="shrink-0 font-mono text-sm tabular-nums">{formatOdds(q.price)}</span>
                   </button>
-                )}
-                {awaySpread && (
-                  <button
-                    onClick={() => handleSelectProp(`${awayTeam} ${(awaySpread.point ?? 0) > 0 ? '+' : ''}${awaySpread.point ?? 0}`, awaySpread.price)}
-                    className="bg-background p-4 rounded-xl hover:border-primary border border-line transition-colors text-left"
-                  >
-                    <p className="font-semibold mb-1 text-sm">{awayTeam} {(awaySpread.point ?? 0) > 0 ? '+' : ''}{awaySpread.point ?? 0}</p>
-                    <p className="text-lg text-primary font-bold">{formatOdds(awaySpread.price)}</p>
-                  </button>
-                )}
+                ))}
               </div>
+              {bookmaker && <p className="mt-2 font-mono text-[11px] text-faint">{bookmaker.title}</p>}
             </div>
           )}
 
-          {/* Totals */}
-          {(overTotal || underTotal) && (
-            <div>
-              <h4 className="text-xs font-semibold text-faint uppercase tracking-wide mb-3">Totals</h4>
-              <div className="grid grid-cols-2 gap-3">
-                {overTotal && (
-                  <button
-                    onClick={() => handleSelectProp(`Over ${overTotal.point}`, overTotal.price)}
-                    className="bg-background p-4 rounded-xl hover:border-primary border border-line transition-colors text-left"
-                  >
-                    <p className="font-semibold mb-1 text-sm">Over {overTotal.point ?? 0}</p>
-                    <p className="text-lg text-primary font-bold">{formatOdds(overTotal.price)}</p>
-                  </button>
-                )}
-                {underTotal && (
-                  <button
-                    onClick={() => handleSelectProp(`Under ${underTotal.point}`, underTotal.price)}
-                    className="bg-background p-4 rounded-xl hover:border-primary border border-line transition-colors text-left"
-                  >
-                    <p className="font-semibold mb-1 text-sm">Under {underTotal.point ?? 0}</p>
-                    <p className="text-lg text-primary font-bold">{formatOdds(underTotal.price)}</p>
-                  </button>
-                )}
-              </div>
-            </div>
-          )}
-
-          {/* Player Props Button */}
           <div>
             <button
+              type="button"
               onClick={fetchPlayerProps}
               disabled={isLoadingProps}
-              className="w-full btn-secondary py-3 flex items-center justify-center space-x-2"
+              className="flex items-center gap-1.5 text-sm text-dim transition-colors hover:text-foreground"
             >
               {isLoadingProps ? (
-                <><Loader2 className="animate-spin" size={20} /><span>Loading Player Props…</span></>
+                <>
+                  <Loader2 className="animate-spin" size={14} />
+                  Loading player props
+                </>
               ) : (
-                <><span>{showPlayerProps ? 'Hide' : 'View'} Player Props</span>{showPlayerProps ? <ChevronUp size={20} /> : <ChevronDown size={20} />}</>
+                <>
+                  {showPlayerProps ? 'Hide player props' : 'Player props'}
+                  <ChevronDown size={14} strokeWidth={1.5} className={showPlayerProps ? 'rotate-180' : ''} />
+                </>
               )}
             </button>
           </div>
 
-          {/* ── Player Props — grouped by category ── */}
           {showPlayerProps && !isLoadingProps && (
-            <div className="space-y-4">
+            <div className="space-y-3">
               {playerProps.length === 0 ? (
-                <p className="text-dim text-center py-4">No player props available for this game yet</p>
+                <p className="text-sm text-dim">No player props for this game yet</p>
               ) : (
                 <>
-                  {/* Category tabs */}
-                  <div className="flex gap-2 flex-wrap">
+                  <div className="-mx-1 flex gap-1 overflow-x-auto px-1 pb-1">
                     {propGroups.map((g) => (
                       <button
                         key={g.marketKey}
+                        type="button"
                         onClick={() => setActiveMarket(g.marketKey)}
-                        className={`px-3 py-1.5 rounded-full text-sm font-medium transition-all border ${
+                        className={`shrink-0 rounded-lg px-3 py-1.5 text-sm transition-colors ${
                           activeMarket === g.marketKey
-                            ? 'bg-primary/20 border-primary text-primary'
-                            : 'border-line-strong text-dim hover:text-white hover:border-line-hover'
+                            ? 'bg-raised-strong text-foreground'
+                            : 'text-dim hover:bg-raised hover:text-foreground'
                         }`}
                       >
                         {marketLabel(g.marketKey)}
@@ -394,44 +360,37 @@ export function EventCard({ event, sport, userId }: EventCardProps) {
                     ))}
                   </div>
 
-                  {/* Active category table */}
                   {activeGroup && (
-                    <div className="overflow-x-auto rounded-xl border border-line">
+                    <div className="overflow-x-auto rounded-lg border border-line">
                       <table className="w-full text-sm">
                         <thead>
-                          <tr className="border-b border-line bg-background-light">
-                            <th className="text-left px-4 py-2.5 font-semibold text-dim min-w-[140px]">
-                              Player
-                            </th>
+                          <tr className="border-b border-line">
+                            <th className="min-w-[140px] px-3 py-2 text-left text-xs font-normal text-faint">Player</th>
                             {activeGroup.cols.map((c) => (
-                              <th key={c} className="px-4 py-2.5 font-semibold text-dim text-right whitespace-nowrap">
+                              <th key={c} className="whitespace-nowrap px-3 py-2 text-right text-xs font-normal text-faint">
                                 {activeGroup.colLabels[c]}
                               </th>
                             ))}
                           </tr>
                         </thead>
-                        <tbody>
-                          {activeGroup.playerOrder.map((player, idx) => (
-                            <tr
-                              key={player}
-                              className={`border-b border-line last:border-0 ${idx % 2 === 0 ? '' : 'bg-background-light/30'}`}
-                            >
-                              <td className="px-4 py-3 font-medium text-soft whitespace-nowrap">
-                                {player}
-                              </td>
+                        <tbody className="divide-y divide-line">
+                          {activeGroup.playerOrder.map((player) => (
+                            <tr key={player}>
+                              <td className="whitespace-nowrap px-3 py-2">{player}</td>
                               {activeGroup.cols.map((c) => {
                                 const prop = activeGroup.rows[player]?.[c];
                                 return (
-                                  <td key={c} className="px-4 py-3 text-right">
+                                  <td key={c} className="px-2 py-1.5 text-right">
                                     {prop ? (
                                       <button
+                                        type="button"
                                         onClick={() => handleSelectProp(prop.description, prop.odds)}
-                                        className="px-3 py-1 rounded-full bg-primary/10 border border-primary/30 text-primary font-bold hover:bg-primary/25 transition-colors text-sm"
+                                        className="rounded-md px-2.5 py-1 font-mono text-sm tabular-nums transition-colors hover:bg-raised-strong"
                                       >
                                         {formatOdds(prop.odds)}
                                       </button>
                                     ) : (
-                                      <span className="text-ghost">—</span>
+                                      <span className="px-2.5 font-mono text-ghost">-</span>
                                     )}
                                   </td>
                                 );
@@ -449,7 +408,6 @@ export function EventCard({ event, sport, userId }: EventCardProps) {
         </div>
       )}
 
-      {/* Place Bet Modal */}
       {selectedProp && (
         <PlaceBetFromOdds
           userId={userId}
@@ -460,6 +418,6 @@ export function EventCard({ event, sport, userId }: EventCardProps) {
           onClose={() => setSelectedProp(null)}
         />
       )}
-    </div>
+    </li>
   );
 }

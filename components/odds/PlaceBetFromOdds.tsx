@@ -4,6 +4,7 @@ import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
 import { X } from "lucide-react"
 import { formatOdds, formatDateTimeET } from "@/lib/utils/format"
+import { PadlockMark } from '@/components/ui/PadlockMark';
 
 interface PlaceBetFromOddsProps {
   userId: string
@@ -98,7 +99,7 @@ export function PlaceBetFromOdds({ sport, description, odds, gameStartTime, onCl
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
       <div className="card max-w-md w-full">
         <div className="flex items-center justify-between mb-4">
-          <h3 className="text-xl font-bold">Place Bet</h3>
+          <h3 className="text-xl font-medium">Place Bet</h3>
           <button onClick={onClose} className="p-2 hover:bg-background rounded transition-colors">
             <X size={20} />
           </button>
@@ -106,7 +107,7 @@ export function PlaceBetFromOdds({ sport, description, odds, gameStartTime, onCl
 
         <form onSubmit={handleSubmit} className="space-y-4">
           {error && (
-            <div className="bg-accent/10 border border-accent text-accent px-4 py-3 rounded text-sm">
+            <div className="bg-loss/10 border border-loss/40 text-loss px-4 py-3 rounded text-sm">
               {error}
             </div>
           )}
@@ -114,19 +115,19 @@ export function PlaceBetFromOdds({ sport, description, odds, gameStartTime, onCl
           <div className="bg-background p-4 rounded space-y-2">
             <div className="flex justify-between">
               <span className="text-dim">Sport</span>
-              <span className="font-semibold">{sport}</span>
+              <span className="font-medium">{sport}</span>
             </div>
             <div className="flex justify-between">
               <span className="text-dim">Bet</span>
-              <span className="font-semibold text-right max-w-[60%]">{description}</span>
+              <span className="font-medium text-right max-w-[60%]">{description}</span>
             </div>
             <div className="flex justify-between">
               <span className="text-dim">Odds</span>
-              <span className="font-semibold text-primary">{formatOdds(odds)}</span>
+              <span className="font-medium text-foreground">{formatOdds(odds)}</span>
             </div>
             <div className="flex justify-between">
               <span className="text-dim">Game Time</span>
-              <span className="font-semibold text-sm">{formatDateTimeET(gameStartTime)}</span>
+              <span className="font-medium text-sm">{formatDateTimeET(gameStartTime)}</span>
             </div>
           </div>
 
@@ -140,13 +141,13 @@ export function PlaceBetFromOdds({ sport, description, odds, gameStartTime, onCl
               className="w-4 h-4"
             />
             <label htmlFor="kingLockOdds" className="text-sm">
-              Make this my 👑 <span className="font-bold text-primary">King Lock</span> (2x points)
+              <span className="inline-flex items-center gap-1.5"><PadlockMark size={14} className="text-brass" /> King Lock <span className="font-mono text-xs text-faint">2x</span></span>
             </label>
           </div>
 
           {/* Bonus Pick — only shown if there's an active unclaimed bonus bet */}
           {activeBonusBet && (
-            <div className="flex items-start space-x-2 p-3 rounded-xl border border-secondary/30 bg-secondary/5">
+            <div className="flex items-start space-x-2 p-3 rounded-xl border border-line bg-raised">
               <input
                 type="checkbox"
                 id="bonusBetOdds"
@@ -155,15 +156,15 @@ export function PlaceBetFromOdds({ sport, description, odds, gameStartTime, onCl
                 className="w-4 h-4 mt-0.5"
               />
               <label htmlFor="bonusBetOdds" className="text-sm cursor-pointer">
-                Use as 🎯 <span className="font-bold text-secondary">Bonus Pick</span>
+                Use as a bonus pick
                 <span className="block text-xs text-dim mt-0.5">{activeBonusBet.name}</span>
               </label>
             </div>
           )}
 
-          <div className="bg-primary/10 border border-primary p-4 rounded">
+          <div className="bg-raised border border-line-hover p-4 rounded">
             <p className="text-sm text-dim mb-1">Potential Points</p>
-            <p className="text-2xl font-bold text-primary">+{effectivePoints} pts</p>
+            <p className="text-2xl font-medium text-foreground">+{effectivePoints} pts</p>
             {isKingLock && <p className="text-xs text-dim mt-1">King Lock 2× multiplier applied</p>}
           </div>
 

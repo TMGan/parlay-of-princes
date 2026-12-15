@@ -2,11 +2,13 @@ import { notFound, redirect } from 'next/navigation';
 import { requireAdmin } from '@/lib/auth/session';
 import { isSuperAdmin } from '@/lib/auth/permissions';
 import { prisma } from '@/lib/db/client';
-import { getLeagueLeaderboard } from '@/lib/db/league-queries';
+import { getStandingsRows } from '@/lib/leagues/standings';
+import { StandingsTable } from '@/components/leagues/StandingsTable';
+import { LeagueWeeklyPicks } from '@/components/leagues/LeagueWeeklyPicks';
 import { formatPoints, getWeekNumber } from '@/lib/utils/format';
 import { Avatar } from '@/components/ui/Avatar';
 import Link from 'next/link';
-import { ArrowLeft, Crown, Users } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 
 export default async function AdminLeagueDetailPage({
   params,
@@ -19,7 +21,7 @@ export default async function AdminLeagueDetailPage({
   const { leagueId } = await params;
   const currentWeek = getWeekNumber(new Date());
 
-  const [league, leaderboard] = await Promise.all([
+  const [league, standings] = await Promise.all([
     prisma.league.findUnique({
       where: { id: leagueId },
       include: {
@@ -42,7 +44,7 @@ export default async function AdminLeagueDetailPage({
         },
       },
     }),
-    getLeagueLeaderboard(leagueId),
+    getStandingsRows(leagueId, currentWeek),
   ]);
 
   if (!league) notFound();
@@ -51,136 +53,53 @@ export default async function AdminLeagueDetailPage({
   const memberIds = league.members.map((m) => m.userId);
   const weeklyBets = await prisma.bet.findMany({
     where: { userId: { in: memberIds }, weekNumber: currentWeek },
-    include: { user: { select: { username: true } } },
+    include: { user: { select: { id: true, username: true } } },
     orderBy: [{ user: { username: 'asc' } }, { createdAt: 'asc' }],
   });
 
-  // Group bets by user
-  const betsByUser: Record<string, typeof weeklyBets> = {};
-  for (const bet of weeklyBets) {
-    const key = bet.user.username;
-    if (!betsByUser[key]) betsByUser[key] = [];
-    betsByUser[key].push(bet);
-  }
 
   return (
-    <div className="space-y-8">
-      {/* Back */}
-      <Link href="/admin/leagues" className="inline-flex items-center gap-1.5 text-sm text-dim hover:text-white">
-        <ArrowLeft size={14} /> All Leagues
-      </Link>
-
-      {/* Header */}
-      <div className="card border border-primary/20 space-y-2">
-        <div className="flex items-start justify-between flex-wrap gap-4">
-          <div>
-            <h1 className="text-3xl font-bold">{league.name}</h1>
-            {league.description && (
-              <p className="text-dim mt-1">{league.description}</p>
-            )}
-            <div className="flex items-center gap-4 mt-2 text-sm text-faint">
-              <span>Created by <span className="text-soft">{league.creator.username}</span></span>
-              <span>•</span>
-              <span className="flex items-center gap-1"><Users size={13} /> {league.members.length}/{league.maxMembers} members</span>
-              <span>•</span>
-              <code className="bg-background px-2 py-0.5 rounded font-mono text-xs text-soft">{league.joinCode}</code>
-              <span className={`text-xs px-2 py-0.5 rounded-full ${league.isPublic ? 'bg-green-500/10 text-green-400' : 'bg-raised-strong text-soft'}`}>
-                {league.isPublic ? 'Public' : 'Private'}
-              </span>
-            </div>
-          </div>
-        </div>
+    <div className="space-y-10">
+      <div>
+        <Link href="/admin/leagues" className="inline-flex items-center gap-1 text-xs text-dim transition-colors hover:text-foreground">
+          <ArrowLeft size={14} strokeWidth={1.5} /> All leagues
+        </Link>
+        <header className="mt-4">
+          <p className="font-mono text-xs text-faint">
+            {league.isPublic ? 'Public' : 'Private'} · {league.members.length} of {league.maxMembers} seats · run by{' '}
+            {league.creator.username} · code {league.joinCode}
+          </p>
+          <h1 className="mt-2 text-2xl font-medium tracking-tight">{league.name}</h1>
+          {league.description && <p className="mt-1.5 text-sm text-dim">{league.description}</p>}
+        </header>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* League leaderboard */}
-        <div className="card space-y-4">
-          <h2 className="text-lg font-bold flex items-center gap-2">
-            <Crown size={18} className="text-secondary" /> League Leaderboard
-          </h2>
-          {leaderboard.length === 0 ? (
-            <p className="text-faint text-sm py-4 text-center">No bets placed yet.</p>
-          ) : (
-            <div className="space-y-2">
-              {leaderboard.map((entry, i) => {
-                const rank = i + 1;
-                return (
-                  <div key={entry.userId} className="flex items-center gap-3 p-2 rounded-lg hover:bg-background transition-colors">
-                    <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold shrink-0 ${
-                      rank === 1 ? 'bg-yellow-500/20 text-yellow-500' :
-                      rank === 2 ? 'bg-dim/20 text-dim' :
-                      rank === 3 ? 'bg-amber-700/20 text-amber-700' :
-                      'bg-background text-faint'
-                    }`}>
-                      {rank === 1 ? '👑' : rank}
-                    </div>
-                    <Avatar username={entry.username} size="sm" />
-                    <div className="flex-1 min-w-0">
-                      <Link href={`/players/${entry.username}`} className="font-medium text-sm hover:underline">
-                        {entry.username}
-                      </Link>
-                    </div>
-                    <div className="text-right shrink-0">
-                      <p className="text-primary font-bold text-sm">{formatPoints(entry.totalPoints)}</p>
-                      <p className="text-xs text-faint">{entry.betsWon}W / {entry.betsLost}L · {entry.winRate}%</p>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-        </div>
+      <section aria-labelledby="admin-week-picks">
+        <h2 id="admin-week-picks" className="mb-3 text-sm text-dim">
+          Week {currentWeek} picks
+        </h2>
+        <LeagueWeeklyPicks bets={weeklyBets} currentUserId={admin.id} />
+      </section>
 
-        {/* Week's picks */}
-        <div className="card space-y-4">
-          <h2 className="text-lg font-bold">Week {currentWeek} Picks</h2>
-          {Object.keys(betsByUser).length === 0 ? (
-            <p className="text-faint text-sm py-4 text-center">No bets placed this week yet.</p>
-          ) : (
-            <div className="space-y-4 max-h-96 overflow-y-auto pr-1">
-              {Object.entries(betsByUser).map(([username, bets]) => (
-                <div key={username}>
-                  <p className="text-sm font-semibold text-soft mb-1.5 flex items-center gap-1.5">
-                    <Avatar username={username} size="sm" />
-                    {username}
-                    <span className="text-xs text-faint font-normal">{bets.length} bet{bets.length !== 1 ? 's' : ''}</span>
-                  </p>
-                  <div className="space-y-1 pl-8">
-                    {bets.map((bet) => (
-                      <div key={bet.id} className="text-xs flex items-start gap-2 p-2 rounded bg-background">
-                        <span className={`shrink-0 px-1.5 py-0.5 rounded font-bold ${
-                          bet.status === 'WON' ? 'bg-green-500/10 text-green-400' :
-                          bet.status === 'LOST' ? 'bg-red-500/10 text-red-400' :
-                          'bg-raised-strong text-soft'
-                        }`}>
-                          {bet.status === 'PENDING' ? 'PEND' : bet.status}
-                        </span>
-                        <span className="flex-1 truncate text-soft">{bet.description}</span>
-                        <span className="text-primary shrink-0 font-semibold">+{bet.oddsLocked}</span>
-                        {bet.isKingLock && <span title="King Lock">👑</span>}
-                        {bet.isBonusBet && <span title="Bonus">⭐</span>}
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-      </div>
+      <section aria-labelledby="admin-standings">
+        <h2 id="admin-standings" className="mb-3 text-sm text-dim">
+          Standings
+        </h2>
+        <StandingsTable rows={standings.rows} meId={admin.id} formWeeks={standings.formWeeks} />
+      </section>
 
       {/* All members */}
-      <div className="card space-y-4">
-        <h2 className="text-lg font-bold">Members ({league.members.length})</h2>
+      <section className="space-y-3">
+        <h2 className="text-sm text-dim">Members <span className="font-mono text-xs text-faint">{league.members.length}</span></h2>
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="text-left text-dim text-xs border-b border-line">
-                <th className="pb-3 pr-4">Player</th>
-                <th className="pb-3 pr-4">Email</th>
-                <th className="pb-3 pr-4 text-right">League Pts</th>
-                <th className="pb-3 pr-4 text-right">Global Pts</th>
-                <th className="pb-3 text-center">W / L</th>
+              <tr className="border-b border-line text-left text-xs text-faint">
+                <th className="pb-2 pr-4 font-normal">Player</th>
+                <th className="pb-2 pr-4 font-normal">Email</th>
+                <th className="pb-2 pr-4 font-normal text-right">League Pts</th>
+                <th className="pb-2 pr-4 font-normal text-right">Global Pts</th>
+                <th className="pb-2 text-center font-normal">W / L</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-line/50">
@@ -189,32 +108,30 @@ export default async function AdminLeagueDetailPage({
                   <td className="py-3 pr-4">
                     <div className="flex items-center gap-2">
                       <Avatar username={m.user.username} size="sm" />
-                      <Link href={`/players/${m.user.username}`} className="font-medium hover:underline">
+                      <Link href={`/players/${m.user.username}`} className="hover:underline">
                         {m.user.username}
                       </Link>
                       {m.role === 'ADMIN' && (
-                        <span className="text-xs bg-secondary/20 text-secondary px-1.5 py-0.5 rounded">Admin</span>
+                        <span className="font-mono text-xs text-faint">admin</span>
                       )}
                     </div>
                   </td>
                   <td className="py-3 pr-4 text-dim">{m.user.email}</td>
-                  <td className="py-3 pr-4 text-right font-bold text-primary">
+                  <td className="py-3 pr-4 text-right font-mono tabular-nums">
                     {formatPoints(m.leaguePoints)}
                   </td>
-                  <td className="py-3 pr-4 text-right text-soft">
+                  <td className="py-3 pr-4 text-right font-mono tabular-nums text-dim">
                     {formatPoints(m.user.totalPoints)}
                   </td>
-                  <td className="py-3 text-center">
-                    <span className="text-green-500">{m.leagueBetsWon}</span>
-                    {' / '}
-                    <span className="text-red-500">{m.leagueBetsLost}</span>
+                  <td className="py-3 text-center font-mono tabular-nums text-dim">
+                    {m.leagueBetsWon}-{m.leagueBetsLost}
                   </td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
-      </div>
+      </section>
     </div>
   );
 }

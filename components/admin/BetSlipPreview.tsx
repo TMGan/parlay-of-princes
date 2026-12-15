@@ -22,10 +22,10 @@ export function BetSlipPreview({ imageDataUrl, username }: BetSlipPreviewProps) 
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-blue-500/10 border border-blue-500/30 text-blue-400 text-xs font-medium hover:bg-blue-500/20 transition-colors"
+        className="inline-flex h-6 items-center gap-1.5 rounded-md border border-line-strong px-2 text-xs text-dim transition-colors hover:text-foreground"
         title="View bet slip screenshot"
       >
-        <ImageIcon size={12} />
+        <ImageIcon size={12} strokeWidth={1.5} />
         Slip
       </button>
 
@@ -35,17 +35,17 @@ export function BetSlipPreview({ imageDataUrl, username }: BetSlipPreviewProps) 
           onClick={() => setOpen(false)}
         >
           <div
-            className="relative max-w-2xl w-full rounded-2xl overflow-hidden shadow-2xl"
+            className="relative max-w-2xl w-full rounded-2xl overflow-hidden"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between px-4 py-3 bg-background-light border-b border-line">
               <p className="text-sm font-medium text-soft">
-                Bet slip uploaded by <span className="text-white">@{username}</span>
+                Bet slip uploaded by <span className="text-foreground">@{username}</span>
               </p>
               <button
                 type="button"
                 onClick={() => setOpen(false)}
-                className="text-dim hover:text-white transition-colors p-1"
+                className="text-dim hover:text-foreground transition-colors p-1"
                 aria-label="Close"
               >
                 <X size={18} />

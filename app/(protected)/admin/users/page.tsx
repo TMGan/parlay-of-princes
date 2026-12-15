@@ -11,11 +11,11 @@ export default async function ManageUsersPage() {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-4xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
-          Manage Users
+        <h1 className="text-2xl font-medium tracking-tight">
+          Players
         </h1>
-        <p className="text-dim mt-2">
-          {adminIsSuperAdmin ? 'Super Admin' : 'Admin'} • {users.length} total users
+        <p className="mt-1.5 text-sm text-dim">
+          {users.length} accounts{adminIsSuperAdmin ? ' · super admin' : ''}
         </p>
       </div>
 

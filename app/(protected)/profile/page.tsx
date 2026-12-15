@@ -1,11 +1,11 @@
-import { getCurrentUser } from "@/lib/auth/session";
-import { getUserById, getAllUserBets, getUserLeagues } from "@/lib/db/queries";
-import { formatPoints, formatDateET } from "@/lib/utils/format";
-import { ProfileEditForm } from "@/components/profile/ProfileEditForm";
-import { PhoneSmsForm } from "@/components/profile/PhoneSmsForm";
-import { BetHistory } from "@/components/profile/BetHistory";
-import { AvatarUpload } from "@/components/profile/AvatarUpload";
-import { TrendingUp, Trophy, Flame } from "lucide-react";
+import { getCurrentUser } from '@/lib/auth/session';
+import { getUserById, getAllUserBets, getUserLeagues } from '@/lib/db/queries';
+import { formatPoints, formatDateET, formatOdds } from '@/lib/utils/format';
+import { ProfileEditForm } from '@/components/profile/ProfileEditForm';
+import { PhoneSmsForm } from '@/components/profile/PhoneSmsForm';
+import { BetHistory } from '@/components/profile/BetHistory';
+import { AvatarUpload } from '@/components/profile/AvatarUpload';
+import { ResultStrip } from '@/components/players/ResultStrip';
 
 export default async function ProfilePage() {
   const currentUser = await getCurrentUser();
@@ -19,124 +19,75 @@ export default async function ProfilePage() {
 
   if (!user) return <div>User not found</div>;
 
+  const settled = allBets.filter((b) => b.status === 'WON' || b.status === 'LOST');
+
   return (
-    <div className="space-y-8">
-      {/* Header */}
-      <div className="flex items-start gap-6 flex-wrap">
-        <AvatarUpload username={user.username} currentAvatarUrl={user.avatarUrl ?? null} />
-        <div className="pt-1">
-          <h1 className="text-3xl font-bold">{user.username}</h1>
-          <p className="text-dim text-sm mt-1">{user.email}</p>
-          <p className="text-faint text-xs mt-0.5">
-            {user.role === 'ADMIN' ? '👑 Admin' : 'Member'} · Joined {formatDateET(user.createdAt)}
+    <div className="mx-auto max-w-4xl space-y-10">
+      <header className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+        <div className="min-w-0">
+          <h1 className="truncate text-2xl font-medium tracking-tight">{user.username}</h1>
+          <p className="mt-0.5 truncate font-mono text-xs text-faint">
+            {user.email} · since {formatDateET(user.createdAt, { month: 'short', year: 'numeric' })}
+            {user.role === 'ADMIN' && ' · admin'}
           </p>
         </div>
-      </div>
+        <AvatarUpload username={user.username} currentAvatarUrl={user.avatarUrl ?? null} />
+      </header>
 
-      {/* Per-league stats */}
-      {userLeagues.length > 0 ? (
-        <div className="card space-y-4">
-          <h2 className="text-xl font-bold">League Stats</h2>
-          <div className="space-y-3">
-            {userLeagues.map((membership) => {
-              const total = membership.leagueBetsWon + membership.leagueBetsLost;
-              const winRate = total > 0 ? Math.round((membership.leagueBetsWon / total) * 100) : 0;
+      <section aria-labelledby="my-leagues">
+        <h2 id="my-leagues" className="mb-3 text-sm text-dim">
+          By league
+        </h2>
+        {userLeagues.length === 0 ? (
+          <p className="text-sm text-faint">Join a league to see your numbers here</p>
+        ) : (
+          <ul className="divide-y divide-line border-y border-line">
+            {userLeagues.map((m) => {
+              const n = m.leagueBetsWon + m.leagueBetsLost;
+              const figures = [
+                { label: 'Points', value: formatPoints(m.leaguePoints), strong: true },
+                { label: 'Record', value: `${m.leagueBetsWon}-${m.leagueBetsLost}` },
+                { label: 'Hit rate', value: n > 0 ? `${Math.round((m.leagueBetsWon / n) * 100)}%` : '-' },
+                { label: 'Best hit', value: m.leagueBiggestHit > 0 ? formatOdds(m.leagueBiggestHit) : '-', brass: m.leagueBiggestHit > 0 },
+              ];
               return (
-                <div
-                  key={membership.league.id}
-                  className="bg-background rounded-xl p-4 border border-line"
-                >
-                  <p className="text-sm font-semibold text-soft mb-3">{membership.league.name}</p>
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-                    <div className="flex items-center gap-2">
-                      <div className="p-2 rounded-lg bg-primary/10">
-                        <TrendingUp className="text-primary" size={16} />
+                <li key={m.league.id} className="py-4 md:grid md:grid-cols-[minmax(0,1fr)_auto] md:items-center md:gap-8">
+                  <p className="truncate text-sm">{m.league.name}</p>
+                  <dl className="mt-3 grid grid-cols-4 gap-3 md:mt-0 md:gap-8">
+                    {figures.map((f) => (
+                      <div key={f.label} className="md:text-right">
+                        <dt className="text-[11px] text-faint">{f.label}</dt>
+                        <dd
+                          className={`mt-1 font-mono tabular-nums ${f.strong ? 'text-base font-medium' : 'text-sm text-dim'} ${f.brass ? 'text-brass' : ''}`}
+                        >
+                          {f.value}
+                        </dd>
                       </div>
-                      <div>
-                        <p className="text-xs text-dim">Points</p>
-                        <p className="font-bold text-primary">{formatPoints(membership.leaguePoints)}</p>
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <div className="p-2 rounded-lg bg-green-500/10">
-                        <Trophy className="text-green-500" size={16} />
-                      </div>
-                      <div>
-                        <p className="text-xs text-dim">W / L</p>
-                        <p className="font-bold">
-                          <span className="text-green-500">{membership.leagueBetsWon}</span>
-                          <span className="text-faint mx-1">/</span>
-                          <span className="text-red-500">{membership.leagueBetsLost}</span>
-                        </p>
-                      </div>
-                    </div>
-                    <div>
-                      <p className="text-xs text-dim mb-1">Win Rate</p>
-                      <div className="flex items-center gap-2">
-                        <div className="flex-1 h-1.5 bg-raised rounded-full overflow-hidden">
-                          <div
-                            className="h-full bg-gradient-to-r from-green-500 to-primary rounded-full"
-                            style={{ width: `${winRate}%` }}
-                          />
-                        </div>
-                        <span className="text-xs font-semibold w-8 text-right">{winRate}%</span>
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <div className="p-2 rounded-lg bg-amber-400/10">
-                        <Flame className="text-amber-400" size={16} />
-                      </div>
-                      <div>
-                        <p className="text-xs text-dim">Best Hit</p>
-                        <p className="font-bold text-amber-400">
-                          {membership.leagueBiggestHit > 0 ? `+${membership.leagueBiggestHit}` : '—'}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                </div>
+                    ))}
+                  </dl>
+                </li>
               );
             })}
-          </div>
-        </div>
-      ) : (
-        <div className="card text-center py-8 text-dim">
-          <p>Join a league to see your stats here.</p>
-        </div>
-      )}
+          </ul>
+        )}
+      </section>
 
-      {/* Settings + Account Info */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="space-y-4">
+      <section aria-labelledby="my-form">
+        <h2 id="my-form" className="mb-3 text-sm text-dim">
+          Last {Math.min(settled.length, 30)} picks
+        </h2>
+        <ResultStrip bets={settled.slice(0, 30)} />
+      </section>
+
+      <section aria-labelledby="settings">
+        <h2 id="settings" className="mb-3 text-sm text-dim">
+          Settings
+        </h2>
+        <div className="max-w-xl divide-y divide-line overflow-hidden rounded-[14px] border border-line bg-muted">
           <ProfileEditForm currentUsername={user.username} />
-          <PhoneSmsForm
-            currentPhone={user.phoneNumber ?? null}
-            currentOptIn={user.smsOptIn}
-          />
+          <PhoneSmsForm currentPhone={user.phoneNumber ?? null} currentOptIn={user.smsOptIn} />
         </div>
-
-        <div className="card space-y-3">
-          <h2 className="text-xl font-bold">Account Info</h2>
-          <div className="space-y-3 text-sm">
-            {[
-              { label: 'Username', value: `@${user.username}` },
-              { label: 'Email', value: user.email },
-              { label: 'Role', value: user.role === 'ADMIN' ? '👑 Admin' : 'Member' },
-              { label: 'Member since', value: formatDateET(user.createdAt) },
-              { label: 'Total bets placed', value: allBets.length },
-              { label: 'Leagues', value: userLeagues.length },
-            ].map(({ label, value }) => (
-              <div
-                key={label}
-                className="flex justify-between items-center border-b border-line pb-2 last:border-0 last:pb-0"
-              >
-                <span className="text-dim">{label}</span>
-                <span className="font-medium">{value}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
+      </section>
 
       <BetHistory bets={allBets} />
     </div>

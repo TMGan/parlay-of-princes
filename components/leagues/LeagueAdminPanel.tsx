@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { formatDistanceToNow } from 'date-fns';
-import { UserCheck, UserX, Clock } from 'lucide-react';
+import { UserCheck, UserX } from 'lucide-react';
 
 interface PendingRequest {
   id: string;
@@ -79,63 +79,57 @@ export function LeagueAdminPanel({ leagueId }: LeagueAdminPanelProps) {
     }
   };
 
+  // Nothing to do, nothing to show
+  if (isLoading || (requests.length === 0 && !error)) return null;
+
   return (
-    <div className="card space-y-4">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <Clock size={18} className="text-secondary" />
-          <h2 className="text-lg font-bold">Pending Join Requests</h2>
-          {requests.length > 0 && (
-            <span className="text-xs bg-secondary/20 text-secondary px-2 py-0.5 rounded-full font-medium">
-              {requests.length}
-            </span>
-          )}
-        </div>
-      </div>
+    <section aria-labelledby="join-requests" className="rounded-[14px] border border-brass/40 px-4 py-3">
+      <h2 id="join-requests" className="flex items-center gap-2 text-sm font-medium">
+        <span className="h-1.5 w-1.5 rounded-full bg-brass" aria-hidden="true" />
+        {requests.length} {requests.length === 1 ? 'person wants' : 'people want'} to join
+      </h2>
 
       {error && (
-        <p className="text-sm text-accent" role="alert">{error}</p>
+        <p className="mt-2 text-sm text-loss" role="alert">
+          {error}
+        </p>
       )}
 
-      {isLoading ? (
-        <p className="text-sm text-dim py-4 text-center">Loading...</p>
-      ) : requests.length === 0 ? (
-        <p className="text-sm text-dim py-4 text-center">No pending requests</p>
-      ) : (
-        <ul className="divide-y divide-line">
-          {requests.map((req) => {
-            const isActing = actionInProgress === req.user.id;
-            return (
-              <li key={req.id} className="flex items-center justify-between py-4 gap-4">
-                <div className="min-w-0">
-                  <p className="font-medium truncate">{req.user.username}</p>
-                  <p className="text-xs text-dim mt-0.5">
-                    Requested {formatDistanceToNow(new Date(req.joinedAt), { addSuffix: true })}
-                  </p>
-                </div>
-                <div className="flex items-center gap-2 shrink-0">
-                  <button
-                    onClick={() => handleApprove(req.user.id)}
-                    disabled={isActing}
-                    className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-green-500/20 text-green-500 hover:bg-green-500/30 rounded transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                  >
-                    <UserCheck size={14} />
-                    Approve
-                  </button>
-                  <button
-                    onClick={() => handleDeny(req.user.id)}
-                    disabled={isActing}
-                    className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-red-500/20 text-red-500 hover:bg-red-500/30 rounded transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                  >
-                    <UserX size={14} />
-                    Deny
-                  </button>
-                </div>
-              </li>
-            );
-          })}
-        </ul>
-      )}
-    </div>
+      <ul className="mt-2 divide-y divide-line">
+        {requests.map((req) => {
+          const isActing = actionInProgress === req.user.id;
+          return (
+            <li key={req.id} className="flex items-center justify-between gap-4 py-2.5">
+              <div className="min-w-0">
+                <p className="truncate text-sm">{req.user.username}</p>
+                <p className="font-mono text-xs text-faint">
+                  {formatDistanceToNow(new Date(req.joinedAt), { addSuffix: true })}
+                </p>
+              </div>
+              <div className="flex shrink-0 items-center gap-1">
+                <button
+                  type="button"
+                  onClick={() => handleDeny(req.user.id)}
+                  disabled={isActing}
+                  className="inline-flex h-8 items-center gap-1.5 rounded-lg px-3 text-sm text-dim transition-colors hover:text-foreground disabled:opacity-50"
+                >
+                  <UserX size={14} strokeWidth={1.5} />
+                  Deny
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleApprove(req.user.id)}
+                  disabled={isActing}
+                  className="btn-primary h-8 gap-1.5 px-3 text-sm disabled:opacity-50"
+                >
+                  <UserCheck size={14} strokeWidth={1.5} />
+                  Approve
+                </button>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
   );
 }

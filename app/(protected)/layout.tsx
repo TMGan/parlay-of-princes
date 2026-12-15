@@ -20,7 +20,7 @@ async function ProtectedLayout({ children }: { children: React.ReactNode }) {
   ]);
 
   const signOutAction = async () => {
-    "use server";
+"use server";
     await signOut({ redirectTo: "/login" });
   };
 

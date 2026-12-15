@@ -62,13 +62,13 @@ export function ResetPasswordForm({ token }: { token: string }) {
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
       {error && (
-        <div role="alert" className="bg-accent/10 border border-accent text-accent px-4 py-3 rounded-xl text-sm">
+        <div role="alert" className="bg-loss/10 border border-loss/40 text-loss px-4 py-3 rounded-xl text-sm">
           {error}
         </div>
       )}
 
       <div>
-        <label htmlFor="password" className="block text-sm font-medium mb-2">
+        <label htmlFor="password" className="mb-1.5 block text-sm text-dim">
           New password
         </label>
         <PasswordInput
@@ -77,32 +77,32 @@ export function ResetPasswordForm({ token }: { token: string }) {
           autoComplete="new-password"
           aria-describedby="password-rules"
         />
-        {errors.password && <p className="mt-1 text-sm text-accent">{errors.password.message}</p>}
+        {errors.password && <p className="mt-1 text-sm text-loss">{errors.password.message}</p>}
         <p id="password-rules" className="mt-1.5 text-sm text-dim">
-          At least 8 characters, with an uppercase letter, a lowercase letter, and a number.
+          At least 8 characters, with an letter, a lowercase letter, and a number.
         </p>
       </div>
 
       <div>
-        <label htmlFor="confirmPassword" className="block text-sm font-medium mb-2">
+        <label htmlFor="confirmPassword" className="mb-1.5 block text-sm text-dim">
           Confirm new password
         </label>
         <PasswordInput {...register("confirmPassword")} id="confirmPassword" autoComplete="new-password" />
         {errors.confirmPassword && (
-          <p className="mt-1 text-sm text-accent">{errors.confirmPassword.message}</p>
+          <p className="mt-1 text-sm text-loss">{errors.confirmPassword.message}</p>
         )}
       </div>
 
       <button
         type="submit"
         disabled={isLoading}
-        className="btn-primary w-full disabled:opacity-50 disabled:cursor-not-allowed"
+        className="btn-primary h-11 w-full disabled:opacity-50 disabled:cursor-not-allowed"
       >
-        {isLoading ? "Saving..." : "Save New Password"}
+        {isLoading ? "Saving" : "Save new password"}
       </button>
 
       <p className="text-center text-sm text-dim">
-        <Link href="/login" className="text-secondary hover:text-secondary-light">
+        <Link href="/login" className="text-foreground underline-offset-4 hover:underline">
           Back to sign in
         </Link>
       </p>

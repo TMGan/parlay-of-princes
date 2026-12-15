@@ -28,22 +28,22 @@ export default async function AdminInvitesPage() {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-4xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
-          Invite Codes
+        <h1 className="text-2xl font-medium tracking-tight">
+          Invite codes
         </h1>
-        <p className="text-dim mt-2">Create and manage invite codes for new users</p>
+        <p className="mt-1.5 text-sm text-dim">Codes new players use to create an account</p>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Create New Invite Code */}
-        <div className="card lg:col-span-1">
-          <h2 className="text-xl font-bold mb-4">Create New Code</h2>
+        <div className="lg:col-span-1">
+          <h2 className="mb-3 text-sm text-dim">New code</h2>
           <InviteCodeForm />
         </div>
 
         {/* Invite Codes List */}
-        <div className="card lg:col-span-2">
-          <h2 className="text-xl font-bold mb-4">All Invite Codes</h2>
+        <div className="overflow-hidden rounded-[14px] border border-line bg-muted lg:col-span-2">
+          <h2 className="sr-only">All invite codes</h2>
           <InviteCodeList codes={inviteCodesWithUser} />
         </div>
       </div>

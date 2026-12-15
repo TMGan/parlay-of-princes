@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ChevronDown, Loader2 } from 'lucide-react';
+import { X } from 'lucide-react';
 
 interface UserLeague {
   id: string;
@@ -182,26 +183,26 @@ export function PointAdjustmentModal({ user, onClose }: Props) {
 
   return (
     <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4">
-      <div className="bg-background-light border border-line rounded-2xl max-w-md w-full shadow-2xl max-h-[90vh] overflow-y-auto">
+      <div className="bg-background-light border border-line rounded-2xl max-w-md w-full max-h-[90vh] overflow-y-auto">
 
         {/* Header */}
         <div className="border-b border-line px-6 py-4 flex items-center justify-between sticky top-0 bg-background-light z-10">
-          <h2 className="text-xl font-bold">Admin Adjustments</h2>
-          <button onClick={onClose} className="text-dim hover:text-white transition-colors text-lg">✕</button>
+          <h2 className="text-xl font-medium">Admin Adjustments</h2>
+          <button onClick={onClose} aria-label="Close" className="text-dim hover:text-foreground transition-colors"><X size={16} strokeWidth={1.5} /></button>
         </div>
 
         <div className="p-6 space-y-6">
           {error && (
-            <div className="bg-accent/10 border border-accent text-accent px-4 py-3 rounded-xl text-sm">{error}</div>
+            <div className="bg-loss/10 border border-loss/40 text-loss px-4 py-3 rounded-xl text-sm">{error}</div>
           )}
           {successMsg && (
-            <div className="bg-green-500/10 border border-green-500 text-green-400 px-4 py-3 rounded-xl text-sm">{successMsg}</div>
+            <div className="bg-win/10 border border-win/40 text-win px-4 py-3 rounded-xl text-sm">{successMsg}</div>
           )}
 
           {/* User label */}
           <div>
             <p className="text-sm text-dim mb-0.5">Adjusting for:</p>
-            <p className="text-lg font-bold">@{user.username}</p>
+            <p className="text-lg font-medium">@{user.username}</p>
           </div>
 
           {/* League selector (shared between both forms) */}
@@ -217,12 +218,12 @@ export function PointAdjustmentModal({ user, onClose }: Props) {
               <select
                 value={leagueId}
                 onChange={(e) => setLeagueId(e.target.value)}
-                className="w-full px-4 py-2 bg-background border border-line rounded-xl focus:border-primary focus:outline-none text-sm"
+                className="w-full px-4 py-2 bg-background border border-line rounded-xl focus:border-brass focus:outline-none text-sm"
               >
                 <option value="">Select a league…</option>
                 {leagues.map((l) => (
                   <option key={l.id} value={l.id}>
-                    {l.name} — {l.leaguePoints} pts
+                    {l.name} · {l.leaguePoints} pts
                   </option>
                 ))}
               </select>
@@ -230,18 +231,18 @@ export function PointAdjustmentModal({ user, onClose }: Props) {
             {selectedLeague && (
               <p className="text-xs text-faint mt-1">
                 Points:{' '}
-                <span className="text-primary font-semibold">{selectedLeague.leaguePoints}</span>
+                <span className="text-foreground font-medium">{selectedLeague.leaguePoints}</span>
                 {' · '}Wins:{' '}
-                <span className="text-green-400 font-semibold">{selectedLeague.leagueBetsWon}</span>
+                <span className="text-win font-medium">{selectedLeague.leagueBetsWon}</span>
                 {' · '}Best hit:{' '}
-                <span className="text-yellow-400 font-semibold">{selectedLeague.leagueBiggestHit}</span>
+                <span className="text-dim font-medium">{selectedLeague.leagueBiggestHit}</span>
               </p>
             )}
           </div>
 
           {/* ── Section 1: Point Adjustment ─────────────────────────────── */}
           <form onSubmit={handleSubmitPoints} className="space-y-4 pt-2 border-t border-line">
-            <h3 className="text-sm font-semibold text-soft uppercase tracking-wide">Point Adjustment</h3>
+            <h3 className="text-sm font-medium text-soft">Point Adjustment</h3>
 
             <div>
               <label className="block text-sm font-medium mb-2">Amount *</label>
@@ -250,7 +251,7 @@ export function PointAdjustmentModal({ user, onClose }: Props) {
                 value={amount}
                 onChange={(e) => setAmount(e.target.value)}
                 placeholder="e.g. 100 or -50"
-                className="w-full px-4 py-2 bg-background border border-line rounded-xl focus:border-primary focus:outline-none"
+                className="w-full px-4 py-2 bg-background border border-line rounded-xl focus:border-brass focus:outline-none"
               />
               <p className="text-xs text-faint mt-1">Positive to add, negative to subtract</p>
             </div>
@@ -263,7 +264,7 @@ export function PointAdjustmentModal({ user, onClose }: Props) {
                 placeholder="e.g. Corrected incorrect bet resolution"
                 rows={2}
                 maxLength={200}
-                className="w-full px-4 py-2 bg-background border border-line rounded-xl focus:border-primary focus:outline-none resize-none text-sm"
+                className="w-full px-4 py-2 bg-background border border-line rounded-xl focus:border-brass focus:outline-none resize-none text-sm"
               />
               <p className="text-xs text-faint mt-1">{reason.length}/200</p>
             </div>
@@ -285,7 +286,7 @@ export function PointAdjustmentModal({ user, onClose }: Props) {
             <button
               type="button"
               onClick={() => setShowStatOverrides((v) => !v)}
-              className="flex items-center justify-between w-full text-sm font-semibold text-soft uppercase tracking-wide hover:text-white transition-colors"
+              className="flex items-center justify-between w-full text-sm font-medium text-soft hover:text-foreground transition-colors"
             >
               <span>Stat Overrides</span>
               <ChevronDown
@@ -302,7 +303,7 @@ export function PointAdjustmentModal({ user, onClose }: Props) {
 
                 {/* League-level overrides */}
                 <div className="space-y-3">
-                  <p className="text-xs font-medium text-dim uppercase tracking-wide">League Stats</p>
+                  <p className="text-xs font-medium text-dim">League Stats</p>
 
                   <div>
                     <label className="block text-sm font-medium mb-1">
@@ -314,7 +315,7 @@ export function PointAdjustmentModal({ user, onClose }: Props) {
                       value={leagueBetsWonOffset}
                       onChange={(e) => setLeagueBetsWonOffset(e.target.value)}
                       placeholder="0"
-                      className="w-full px-4 py-2 bg-background border border-line rounded-xl focus:border-primary focus:outline-none text-sm"
+                      className="w-full px-4 py-2 bg-background border border-line rounded-xl focus:border-brass focus:outline-none text-sm"
                     />
                     <p className="text-xs text-faint mt-1">e.g. 1 to add a win, -1 to remove one</p>
                   </div>
@@ -334,7 +335,7 @@ export function PointAdjustmentModal({ user, onClose }: Props) {
                       }}
                       placeholder={clearLeagueBiggestHit ? 'Will be cleared' : 'e.g. 500'}
                       disabled={clearLeagueBiggestHit}
-                      className="w-full px-4 py-2 bg-background border border-line rounded-xl focus:border-primary focus:outline-none text-sm disabled:opacity-40"
+                      className="w-full px-4 py-2 bg-background border border-line rounded-xl focus:border-brass focus:outline-none text-sm disabled:opacity-40"
                     />
                     <label className="flex items-center gap-2 mt-1.5 cursor-pointer">
                       <input
@@ -353,7 +354,7 @@ export function PointAdjustmentModal({ user, onClose }: Props) {
 
                 {/* Global user-level overrides */}
                 <div className="space-y-3 pt-3 border-t border-line/60">
-                  <p className="text-xs font-medium text-dim uppercase tracking-wide">Global Stats</p>
+                  <p className="text-xs font-medium text-dim">Global Stats</p>
 
                   <div>
                     <label className="block text-sm font-medium mb-1">
@@ -364,7 +365,7 @@ export function PointAdjustmentModal({ user, onClose }: Props) {
                       value={betsWonOffset}
                       onChange={(e) => setBetsWonOffset(e.target.value)}
                       placeholder="0"
-                      className="w-full px-4 py-2 bg-background border border-line rounded-xl focus:border-primary focus:outline-none text-sm"
+                      className="w-full px-4 py-2 bg-background border border-line rounded-xl focus:border-brass focus:outline-none text-sm"
                     />
                   </div>
 
@@ -382,7 +383,7 @@ export function PointAdjustmentModal({ user, onClose }: Props) {
                       }}
                       placeholder={clearBiggestHit ? 'Will be cleared' : 'e.g. 500'}
                       disabled={clearBiggestHit}
-                      className="w-full px-4 py-2 bg-background border border-line rounded-xl focus:border-primary focus:outline-none text-sm disabled:opacity-40"
+                      className="w-full px-4 py-2 bg-background border border-line rounded-xl focus:border-brass focus:outline-none text-sm disabled:opacity-40"
                     />
                     <label className="flex items-center gap-2 mt-1.5 cursor-pointer">
                       <input
@@ -418,7 +419,7 @@ export function PointAdjustmentModal({ user, onClose }: Props) {
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 text-dim hover:text-white transition-colors text-sm"
+              className="px-4 py-2 text-dim hover:text-foreground transition-colors text-sm"
             >
               Close
             </button>

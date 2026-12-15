@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from 'react';
 import { formatOdds, formatDateET } from '@/lib/utils/format';
-import { Loader2 } from 'lucide-react';
+import { Loader2, X } from 'lucide-react';
+import { KingLockBadge } from '@/components/ui/Badge';
 
 interface User {
   id: string;
@@ -47,12 +48,13 @@ export function UserDetailsModal({ user, onClose }: { user: User; onClose: () =>
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
       <div className="bg-background-light border border-line rounded-lg max-w-4xl w-full max-h-[80vh] overflow-y-auto">
         <div className="sticky top-0 bg-background-light border-b border-line px-6 py-4 flex items-center justify-between">
-          <h2 className="text-2xl font-bold">{user.username}&apos;s Details</h2>
+          <h2 className="text-lg font-medium">{user.username}</h2>
           <button
             onClick={onClose}
-            className="text-dim hover:text-white transition-colors"
+            aria-label="Close"
+            className="text-dim transition-colors hover:text-foreground"
           >
-            ✕
+            <X size={16} strokeWidth={1.5} />
           </button>
         </div>
 
@@ -69,11 +71,11 @@ export function UserDetailsModal({ user, onClose }: { user: User; onClose: () =>
           </div>
 
           <div>
-            <h3 className="text-xl font-bold mb-4">Betting History</h3>
+            <h3 className="text-xl font-medium mb-4">Betting History</h3>
 
             {isLoading ? (
               <div className="flex items-center justify-center py-8">
-                <Loader2 className="animate-spin text-primary" size={32} />
+                <Loader2 className="animate-spin text-foreground" size={32} />
               </div>
             ) : bets.length === 0 ? (
               <p className="text-dim text-center py-8">No bets placed yet</p>
@@ -87,10 +89,10 @@ export function UserDetailsModal({ user, onClose }: { user: User; onClose: () =>
                     <div className="flex items-start justify-between">
                       <div className="flex-1">
                         <div className="flex items-center space-x-2 mb-1">
-                          <span className="text-sm font-semibold text-secondary">{bet.sport}</span>
+                          <span className="text-sm font-medium text-dim">{bet.sport}</span>
                           <span className="text-xs text-faint">Week {bet.weekNumber}</span>
                           {bet.isKingLock && (
-                            <span className="text-xs">👑 King Lock</span>
+                            <KingLockBadge compact />
                           )}
                         </div>
                         <p className="text-sm">{bet.description}</p>
@@ -99,16 +101,16 @@ export function UserDetailsModal({ user, onClose }: { user: User; onClose: () =>
                         </p>
                       </div>
                       <div className="text-right">
-                        <p className="text-sm font-bold text-primary">
+                        <p className="text-sm font-medium text-foreground">
                           {formatOdds(bet.oddsAmerican)}
                         </p>
                         <span
                           className={`text-xs px-2 py-1 rounded ${
                             bet.status === 'WON'
-                              ? 'bg-green-500/20 text-green-500'
+                              ? 'bg-win/20 text-win'
                               : bet.status === 'LOST'
-                                ? 'bg-red-500/20 text-red-500'
-                                : 'bg-yellow-500/20 text-yellow-500'
+                                ? 'bg-loss/20 text-loss'
+                                : 'bg-raised text-dim'
                           }`}
                         >
                           {bet.status}

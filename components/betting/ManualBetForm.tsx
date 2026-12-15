@@ -237,13 +237,13 @@ export function ManualBetForm(props: ManualBetFormProps) {
           )}
         </button>
         {slipError && (
-          <p className="text-xs text-red-400 mt-1 flex items-center gap-1">
+          <p className="text-xs text-loss mt-1 flex items-center gap-1">
             <X size={12} /> {slipError}
           </p>
         )}
         {slipSuccess && !slipError && (
-          <p className="text-xs text-green-400 mt-1 text-center">
-            ✓ Slip read — review the fields below and adjust if needed
+          <p className="text-xs text-win mt-1 text-center">
+            Slip read. Check the fields below
           </p>
         )}
         {!slipError && !slipSuccess && !isParsingSlip && (
@@ -252,7 +252,7 @@ export function ManualBetForm(props: ManualBetFormProps) {
       </div>
 
       {error && (
-        <div className="bg-accent/10 border border-accent text-accent px-4 py-3 rounded-xl text-sm">
+        <div className="bg-loss/10 border border-loss/40 text-loss px-4 py-3 rounded-xl text-sm">
           {error}
         </div>
       )}
@@ -336,14 +336,14 @@ export function ManualBetForm(props: ManualBetFormProps) {
             type="date"
             value={gameDate}
             onChange={(e) => setGameDate(e.target.value)}
-            className="px-3 py-2 bg-background border border-line rounded-xl text-sm focus:border-primary focus:outline-none"
+            className="px-3 py-2 bg-background border border-line rounded-xl text-sm focus:border-brass focus:outline-none"
             required
           />
           <input
             type="time"
             value={gameTime}
             onChange={(e) => setGameTime(e.target.value)}
-            className="px-3 py-2 bg-background border border-line rounded-xl text-sm focus:border-primary focus:outline-none"
+            className="px-3 py-2 bg-background border border-line rounded-xl text-sm focus:border-brass focus:outline-none"
             required
           />
         </div>

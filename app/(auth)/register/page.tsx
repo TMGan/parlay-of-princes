@@ -7,6 +7,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { registerSchema, type RegisterInput } from "@/lib/validations/auth";
 import { PasswordInput } from "@/components/ui/PasswordInput";
+import { AuthHeader } from "@/components/ui/AuthHeader";
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -49,41 +50,36 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4">
-      <div className="card w-full max-w-md space-y-8">
-        <div className="text-center">
-          <h1 className="font-heading text-4xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
-            Join the Arena
-          </h1>
-          <p className="mt-2 text-dim">Create your account</p>
-        </div>
+    <div className="flex min-h-screen items-center justify-center px-5 py-12">
+      <div className="w-full max-w-sm space-y-8">
+        <AuthHeader title="Join the league" subtitle="You need an invite code from a league admin" />
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
           {error && (
-            <div role="alert" className="bg-accent/10 border border-accent text-accent px-4 py-3 rounded-xl text-sm">
+            <div role="alert" className="bg-loss/10 border border-loss/40 text-loss px-4 py-3 rounded-xl text-sm">
               {error}
             </div>
           )}
 
           <div>
-            <label htmlFor="inviteCode" className="block text-sm font-medium mb-2">
-              Invite Code
+            <label htmlFor="inviteCode" className="mb-1.5 block text-sm text-dim">
+              Invite code
             </label>
             <input
               {...register("inviteCode")}
               type="text"
               id="inviteCode"
               autoComplete="off"
-              className="input w-full uppercase placeholder:normal-case"
+              className="input w-full placeholder:normal-case"
               placeholder="Enter your invite code"
             />
             {errors.inviteCode && (
-              <p className="mt-1 text-sm text-accent">{errors.inviteCode.message}</p>
+              <p className="mt-1 text-sm text-loss">{errors.inviteCode.message}</p>
             )}
           </div>
 
           <div>
-            <label htmlFor="username" className="block text-sm font-medium mb-2">
+            <label htmlFor="username" className="mb-1.5 block text-sm text-dim">
               Username
             </label>
             <input
@@ -95,12 +91,12 @@ export default function RegisterPage() {
               placeholder="PrinceBetter"
             />
             {errors.username && (
-              <p className="mt-1 text-sm text-accent">{errors.username.message}</p>
+              <p className="mt-1 text-sm text-loss">{errors.username.message}</p>
             )}
           </div>
 
           <div>
-            <label htmlFor="email" className="block text-sm font-medium mb-2">
+            <label htmlFor="email" className="mb-1.5 block text-sm text-dim">
               Email
             </label>
             <input
@@ -111,11 +107,11 @@ export default function RegisterPage() {
               className="input w-full"
               placeholder="you@example.com"
             />
-            {errors.email && <p className="mt-1 text-sm text-accent">{errors.email.message}</p>}
+            {errors.email && <p className="mt-1 text-sm text-loss">{errors.email.message}</p>}
           </div>
 
           <div>
-            <label htmlFor="password" className="block text-sm font-medium mb-2">
+            <label htmlFor="password" className="mb-1.5 block text-sm text-dim">
               Password
             </label>
             <PasswordInput
@@ -125,24 +121,24 @@ export default function RegisterPage() {
               aria-describedby="password-rules"
             />
             {errors.password && (
-              <p className="mt-1 text-sm text-accent">{errors.password.message}</p>
+              <p className="mt-1 text-sm text-loss">{errors.password.message}</p>
             )}
             <p id="password-rules" className="mt-1.5 text-sm text-dim">
-              At least 8 characters, with an uppercase letter, a lowercase letter, and a number.
+              At least 8 characters, with an letter, a lowercase letter, and a number.
             </p>
           </div>
 
           <button
             type="submit"
             disabled={isLoading}
-            className="btn-primary w-full disabled:opacity-50 disabled:cursor-not-allowed"
+            className="btn-primary h-11 w-full disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            {isLoading ? "Creating Account..." : "Create Account"}
+            {isLoading ? "Creating account" : "Create account"}
           </button>
 
           <p className="text-center text-sm text-dim">
             Already have an account?{" "}
-            <Link href="/login" className="text-secondary hover:text-secondary-light">
+            <Link href="/login" className="text-foreground underline-offset-4 hover:underline">
               Sign in
             </Link>
           </p>

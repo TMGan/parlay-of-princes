@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { formatOdds, formatDateTimeET } from '@/lib/utils/format';
+import { KingLockBadge } from '@/components/ui/Badge';
 
 export interface ResolvedBet {
   id: string;
@@ -72,9 +73,9 @@ export function ResolvedBetsList({ bets }: { bets: ResolvedBet[] }) {
           <div className="flex items-start justify-between">
             <div className="flex-1">
               <div className="flex items-center space-x-2 mb-1">
-                <span className="text-sm font-semibold text-secondary">{bet.sport}</span>
+                <span className="text-sm font-medium text-dim">{bet.sport}</span>
                 <span className="text-xs text-faint">Week {bet.weekNumber}</span>
-                {bet.isKingLock && <span className="text-xs">👑 King Lock</span>}
+                {bet.isKingLock && <KingLockBadge compact />}
               </div>
               <p className="text-sm">{bet.description}</p>
               <p className="text-xs text-dim mt-1">
@@ -86,8 +87,8 @@ export function ResolvedBetsList({ bets }: { bets: ResolvedBet[] }) {
               <span
                 className={`text-xs px-2 py-1 rounded ${
                   bet.status === 'WON'
-                    ? 'bg-green-500/20 text-green-500'
-                    : 'bg-red-500/20 text-red-500'
+                    ? 'bg-win/20 text-win'
+                    : 'bg-loss/20 text-loss'
                 }`}
               >
                 {bet.status}
@@ -95,7 +96,7 @@ export function ResolvedBetsList({ bets }: { bets: ResolvedBet[] }) {
               <button
                 onClick={() => handleOverride(bet.id, bet.status)}
                 disabled={isOverriding === bet.id}
-                className="text-xs px-3 py-1 bg-yellow-500/20 border border-yellow-500/50 text-yellow-500 rounded hover:bg-yellow-500/30 transition-colors disabled:opacity-50"
+                className="text-xs px-3 py-1 bg-raised border border-line-strong text-dim rounded hover:bg-raised transition-colors disabled:opacity-50"
               >
                 {isOverriding === bet.id ? 'Changing...' : `Change to ${bet.status === 'WON' ? 'LOST' : 'WON'}`}
               </button>

@@ -6,6 +6,7 @@ import { BulkResolvePanel } from '@/components/admin/BulkResolvePanel';
 import { WeekSelector } from '@/components/admin/WeekSelector';
 import { ResolveUserFilter } from '@/components/admin/ResolveUserFilter';
 import { formatOdds, getWeekNumber, formatDateTimeET } from '@/lib/utils/format';
+import { KingLockBadge, BonusBadge } from '@/components/ui/Badge';
 
 export default async function AdminResolvePage({
   searchParams,
@@ -46,13 +47,13 @@ export default async function AdminResolvePage({
     <div className="space-y-8">
       <div className="flex items-start justify-between flex-wrap gap-4">
         <div>
-          <h1 className="text-4xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
-            Resolve Bets
+          <h1 className="text-2xl font-medium tracking-tight">
+            Resolve picks
           </h1>
-          <p className="text-dim mt-2">
+          <p className="mt-1.5 text-sm text-dim">
             Week {selectedWeek}
-            {selectedUser && <> · <span className="text-primary">@{selectedUser}</span></>}
-            {' '}· {pendingBets.length} pending
+            {selectedUser && <> · <span className="text-foreground">{selectedUser}</span></>}
+            {' '}· {pendingBets.length} open
           </p>
         </div>
         <div className="flex items-center gap-3 flex-wrap">
@@ -62,56 +63,50 @@ export default async function AdminResolvePage({
       </div>
 
       {pendingBets.length === 0 ? (
-        <div className="card text-center py-12">
-          <div className="text-4xl mb-4">✅</div>
-          <h2 className="text-xl font-bold mb-2">All Clear</h2>
-          <p className="text-dim">
+        <div className="rounded-[14px] border border-dashed border-line-strong px-5 py-6">
+          <p className="font-medium">Nothing to settle</p>
+          <p className="mt-0.5 text-sm text-dim">
             {selectedUser
-              ? `No pending bets for @${selectedUser} in week ${selectedWeek}.`
-              : `No pending bets for week ${selectedWeek}.`}
+              ? `No open picks for ${selectedUser} in week ${selectedWeek}`
+              : `No open picks in week ${selectedWeek}`}
           </p>
         </div>
       ) : (
         <div className="space-y-6">
           <BulkResolvePanel bets={pendingBets} />
 
-          <div className="space-y-4">
+          <ul className="divide-y divide-line overflow-hidden rounded-[14px] border border-line bg-muted">
             {pendingBets.map((bet) => (
-              <div key={bet.id} className="card">
+              <li key={bet.id} className="px-4 py-4">
                 <div className="flex items-start justify-between gap-4 flex-wrap">
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 mb-2 flex-wrap">
-                      <span className="text-sm font-semibold text-secondary px-2 py-1 bg-secondary/10 rounded">
-                        {bet.sport}
+                      <span className="font-mono text-xs text-faint">
+                        {bet.sport} · Wk {bet.weekNumber}
                       </span>
-                      <span className="text-sm text-dim">Wk {bet.weekNumber}</span>
                       {bet.isKingLock && (
-                        <span className="text-sm font-semibold text-primary px-2 py-1 bg-primary/10 rounded">
-                          👑 KING LOCK
-                        </span>
+                        <KingLockBadge />
                       )}
                       {bet.isBonusBet && (
-                        <span className="text-sm font-semibold text-amber-400 px-2 py-1 bg-amber-400/10 rounded">
-                          ⭐ BONUS
-                        </span>
+                        <BonusBadge />
                       )}
                     </div>
                     <div className="flex items-center gap-2 mb-1 flex-wrap">
-                      <h3 className="font-semibold">{bet.description}</h3>
+                      <h3 className="text-[15px] font-medium">{bet.description}</h3>
                       {bet.betSlipImage && (
                         <BetSlipPreview imageDataUrl={bet.betSlipImage} username={bet.user.username} />
                       )}
                     </div>
-                    <p className="text-sm text-dim">
-                      @{bet.user.username} · {formatOdds(bet.oddsLocked)} ·{' '}
+                    <p className="font-mono text-xs text-dim">
+                      {bet.user.username} · {formatOdds(bet.oddsLocked)} ·{' '}
                       {formatDateTimeET(bet.gameStartTime)}
                     </p>
                   </div>
                   <BetResolutionForm betId={bet.id} />
                 </div>
-              </div>
+              </li>
             ))}
-          </div>
+          </ul>
         </div>
       )}
     </div>

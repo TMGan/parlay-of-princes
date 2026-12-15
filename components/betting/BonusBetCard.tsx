@@ -22,10 +22,10 @@ interface ActiveBonusBet {
 }
 
 const STATUS_STYLES: Record<BonusBetStatus, string> = {
-  WON: 'text-green-500',
-  LOST: 'text-accent',
+  WON: 'text-win',
+  LOST: 'text-loss',
   VOIDED: 'text-dim',
-  PENDING: 'text-yellow-500',
+  PENDING: 'text-dim',
 };
 
 export function BonusBetCard() {
@@ -71,37 +71,37 @@ export function BonusBetCard() {
   const claimStatus = bonusBet.claimedBet?.status;
 
   return (
-    <div className="card border border-secondary/40 bg-secondary/5 space-y-4 p-6">
+    <div className="card border border-line bg-raised space-y-4 p-6">
       <div className="flex items-center gap-2">
-        <Crown className="text-secondary" size={20} />
-        <h3 className="text-lg font-bold text-secondary">Weekly Bonus Pick</h3>
+        <Crown className="text-dim" size={20} />
+        <h3 className="text-lg font-medium text-dim">Weekly Bonus Pick</h3>
       </div>
 
       <div>
-        <p className="font-semibold">{bonusBet.name}</p>
+        <p className="font-medium">{bonusBet.name}</p>
         <p className="text-sm text-dim mt-1">{bonusBet.description}</p>
       </div>
 
       <div className="flex items-center justify-between text-sm">
         <span className="text-dim">{bonusBet.parameters.sport}</span>
-        <span className="font-bold text-primary">+{bonusBet.parameters.oddsAmerican}</span>
+        <span className="font-medium text-foreground">+{bonusBet.parameters.oddsAmerican}</span>
       </div>
 
       <p className="text-xs text-faint">
         Game: {formatDateTimeET(bonusBet.parameters.gameStartTime)}
       </p>
 
-      {error && <p className="text-sm text-accent">{error}</p>}
+      {error && <p className="text-sm text-loss">{error}</p>}
 
       {bonusBet.claimed && claimStatus ? (
         <div className="flex items-center justify-between text-sm">
           <span className="text-dim">Claimed</span>
-          <span className={`font-bold ${STATUS_STYLES[claimStatus]}`}>
+          <span className={`font-medium ${STATUS_STYLES[claimStatus]}`}>
             {claimStatus.charAt(0) + claimStatus.slice(1).toLowerCase()}
           </span>
         </div>
       ) : bonusBet.claimed ? (
-        <p className="text-sm text-dim">Claimed — awaiting resolution</p>
+        <p className="text-sm text-dim">Claimed, waiting on the result</p>
       ) : (
         <button
           onClick={handleClaim}

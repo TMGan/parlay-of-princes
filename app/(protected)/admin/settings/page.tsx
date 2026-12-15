@@ -1,7 +1,6 @@
 import { requireAdmin } from '@/lib/auth/session';
 import { prisma } from '@/lib/db/client';
 import { getWeekNumber, formatPoints, formatDateET } from '@/lib/utils/format';
-import { Users, Trophy, TrendingUp, Star, BarChart2, Zap, Crown } from 'lucide-react';
 
 export default async function AdminStatsPage() {
   await requireAdmin();
@@ -54,138 +53,128 @@ export default async function AdminStatsPage() {
   const totalWon = await prisma.bet.count({ where: { status: 'WON' } });
   const siteWinRate = totalResolved > 0 ? Math.round((totalWon / totalResolved) * 100) : 0;
 
-  const statCards = [
-    { label: 'Total Users', value: totalUsers, icon: Users, color: 'text-primary', bg: 'bg-primary/10' },
-    { label: 'Total Bets', value: totalBets.toLocaleString(), icon: Trophy, color: 'text-secondary', bg: 'bg-secondary/10' },
-    { label: 'Pending Bets', value: totalPending, icon: Zap, color: 'text-yellow-400', bg: 'bg-yellow-400/10' },
-    { label: 'Active Leagues', value: totalLeagues, icon: Crown, color: 'text-amber-400', bg: 'bg-amber-400/10' },
-    { label: 'Site Win Rate', value: `${siteWinRate}%`, icon: TrendingUp, color: 'text-green-400', bg: 'bg-green-400/10' },
-    { label: 'Chat Messages', value: totalMessages.toLocaleString(), icon: BarChart2, color: 'text-blue-400', bg: 'bg-blue-400/10' },
+  const figures = [
+    { label: 'Players', value: totalUsers.toLocaleString() },
+    { label: 'Leagues', value: totalLeagues.toLocaleString() },
+    { label: 'Picks', value: totalBets.toLocaleString() },
+    { label: 'Open', value: totalPending.toLocaleString() },
+    { label: 'Hit rate', value: `${siteWinRate}%` },
+    { label: 'Chat messages', value: totalMessages.toLocaleString() },
   ];
+  const weeklyMax = Math.max(1, ...weeklyActivity.map((r) => r._count.id));
 
   return (
-    <div className="space-y-8">
-      <div>
-        <h1 className="text-4xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
-          Platform Stats
-        </h1>
-        <p className="text-dim mt-2">Week {currentWeek} • Site-wide performance overview</p>
-      </div>
+    <div className="mx-auto max-w-4xl space-y-10">
+      <header>
+        <p className="font-mono text-xs text-faint">Week {currentWeek} · all leagues</p>
+        <h1 className="mt-2 text-2xl font-medium tracking-tight">Site stats</h1>
+      </header>
 
-      {/* Stat cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-3 gap-4">
-        {statCards.map((s) => (
-          <div key={s.label} className="card flex items-center gap-4">
-            <div className={`p-3 rounded-lg ${s.bg} flex-shrink-0`}>
-              <s.icon className={s.color} size={22} />
-            </div>
-            <div>
-              <p className="text-xs text-dim">{s.label}</p>
-              <p className="text-2xl font-bold">{s.value}</p>
-            </div>
+      <dl className="grid grid-cols-2 border-y border-line sm:grid-cols-3">
+        {figures.map((f, i) => (
+          <div
+            key={f.label}
+            className={`py-4 pr-3 ${i % 2 === 1 ? 'border-l border-line pl-4' : ''} sm:border-l-0 sm:pl-0 ${
+              i % 3 !== 0 ? 'sm:border-l sm:pl-4' : ''
+            } ${i >= 2 ? 'max-sm:border-t max-sm:border-line' : ''} ${i >= 3 ? 'sm:border-t sm:border-line' : ''}`}
+          >
+            <dt className="text-xs text-faint">{f.label}</dt>
+            <dd className="mt-2 font-mono text-2xl font-medium tabular-nums">{f.value}</dd>
           </div>
         ))}
-      </div>
+      </dl>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Top sports */}
-        <div className="card space-y-4">
-          <h2 className="text-lg font-bold flex items-center gap-2">
-            <Star size={18} className="text-secondary" />
-            Most Bet Sports
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-10 md:grid-cols-2">
+        <section aria-labelledby="by-week">
+          <h2 id="by-week" className="mb-3 text-sm text-dim">
+            Picks per week
+          </h2>
+          {weeklyActivity.length === 0 ? (
+            <p className="text-sm text-faint">No picks yet</p>
+          ) : (
+            <div className="flex h-36 items-end gap-2">
+              {weeklyActivity.map((row) => {
+                const current = row.weekNumber === currentWeek;
+                return (
+                  <div key={row.weekNumber} className="flex h-full flex-1 flex-col items-center justify-end gap-1.5">
+                    <span className="font-mono text-[11px] tabular-nums text-dim">{row._count.id}</span>
+                    <span
+                      className={`w-full rounded-t-[3px] ${current ? 'bg-brass' : 'bg-soft/30'}`}
+                      style={{ height: `${(row._count.id / weeklyMax) * 100}%` }}
+                    />
+                    <span className="font-mono text-[11px] text-faint">{row.weekNumber}</span>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </section>
+
+        <section aria-labelledby="by-sport">
+          <h2 id="by-sport" className="mb-3 text-sm text-dim">
+            Most picked sports
           </h2>
           {sportBreakdown.length === 0 ? (
-            <p className="text-faint text-sm">No bets yet.</p>
+            <p className="text-sm text-faint">No picks yet</p>
           ) : (
-            <div className="space-y-3">
-              {sportBreakdown.map((row, i) => {
+            <ul className="space-y-2.5">
+              {sportBreakdown.map((row) => {
                 const pct = Math.round((row._count.id / totalBets) * 100);
                 return (
-                  <div key={row.sport}>
-                    <div className="flex justify-between text-sm mb-1">
-                      <span className="font-medium">
-                        {i === 0 ? '🔥 ' : ''}{row.sport}
-                      </span>
-                      <span className="text-dim">{row._count.id} bets · {pct}%</span>
-                    </div>
-                    <div className="h-2 bg-raised rounded-full overflow-hidden">
-                      <div
-                        className="h-full bg-gradient-to-r from-primary to-secondary rounded-full"
-                        style={{ width: `${pct}%` }}
-                      />
-                    </div>
-                  </div>
+                  <li key={row.sport} className="grid grid-cols-[4.5rem_minmax(0,1fr)_4.5rem] items-center gap-3 text-sm">
+                    <span className="truncate">{row.sport}</span>
+                    <span className="h-1.5 overflow-hidden rounded-full bg-raised">
+                      <span className="block h-full bg-soft/50" style={{ width: `${pct}%` }} />
+                    </span>
+                    <span className="text-right font-mono text-xs tabular-nums text-dim">
+                      {row._count.id} <span className="text-faint">{pct}%</span>
+                    </span>
+                  </li>
                 );
               })}
-            </div>
+            </ul>
           )}
-        </div>
+        </section>
 
-        {/* Weekly activity */}
-        <div className="card space-y-4">
-          <h2 className="text-lg font-bold">Bets per Week (last 8 weeks)</h2>
-          {weeklyActivity.length === 0 ? (
-            <p className="text-faint text-sm">No data yet.</p>
+        <section aria-labelledby="top-player">
+          <h2 id="top-player" className="mb-3 text-sm text-dim">
+            Top player
+          </h2>
+          {topUser ? (
+            <div className="flex items-baseline justify-between gap-4 border-y border-line py-3">
+              <span className="truncate text-[15px] font-medium">{topUser.username}</span>
+              <span className="font-mono text-sm tabular-nums">
+                {formatPoints(topUser.totalPoints)}{' '}
+                <span className="text-xs text-faint">
+                  {topUser.betsWon}-{topUser.betsLost}
+                </span>
+              </span>
+            </div>
           ) : (
-            <div className="space-y-2">
-              {weeklyActivity.map((row) => {
-                const max = Math.max(...weeklyActivity.map((r) => r._count.id));
-                const pct = max > 0 ? Math.round((row._count.id / max) * 100) : 0;
-                return (
-                  <div key={row.weekNumber} className="flex items-center gap-3">
-                    <span className="text-xs text-dim w-12 shrink-0">Wk {row.weekNumber}</span>
-                    <div className="flex-1 h-2 bg-raised rounded-full overflow-hidden">
-                      <div
-                        className="h-full bg-primary rounded-full"
-                        style={{ width: `${pct}%` }}
-                      />
-                    </div>
-                    <span className="text-xs text-soft w-8 text-right shrink-0">{row._count.id}</span>
-                  </div>
-                );
-              })}
-            </div>
+            <p className="text-sm text-faint">No players yet</p>
           )}
-        </div>
+        </section>
 
-        {/* Top player */}
-        {topUser && (
-          <div className="card space-y-3">
-            <h2 className="text-lg font-bold">👑 Top Player</h2>
-            <div className="flex items-center gap-4">
-              <div className="w-14 h-14 rounded-full bg-primary/20 flex items-center justify-center text-2xl font-bold text-primary">
-                {topUser.username.charAt(0).toUpperCase()}
-              </div>
-              <div>
-                <p className="text-xl font-bold">{topUser.username}</p>
-                <p className="text-primary font-bold text-lg">{formatPoints(topUser.totalPoints)} pts</p>
-                <p className="text-sm text-dim">{topUser.betsWon}W / {topUser.betsLost}L</p>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* Recent signups */}
-        <div className="card space-y-3">
-          <h2 className="text-lg font-bold">Recent Signups</h2>
+        <section aria-labelledby="signups">
+          <h2 id="signups" className="mb-3 text-sm text-dim">
+            Newest players
+          </h2>
           {recentSignups.length === 0 ? (
-            <p className="text-faint text-sm">No users yet.</p>
+            <p className="text-sm text-faint">No players yet</p>
           ) : (
-            <div className="space-y-2">
+            <ul className="divide-y divide-line border-y border-line">
               {recentSignups.map((u) => (
-                <div key={u.username} className="flex items-center justify-between text-sm">
-                  <span className="font-medium">{u.username}</span>
-                  <div className="text-right">
-                    <p className="text-primary font-semibold">{formatPoints(u.totalPoints)} pts</p>
-                    <p className="text-xs text-faint">
-                      {formatDateET(u.createdAt, { month: 'short', day: 'numeric' })}
-                    </p>
-                  </div>
-                </div>
+                <li key={u.username} className="flex items-baseline justify-between gap-4 py-2.5 text-sm">
+                  <span className="truncate">{u.username}</span>
+                  <span className="shrink-0 font-mono text-xs tabular-nums text-dim">
+                    {formatPoints(u.totalPoints)}{' '}
+                    <span className="text-faint">{formatDateET(u.createdAt, { month: 'short', day: 'numeric' })}</span>
+                  </span>
+                </li>
               ))}
-            </div>
+            </ul>
           )}
-        </div>
+        </section>
       </div>
     </div>
   );

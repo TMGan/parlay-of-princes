@@ -1,7 +1,6 @@
 'use client';
 
 import { useState, useMemo } from 'react';
-import { History } from 'lucide-react';
 import { BetRow } from '@/components/betting/BetRow';
 
 interface Bet {
@@ -17,6 +16,8 @@ interface Bet {
   gameStartTime: Date;
   createdAt: Date;
 }
+
+const STATUS_LABEL: Record<string, string> = { ALL: 'All results', PENDING: 'Open', WON: 'Won', LOST: 'Lost', VOIDED: 'Void' };
 
 export function BetHistory({ bets }: { bets: Bet[] }) {
   const [statusFilter, setStatusFilter] = useState('ALL');
@@ -36,41 +37,37 @@ export function BetHistory({ bets }: { bets: Bet[] }) {
   }, [bets, statusFilter, sportFilter]);
 
   return (
-    <div className="card space-y-4">
+    <section aria-labelledby="all-picks" className="space-y-3">
       <div className="flex items-center justify-between flex-wrap gap-3">
-        <h2 className="text-xl font-bold flex items-center gap-2">
-          <History size={20} className="text-dim" />
-          Bet History
-          <span className="text-sm font-normal text-faint">({bets.length} total)</span>
+        <h2 id="all-picks" className="text-sm text-dim">
+          All picks <span className="font-mono text-xs text-faint">{bets.length}</span>
         </h2>
 
         <div className="flex gap-2 flex-wrap">
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="px-3 py-1.5 bg-background border border-line rounded text-sm focus:border-primary focus:outline-none"
+            className="input h-8 py-0 pl-2.5 pr-7 text-sm"
           >
             {['ALL', 'PENDING', 'WON', 'LOST', 'VOIDED'].map((s) => (
-              <option key={s} value={s}>{s === 'ALL' ? 'All Statuses' : s}</option>
+              <option key={s} value={s}>{STATUS_LABEL[s]}</option>
             ))}
           </select>
 
           <select
             value={sportFilter}
             onChange={(e) => setSportFilter(e.target.value)}
-            className="px-3 py-1.5 bg-background border border-line rounded text-sm focus:border-primary focus:outline-none"
+            className="input h-8 py-0 pl-2.5 pr-7 text-sm"
           >
             {sports.map((s) => (
-              <option key={s} value={s}>{s === 'ALL' ? 'All Sports' : s}</option>
+              <option key={s} value={s}>{s === 'ALL' ? 'All sports' : s}</option>
             ))}
           </select>
         </div>
       </div>
 
       {filtered.length === 0 ? (
-        <div className="text-center py-10">
-          <p className="text-dim">No bets match your filters.</p>
-        </div>
+        <p className="py-6 text-sm text-faint">No picks match</p>
       ) : (
         <div className="space-y-2 max-h-[520px] overflow-y-auto pr-1">
           {filtered.map((bet) => (
@@ -78,6 +75,6 @@ export function BetHistory({ bets }: { bets: Bet[] }) {
           ))}
         </div>
       )}
-    </div>
+    </section>
   );
 }

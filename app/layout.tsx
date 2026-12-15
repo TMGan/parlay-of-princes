@@ -16,7 +16,7 @@ const mono = JetBrains_Mono({
 });
 
 const description =
-  "A free weekly picks league for friends. Lock three picks and a King Lock against real sportsbook odds and climb the standings.";
+"A free weekly picks league for friends. Lock three picks and a King Lock against real sportsbook odds and climb the standings.";
 
 export const metadata: Metadata = {
   title: "Parlay of Princes",
