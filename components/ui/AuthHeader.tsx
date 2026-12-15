@@ -9,7 +9,7 @@ export function AuthHeader({ title, subtitle }: { title: string; subtitle: strin
         <Image src="/logo.png" alt="" width={32} height={32} unoptimized priority />
         <span className="text-[15px] font-medium tracking-tight">Parlay of Princes</span>
       </Link>
-      <h1 className="mt-8 text-2xl font-medium tracking-tight">{title}</h1>
+      <h1 className="mt-8 font-display text-[32px] font-bold uppercase leading-none tracking-wide">{title}</h1>
       <p className="mt-1.5 text-sm text-dim">{subtitle}</p>
     </div>
   );

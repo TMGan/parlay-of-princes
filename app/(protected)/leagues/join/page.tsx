@@ -57,7 +57,7 @@ function JoinLeagueForm() {
   return (
     <div className="mx-auto max-w-md space-y-8">
       <header>
-        <h1 className="text-2xl font-medium tracking-tight">Join a league</h1>
+        <h1 className="font-display text-[32px] font-bold uppercase leading-none tracking-wide">Join a league</h1>
         <p className="mt-1.5 text-sm text-dim">Ask the league admin for its six-letter code</p>
       </header>
 

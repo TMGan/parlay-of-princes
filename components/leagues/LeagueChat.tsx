@@ -130,7 +130,7 @@ export function LeagueChat({ leagueId, currentUserId, isLeagueAdmin }: LeagueCha
     <div className="flex h-[560px] flex-col overflow-hidden rounded-[14px] border border-line bg-muted">
       {/* Header */}
       <div className="flex shrink-0 items-baseline justify-between border-b border-line px-4 py-3">
-        <h2 className="text-sm font-medium">Chat</h2>
+        <h2 className="font-display text-base font-bold uppercase tracking-wider">Chat</h2>
         <span className="font-mono text-xs text-faint">{messages.length}</span>
       </div>
 

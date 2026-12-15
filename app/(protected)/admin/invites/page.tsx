@@ -28,7 +28,7 @@ export default async function AdminInvitesPage() {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-2xl font-medium tracking-tight">
+        <h1 className="font-display text-[32px] font-bold uppercase leading-none tracking-wide">
           Invite codes
         </h1>
         <p className="mt-1.5 text-sm text-dim">Codes new players use to create an account</p>
@@ -37,7 +37,7 @@ export default async function AdminInvitesPage() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Create New Invite Code */}
         <div className="lg:col-span-1">
-          <h2 className="mb-3 text-sm text-dim">New code</h2>
+          <h2 className="mb-3 font-display text-base font-bold uppercase tracking-wider text-foreground">New code</h2>
           <InviteCodeForm />
         </div>
 

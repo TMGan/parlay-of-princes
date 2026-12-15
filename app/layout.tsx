@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { JetBrains_Mono, Space_Grotesk } from "next/font/google";
+import { Barlow_Condensed, JetBrains_Mono, Space_Grotesk } from "next/font/google";
 import "./globals.css";
 import { Providers } from "./providers";
 
@@ -7,6 +7,12 @@ const body = Space_Grotesk({
   variable: "--font-body-face",
   subsets: ["latin"],
   weight: ["400", "500", "600"]
+});
+
+const display = Barlow_Condensed({
+  variable: "--font-display-face",
+  subsets: ["latin"],
+  weight: ["500", "600", "700"]
 });
 
 const mono = JetBrains_Mono({
@@ -48,7 +54,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className={`${body.variable} ${mono.variable} antialiased min-h-screen bg-background text-foreground`}>
+      <body className={`${body.variable} ${mono.variable} ${display.variable} antialiased min-h-screen bg-background text-foreground`}>
         <Providers>{children}</Providers>
       </body>
     </html>

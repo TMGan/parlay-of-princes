@@ -31,23 +31,36 @@ function Perforation() {
 function Stamp({ status }: { status: string }) {
   const s =
     status === 'WON'
-      ? { label: 'Won', cls: 'text-ink-win border-ink-win' }
+      ? { label: 'Won', cls: 'bg-ink-win text-white' }
       : status === 'LOST'
-        ? { label: 'Lost', cls: 'text-ink-loss border-ink-loss' }
-        : { label: 'Void', cls: 'text-ink-muted border-ink-muted' };
+        ? { label: 'Lost', cls: 'bg-ink-loss text-white' }
+        : { label: 'Void', cls: 'bg-ink-muted text-white' };
   return (
-    <span className={cn('inline-block -rotate-6 rounded border-[1.5px] px-1.5 text-[11px] font-semibold', s.cls)}>
+    <span className={cn('inline-block -rotate-3 rounded-sm px-1.5 py-px font-display text-[13px] font-bold uppercase leading-tight tracking-wide', s.cls)}>
       {s.label}
     </span>
   );
 }
 
+/** Coloured edge on the left of each line, so results read at a glance. */
+const EDGE: Record<string, string> = {
+  WON: 'border-l-ink-win',
+  LOST: 'border-l-ink-loss',
+  VOIDED: 'border-l-ink-muted',
+};
+
 function SlipLine({ bet, now, actions }: { bet: SlipBet; now: Date; actions?: React.ReactNode }) {
   const started = new Date(bet.gameStartTime) <= now;
   return (
-    <li className={cn('grid items-center gap-3 border-t border-paper-line px-3.5 py-2.5 first:border-t-0', actions ? 'grid-cols-[1fr_auto_auto]' : 'grid-cols-[1fr_auto]')}>
+    <li
+      className={cn(
+        'grid items-center gap-3 border-l-4 border-t border-t-paper-line py-3 pl-3 pr-3.5 first:border-t-0',
+        EDGE[bet.status] ?? (bet.isKingLock ? 'border-l-ink-brass' : 'border-l-transparent'),
+        actions ? 'grid-cols-[1fr_auto_auto]' : 'grid-cols-[1fr_auto]'
+      )}
+    >
       <div className="min-w-0">
-        <p className="flex items-center gap-1.5 font-mono text-[10px] text-ink-muted">
+        <p className="flex items-center gap-1.5 font-display text-xs font-semibold uppercase tracking-wide text-ink-muted">
           {bet.sport}
           {bet.isKingLock && (
             <span className="inline-flex items-center gap-1 text-ink-brass">
@@ -60,18 +73,18 @@ function SlipLine({ bet, now, actions }: { bet: SlipBet; now: Date; actions?: Re
             </span>
           )}
         </p>
-        <p className="mt-0.5 line-clamp-2 text-sm font-medium leading-snug">{bet.description}</p>
+        <p className={cn('mt-0.5 line-clamp-2 text-[15px] font-semibold leading-snug', bet.status === 'LOST' && 'text-ink-muted')}>{bet.description}</p>
       </div>
       <div className="flex flex-col items-end gap-1 text-right">
-        <span className="font-mono text-[13px] tabular-nums">{formatOdds(bet.oddsLocked)}</span>
+        <span className="font-display text-[22px] font-bold leading-none tabular-nums">{formatOdds(bet.oddsLocked)}</span>
         {bet.status === 'PENDING' ? (
-          <span className="font-mono text-[10px] text-ink-muted">
-            {started ? 'In play' : formatDateTimeET(bet.gameStartTime)}
+          <span className={cn('font-display text-xs font-semibold uppercase tracking-wide', started ? 'text-ink-brass' : 'text-ink-muted')}>
+            {started ? 'Live' : formatDateTimeET(bet.gameStartTime)}
           </span>
         ) : (
           <span className="flex items-center gap-2">
             {bet.status === 'WON' && (bet.pointsAwarded ?? 0) > 0 && (
-              <span className="font-mono text-[10px] tabular-nums text-ink-win">+{formatPoints(bet.pointsAwarded ?? 0)}</span>
+              <span className="font-display text-base font-bold tabular-nums text-ink-win">+{formatPoints(bet.pointsAwarded ?? 0)}</span>
             )}
             <Stamp status={bet.status} />
           </span>
@@ -84,14 +97,14 @@ function SlipLine({ bet, now, actions }: { bet: SlipBet; now: Date; actions?: Re
 
 function EmptySlot({ label, king, href }: { label: string; king?: boolean; href: string }) {
   return (
-    <li className="flex items-center justify-between gap-3 border-t border-paper-line px-3.5 py-2.5 first:border-t-0">
-      <span className={cn('flex items-center gap-1.5 text-[13px]', king ? 'text-ink-brass' : 'text-ink-muted')}>
+    <li className="flex items-center justify-between gap-3 border-l-4 border-t border-l-transparent border-t-paper-line py-3 pl-3 pr-3.5 first:border-t-0">
+      <span className={cn('flex items-center gap-1.5 font-display text-base font-semibold uppercase tracking-wide', king ? 'text-ink-brass' : 'text-ink-muted')}>
         {king && <PadlockMark size={12} />}
         {label}
       </span>
       <Link
         href={href}
-        className="rounded-md border border-paper-perf px-2.5 py-1 text-xs text-ink transition-colors hover:bg-paper-line"
+        className="rounded-md bg-ink px-3 py-1.5 font-display text-sm font-bold uppercase tracking-wide text-paper transition-colors hover:bg-ink/85"
       >
         Add
       </Link>
@@ -136,8 +149,8 @@ export function BetSlip({
     footLabel = 'No picks yet';
     footValue = '';
   } else if (pending.length > 0 && won > 0) {
-    footLabel = 'Won so far';
-    footValue = `+${formatPoints(won)} · ${pending.length} pending`;
+    footLabel = `Won so far · ${pending.length} pending`;
+    footValue = `+${formatPoints(won)}`;
   } else if (pending.length > 0) {
     footLabel = 'If all hit';
     footValue = `+${formatPoints(ifAllHit)}`;
@@ -146,12 +159,13 @@ export function BetSlip({
   }
 
   return (
-    <section aria-label={`Week ${weekNumber} bet slip`} className="rounded-xl bg-paper text-ink">
-      <div className="flex justify-between px-3.5 pb-2 pt-2.5 font-mono text-[11px] text-ink-muted">
-        <span>Parlay of Princes · Wk {weekNumber}</span>
-        <span>No. {ticketCode}</span>
+    <section aria-label={`Week ${weekNumber} bet slip`} className="overflow-hidden rounded-xl bg-paper text-ink">
+      <div className="flex items-center justify-between bg-ink px-3.5 py-2 text-paper">
+        <span className="font-display text-sm font-bold uppercase tracking-wider">
+          Parlay of Princes <span className="text-brass">· Wk {weekNumber}</span>
+        </span>
+        <span className="font-mono text-[11px] text-paper/60">No. {ticketCode}</span>
       </div>
-      <Perforation />
       <ul>
         {[...regular, ...(kingLock ? [kingLock] : []), ...bonus].map((b) => (
           <SlipLine key={b.id} bet={b} now={now} actions={renderActions?.(b)} />
@@ -162,9 +176,9 @@ export function BetSlip({
         {!kingLock && <EmptySlot label="King Lock · 2x points" king href={addHref} />}
       </ul>
       <Perforation />
-      <div className="flex justify-between px-3.5 py-2.5 font-mono text-xs tabular-nums">
-        <span>{footLabel}</span>
-        <span>{footValue}</span>
+      <div className="flex items-baseline justify-between px-3.5 pb-3 pt-2.5">
+        <span className="font-display text-sm font-semibold uppercase tracking-wide text-ink-muted">{footLabel}</span>
+        <span className="font-display text-2xl font-bold tabular-nums">{footValue}</span>
       </div>
     </section>
   );

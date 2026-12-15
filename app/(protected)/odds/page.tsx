@@ -11,8 +11,8 @@ export default async function OddsPage() {
   return (
     <div className="mx-auto max-w-5xl space-y-6">
       <header>
-        <p className="font-mono text-xs text-faint">Plus-money lines and player props</p>
-        <h1 className="mt-2 text-2xl font-medium tracking-tight">Odds</h1>
+        <p className="font-display text-sm font-semibold uppercase tracking-wide text-brass">Plus-money lines and player props</p>
+        <h1 className="mt-2 font-display text-[32px] font-bold uppercase leading-none tracking-wide">Odds</h1>
       </header>
 
       <OddsBrowser userId={user.id} />

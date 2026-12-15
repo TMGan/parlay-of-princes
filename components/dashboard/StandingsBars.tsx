@@ -69,7 +69,7 @@ export function StandingsBars({ players, meId, leagueId }: { players: BarPlayer[
   return (
     <section aria-labelledby="standings-title">
       <div className="mb-3 flex h-6 items-center justify-between gap-3">
-        <h2 id="standings-title" className="text-xs text-faint">
+        <h2 id="standings-title" className="font-display text-base font-bold uppercase tracking-wider text-foreground">
           Standings
         </h2>
         <div className="flex items-center gap-4 text-[11px] text-faint">
@@ -108,37 +108,43 @@ export function StandingsBars({ players, meId, leagueId }: { players: BarPlayer[
           const overflows = fullInPlayPct > inPlayPct + 0.5;
 
           return (
-            <li key={r.userId} className={cn('border-t border-line first:border-t-0', isMe && 'relative')}>
+            <li
+              key={r.userId}
+              className={cn(
+                'border-t border-line first:border-t-0',
+                isMe && 'relative -mx-3 rounded-lg border-t-transparent bg-brass/10 px-3 shadow-[inset_3px_0_0_var(--brass)] [&+li]:border-t-transparent'
+              )}
+            >
               <button
                 type="button"
                 onClick={() => setOpen(isOpen ? null : r.userId)}
                 disabled={r.pending.length === 0}
                 aria-expanded={r.pending.length > 0 ? isOpen : undefined}
                 className={cn(
-                  'grid w-full grid-cols-[1.5rem_1fr_auto] items-center gap-x-3 gap-y-2 py-3 text-left',
+                  'grid w-full grid-cols-[2rem_1fr_auto] items-center gap-x-3 gap-y-2 py-3 text-left',
                   r.pending.length > 0 && 'cursor-pointer'
                 )}
               >
-                <span className={cn('font-mono text-xs tabular-nums', isMe ? 'text-brass' : 'text-faint')}>{i + 1}</span>
-                <span className={cn('truncate text-sm', isMe ? 'text-foreground' : 'text-soft/85')}>{r.username}</span>
+                <span className={cn('row-span-2 font-display text-2xl font-bold tabular-nums', i === 0 || isMe ? 'text-brass' : 'text-dim')}>{i + 1}</span>
+                <span className={cn('truncate text-[15px]', isMe ? 'font-semibold text-foreground' : 'font-medium text-foreground')}>{r.username}</span>
                 <span className="row-span-2 self-start text-right">
-                  <span className={cn('block font-mono text-sm tabular-nums', r.changed ? 'text-win' : isMe ? 'text-foreground' : 'text-soft/85')}>
+                  <span className={cn('block font-display text-xl font-bold leading-none tabular-nums', r.changed ? 'text-win' : 'text-foreground')}>
                     {formatPoints(r.banked)}
                   </span>
                   {r.inPlay > 0 && (
-                    <span className={cn('mt-1 block font-mono text-[10px] tabular-nums', isMe ? 'text-brass' : 'text-faint')}>
+                    <span className={cn('mt-1 block font-display text-sm font-semibold tabular-nums', isMe ? 'text-brass' : 'text-dim')}>
                       +{formatPoints(r.inPlay)}
                     </span>
                   )}
                 </span>
 
                 {/* The bar */}
-                <span className="col-start-2 flex h-1.5 items-center pr-3" aria-hidden="true">
+                <span className="col-start-2 flex h-2.5 items-center pr-3" aria-hidden="true">
                   <span
                     className={cn(
                       'h-full rounded-l-sm transition-[width] duration-300 ease-[var(--ease-out)]',
                       inPlayPct === 0 && 'rounded-r-sm',
-                      isMe ? 'bg-brass' : 'bg-soft/35'
+                      isMe ? 'bg-brass' : i === 0 ? 'bg-soft/70' : 'bg-soft/40'
                     )}
                     style={{ width: `${bankedPct}%` }}
                   />

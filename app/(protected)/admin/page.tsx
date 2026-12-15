@@ -30,18 +30,18 @@ export default async function AdminPage() {
   return (
     <div className="mx-auto max-w-2xl space-y-6">
       <header>
-        <p className="font-mono text-xs text-faint">Admin</p>
-        <h1 className="mt-2 text-2xl font-medium tracking-tight">Run the league</h1>
+        <p className="font-display text-sm font-semibold uppercase tracking-wide text-brass">Admin</p>
+        <h1 className="mt-2 font-display text-[32px] font-bold uppercase leading-none tracking-wide">Run the league</h1>
       </header>
 
       <ul className="divide-y divide-line overflow-hidden rounded-[14px] border border-line bg-muted">
         {rows.map((r) => (
           <li key={r.href}>
             <Link href={r.href} className="flex items-center gap-4 px-4 py-3.5 transition-colors hover:bg-raised">
-              <span className="flex-1 text-[15px]">{r.title}</span>
+              <span className="flex-1 text-[15px] font-semibold">{r.title}</span>
               {r.count !== null && (
-                <span className={cn('font-mono text-sm tabular-nums', 'urgent' in r && r.urgent ? 'text-brass' : 'text-dim')}>
-                  {r.count.toLocaleString()} <span className="text-xs text-faint">{r.unit}</span>
+                <span className={cn('font-display text-xl font-bold tabular-nums', 'urgent' in r && r.urgent ? 'text-brass' : 'text-foreground')}>
+                  {r.count.toLocaleString()} <span className="font-display text-xs font-semibold uppercase tracking-wide text-dim">{r.unit}</span>
                 </span>
               )}
               <ChevronRight size={16} strokeWidth={1.5} className="shrink-0 text-faint" />

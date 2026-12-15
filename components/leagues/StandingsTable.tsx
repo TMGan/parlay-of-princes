@@ -47,7 +47,7 @@ export function StandingsTable({ rows, meId, formWeeks }: { rows: StandingsRow[]
   return (
     <div>
       {/* Column labels, desktop only */}
-      <div className="hidden grid-cols-[2rem_minmax(8rem,1fr)_minmax(10rem,1.4fr)_5rem_5.5rem_5rem_6rem] items-end gap-4 border-b border-line pb-2 text-xs text-faint md:grid">
+      <div className="hidden grid-cols-[2rem_minmax(8rem,1fr)_minmax(10rem,1.4fr)_5rem_5.5rem_5rem_6rem] items-end gap-4 border-b border-line pb-2 font-display text-xs font-semibold uppercase tracking-wider text-dim md:grid">
         <span>#</span>
         <span>Player</span>
         <span>Points</span>
@@ -64,8 +64,8 @@ export function StandingsTable({ rows, meId, formWeeks }: { rows: StandingsRow[]
           const pct = (r.points / leader) * 100;
 
           const bar = (
-            <span className="flex h-1.5 w-full items-center" aria-hidden="true">
-              <span className={cn('h-full rounded-sm', isMe ? 'bg-brass' : 'bg-soft/35')} style={{ width: `${Math.max(pct, 1)}%` }} />
+            <span className="flex h-2.5 w-full items-center" aria-hidden="true">
+              <span className={cn('h-full rounded-sm', isMe ? 'bg-brass' : i === 0 ? 'bg-soft/70' : 'bg-soft/40')} style={{ width: `${Math.max(pct, 1)}%` }} />
             </span>
           );
 
@@ -75,7 +75,7 @@ export function StandingsTable({ rows, meId, formWeeks }: { rows: StandingsRow[]
               aria-current={isMe ? 'true' : undefined}
               className={cn(
                 'border-b border-line',
-                isMe && 'relative bg-raised/60 shadow-[inset_0_1px_0_rgb(255_255_255/0.05)]'
+                isMe && 'relative bg-brass/10 shadow-[inset_3px_0_0_var(--brass)]'
               )}
             >
               <Link
@@ -84,22 +84,22 @@ export function StandingsTable({ rows, meId, formWeeks }: { rows: StandingsRow[]
               >
                 {/* Phone: rank, name, points on one line; bar; then meta and form */}
                 <span className="grid grid-cols-[2rem_1fr_auto] items-baseline md:contents">
-                  <span className={cn('font-mono text-xs tabular-nums', isMe ? 'text-brass' : 'text-faint')}>{i + 1}</span>
-                  <span className={cn('truncate text-sm', isMe ? 'text-foreground' : 'text-soft')}>
+                  <span className={cn('font-display text-2xl font-bold leading-none tabular-nums', i === 0 || isMe ? 'text-brass' : 'text-dim')}>{i + 1}</span>
+                  <span className={cn('truncate text-[15px] text-foreground', isMe ? 'font-semibold' : 'font-medium')}>
                     {r.username}
-                    {isMe && <span className="ml-1.5 text-xs text-faint">You</span>}
+                    {isMe && <span className="ml-2 font-display text-xs font-bold uppercase tracking-wide text-brass">You</span>}
                   </span>
-                  <span className="font-mono text-sm tabular-nums md:hidden">{formatPoints(r.points)}</span>
+                  <span className="font-display text-xl font-bold leading-none tabular-nums md:hidden">{formatPoints(r.points)}</span>
                 </span>
 
                 <span className="mt-2 block pl-8 md:mt-0 md:flex md:items-center md:gap-3 md:pl-0">
-                  <span className="hidden w-16 shrink-0 text-right font-mono text-sm tabular-nums md:block">
+                  <span className="hidden w-20 shrink-0 text-right font-display text-xl font-bold tabular-nums md:block">
                     {formatPoints(r.points)}
                   </span>
                   {bar}
                 </span>
 
-                <span className="mt-2 flex items-center justify-between gap-3 pl-8 font-mono text-[11px] tabular-nums text-faint md:contents">
+                <span className="mt-2 flex items-center justify-between gap-3 pl-8 font-display text-sm font-semibold tabular-nums text-dim md:contents">
                   <span className="md:text-right md:text-xs">{gap === null ? 'Leader' : `−${formatPoints(gap)}`}</span>
                   <span className="md:text-right md:text-xs">
                     {r.won}–{r.lost}

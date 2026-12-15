@@ -20,7 +20,7 @@ export default function LeagueOnboardingPage() {
   return (
     <div className="mx-auto max-w-md space-y-8 py-4 md:py-12">
       <header>
-        <h1 className="text-2xl font-medium tracking-tight">Find your league</h1>
+        <h1 className="font-display text-[32px] font-bold uppercase leading-none tracking-wide">Find your league</h1>
         <p className="mt-1.5 text-sm text-dim">
           Your picks count in every league you join. Each one has its own standings and chat.
         </p>

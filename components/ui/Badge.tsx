@@ -4,14 +4,14 @@ import { PadlockMark } from './PadlockMark';
 
 /*
  * One badge component for every small label in the app (sport, status,
- * King Lock, bonus). Quiet by default: most labels are meta, and only the
- * King Lock carries the brass accent.
+ * King Lock, bonus). Broadcast caps. Results are solid green or red so
+ * they read at a glance; the King Lock carries the brass accent.
  */
 
 const TONES = {
   brass: 'bg-brass/10 text-brass border-brass/25',
-  win: 'bg-win/10 text-win border-win/20',
-  loss: 'bg-loss/10 text-loss border-loss/20',
+  win: 'bg-win text-black border-win',
+  loss: 'bg-loss text-white border-loss',
   neutral: 'bg-raised text-dim border-line',
 } as const;
 
@@ -29,7 +29,7 @@ export function Badge({ tone = 'neutral', title, className, children }: BadgePro
     <span
       title={title}
       className={cn(
-        'inline-flex h-6 items-center gap-1 rounded-md border px-2 text-xs font-medium whitespace-nowrap',
+        'inline-flex h-6 items-center gap-1 rounded-md border px-2 font-display text-[13px] font-bold uppercase tracking-wide whitespace-nowrap',
         TONES[tone],
         className
       )}

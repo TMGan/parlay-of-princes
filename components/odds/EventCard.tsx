@@ -272,11 +272,11 @@ export function EventCard({ event, sport, userId }: EventCardProps) {
         aria-expanded={isExpanded}
         className="grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 px-4 py-3.5 text-left transition-colors hover:bg-raised/50 sm:grid-cols-[9rem_minmax(0,1fr)_auto] sm:px-5"
       >
-        <span className="col-span-2 font-mono text-xs text-faint tabular-nums sm:col-span-1">{timeLabel}</span>
+        <span className="col-span-2 font-display text-sm font-semibold uppercase tracking-wide text-brass tabular-nums sm:col-span-1">{timeLabel}</span>
         <span className="mt-1 min-w-0 sm:mt-0">
-          <span className="block truncate text-[15px] font-medium">{awayTeam}</span>
-          <span className="block truncate text-[15px] text-dim">
-            <span className="text-faint">at </span>
+          <span className="block truncate font-display text-lg font-bold uppercase leading-tight tracking-wide">{awayTeam}</span>
+          <span className="block truncate font-display text-lg font-bold uppercase leading-tight tracking-wide">
+            <span className="font-semibold text-dim">at </span>
             {homeTeam}
           </span>
         </span>
@@ -298,17 +298,17 @@ export function EventCard({ event, sport, userId }: EventCardProps) {
         <div className="space-y-5 border-t border-line bg-background-light/40 px-4 py-5 sm:px-5">
           {quickPicks.length > 0 && (
             <div>
-              <p className="text-xs text-faint">Game lines</p>
+              <p className="font-display text-sm font-bold uppercase tracking-wider text-foreground">Game lines</p>
               <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
                 {quickPicks.map((q) => (
                   <button
                     key={q.label}
                     type="button"
                     onClick={() => handleSelectProp(q.label, q.price)}
-                    className="flex items-baseline justify-between gap-2 rounded-lg border border-line px-3 py-2.5 text-left transition-colors hover:border-line-hover hover:bg-raised"
+                    className="flex items-baseline justify-between gap-2 rounded-lg border border-line-strong bg-raised px-3 py-2.5 text-left transition-colors hover:border-brass hover:bg-raised-strong"
                   >
-                    <span className="min-w-0 truncate text-sm">{q.label}</span>
-                    <span className="shrink-0 font-mono text-sm tabular-nums">{formatOdds(q.price)}</span>
+                    <span className="min-w-0 truncate text-sm font-medium">{q.label}</span>
+                    <span className={`shrink-0 font-display text-lg font-bold tabular-nums ${q.price > 0 ? 'text-win' : 'text-foreground'}`}>{formatOdds(q.price)}</span>
                   </button>
                 ))}
               </div>
@@ -321,7 +321,7 @@ export function EventCard({ event, sport, userId }: EventCardProps) {
               type="button"
               onClick={fetchPlayerProps}
               disabled={isLoadingProps}
-              className="flex items-center gap-1.5 text-sm text-dim transition-colors hover:text-foreground"
+              className="flex items-center gap-1.5 font-display text-sm font-bold uppercase tracking-wider text-foreground transition-colors hover:text-brass"
             >
               {isLoadingProps ? (
                 <>
@@ -385,7 +385,7 @@ export function EventCard({ event, sport, userId }: EventCardProps) {
                                       <button
                                         type="button"
                                         onClick={() => handleSelectProp(prop.description, prop.odds)}
-                                        className="rounded-md px-2.5 py-1 font-mono text-sm tabular-nums transition-colors hover:bg-raised-strong"
+                                        className="rounded-md px-2.5 py-1 font-display text-base font-bold tabular-nums transition-colors hover:bg-raised-strong"
                                       >
                                         {formatOdds(prop.odds)}
                                       </button>

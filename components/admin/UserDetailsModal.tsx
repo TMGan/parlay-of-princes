@@ -48,7 +48,7 @@ export function UserDetailsModal({ user, onClose }: { user: User; onClose: () =>
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
       <div className="bg-background-light border border-line rounded-lg max-w-4xl w-full max-h-[80vh] overflow-y-auto">
         <div className="sticky top-0 bg-background-light border-b border-line px-6 py-4 flex items-center justify-between">
-          <h2 className="text-lg font-medium">{user.username}</h2>
+          <h2 className="font-display text-xl font-bold uppercase tracking-wide">{user.username}</h2>
           <button
             onClick={onClose}
             aria-label="Close"

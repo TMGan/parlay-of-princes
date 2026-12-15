@@ -60,7 +60,7 @@ export function AllLeaguesView() {
         ].map((f, i) => (
           <div key={f.label} className={`py-4 pr-3 ${i > 0 ? 'border-l border-line pl-4' : ''}`}>
             <dt className="text-xs text-faint">{f.label}</dt>
-            <dd className="mt-2 font-mono text-2xl font-medium tabular-nums">{f.value.toLocaleString()}</dd>
+            <dd className="mt-2 font-display text-[36px] font-bold leading-none tabular-nums">{f.value.toLocaleString()}</dd>
           </div>
         ))}
       </dl>

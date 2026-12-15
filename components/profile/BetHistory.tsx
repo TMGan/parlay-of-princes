@@ -39,7 +39,7 @@ export function BetHistory({ bets }: { bets: Bet[] }) {
   return (
     <section aria-labelledby="all-picks" className="space-y-3">
       <div className="flex items-center justify-between flex-wrap gap-3">
-        <h2 id="all-picks" className="text-sm text-dim">
+        <h2 id="all-picks" className="font-display text-base font-bold uppercase tracking-wider text-foreground">
           All picks <span className="font-mono text-xs text-faint">{bets.length}</span>
         </h2>
 

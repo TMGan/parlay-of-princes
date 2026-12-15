@@ -33,8 +33,8 @@ export default async function BonusBetsPage() {
   return (
     <div className="mx-auto max-w-3xl space-y-10">
       <header>
-        <p className="font-mono text-xs text-faint">Separate from your weekly slip</p>
-        <h1 className="mt-2 text-2xl font-medium tracking-tight">Bonus picks</h1>
+        <p className="font-display text-sm font-semibold uppercase tracking-wide text-brass">Separate from your weekly slip</p>
+        <h1 className="mt-2 font-display text-[32px] font-bold uppercase leading-none tracking-wide">Bonus picks</h1>
       </header>
 
       {activePick ? (
@@ -45,7 +45,7 @@ export default async function BonusBetsPage() {
                 <span className="h-1.5 w-1.5 rounded-full bg-brass" aria-hidden="true" />
                 {claimed ? 'Submitted' : 'Open now'} · {activePick.sport}
               </p>
-              <h2 id="active-bonus" className="mt-2 text-xl font-medium tracking-tight">
+              <h2 id="active-bonus" className="mt-2 font-display text-2xl font-bold uppercase tracking-wide">
                 {activePick.name}
               </h2>
             </div>
@@ -93,7 +93,7 @@ export default async function BonusBetsPage() {
 
       {pastPicks.length > 0 && (
         <section aria-labelledby="past-bonus">
-          <h2 id="past-bonus" className="text-sm text-dim">
+          <h2 id="past-bonus" className="font-display text-base font-bold uppercase tracking-wider text-foreground">
             Past events
           </h2>
           <ul className="mt-3 divide-y divide-line border-y border-line">

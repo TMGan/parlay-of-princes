@@ -33,24 +33,25 @@ export function BetRow({ bet, compact = false, extra, actions }: BetRowProps) {
   return (
     <div
       className={cn(
-        'flex items-start justify-between gap-3 rounded-xl border border-line bg-background',
+        'flex items-start justify-between gap-3 rounded-xl border border-line border-l-4 bg-muted',
+        bet.status === 'WON' ? 'border-l-win' : bet.status === 'LOST' ? 'border-l-loss' : bet.isKingLock ? 'border-l-brass' : 'border-l-line-strong',
         compact ? 'p-3' : 'p-4'
       )}
     >
       <div className="min-w-0 flex-1">
         <div className="mb-2 flex flex-wrap items-center gap-1.5">
           {bet.weekNumber !== undefined && (
-            <span className="font-mono text-xs text-faint">Wk {bet.weekNumber}</span>
+            <span className="font-display text-sm font-bold uppercase text-dim">Wk {bet.weekNumber}</span>
           )}
           <SportBadge sport={bet.sport} />
           {bet.isKingLock && <KingLockBadge compact={compact} />}
           {bet.isBonusBet && <BonusBadge name={bet.bonusBetName} compact={compact} />}
         </div>
 
-        <p className={cn('truncate font-medium', compact ? 'text-sm' : 'text-[15px]')}>{bet.description}</p>
+        <p className={cn('font-semibold leading-snug', compact ? 'text-sm' : 'text-[15px]', bet.status === 'LOST' && 'text-dim')}>{bet.description}</p>
 
         <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-dim">
-          <span className="font-mono tabular-nums text-soft">{formatOdds(bet.oddsLocked)}</span>
+          <span className="font-display text-lg font-bold tabular-nums text-foreground">{formatOdds(bet.oddsLocked)}</span>
           {bet.gameStartTime && !compact && (
             <>
               <span aria-hidden="true" className="text-faint">·</span>
@@ -64,7 +65,7 @@ export function BetRow({ bet, compact = false, extra, actions }: BetRowProps) {
       <div className="flex shrink-0 flex-col items-end gap-1.5">
         <StatusBadge status={bet.status} />
         {points > 0 && (
-          <span className="font-mono text-xs tabular-nums text-soft">+{formatPoints(points)} pts</span>
+          <span className="font-display text-lg font-bold tabular-nums text-win">+{formatPoints(points)}</span>
         )}
       </div>
 

@@ -28,12 +28,12 @@ export function LeagueOverview({ league, currentUserId }: LeagueOverviewProps) {
   return (
     <header className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
       <div className="min-w-0">
-        <p className="font-mono text-xs text-faint">
+        <p className="font-display text-sm font-semibold uppercase tracking-wide text-dim">
           {league.isPublic ? 'Public' : 'Private'} · {activeMemberCount} of {league.maxMembers} seats · run by{' '}
           {league.creator.username}
           {isAdmin && ' · you\u2019re an admin'}
         </p>
-        <h1 className="mt-2 text-2xl font-medium tracking-tight">{league.name}</h1>
+        <h1 className="mt-2 font-display text-[32px] font-bold uppercase leading-none tracking-wide">{league.name}</h1>
         {league.description && <p className="mt-1.5 max-w-xl text-sm text-dim">{league.description}</p>}
       </div>
 

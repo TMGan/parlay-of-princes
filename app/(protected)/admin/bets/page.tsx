@@ -64,7 +64,7 @@ export default async function AdminBetsPage() {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-2xl font-medium tracking-tight">
+        <h1 className="font-display text-[32px] font-bold uppercase leading-none tracking-wide">
           Picks
         </h1>
         <p className="mt-1.5 text-sm text-dim">
@@ -107,14 +107,14 @@ export default async function AdminBetsPage() {
 
       <div className="space-y-4">
         <div>
-          <h2 className="text-sm text-dim">Recently settled</h2>
+          <h2 className="font-display text-base font-bold uppercase tracking-wider text-foreground">Recently settled</h2>
           <p className="text-dim text-sm">Flip outcomes if something was resolved incorrectly.</p>
         </div>
         <ResolvedBetsList bets={resolvedBets} />
       </div>
 
       <div className="card mt-8">
-        <h2 className="mb-4 font-medium">Add a pick for a past week</h2>
+        <h2 className="mb-4 font-display text-base font-bold uppercase tracking-wider text-foreground">Add a pick for a past week</h2>
         <p className="text-dim text-sm mb-6">
           Add bets for past weeks (up to 6 months). Bets are added as PENDING and must be resolved separately.
         </p>
