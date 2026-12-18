@@ -17,7 +17,7 @@ export default async function AdminResolvePage({
 
   const { week, user } = await searchParams;
   const currentWeek = getWeekNumber(new Date());
-  const selectedWeek = week ? Math.max(1, Math.min(52, Number(week))) : currentWeek;
+  const selectedWeek = week ? Math.max(1, Number(week) || currentWeek) : currentWeek;
   const selectedUser = user ?? '';
 
   const pendingBets = await prisma.bet.findMany({
