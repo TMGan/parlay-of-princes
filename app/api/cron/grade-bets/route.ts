@@ -8,6 +8,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import Anthropic from '@anthropic-ai/sdk';
 import { prisma } from '@/lib/db/client';
 import { updateBetStatus, updateUserStats, getUserById } from '@/lib/db/queries';
+import { MAX_GAME_AGE_MS, dateET } from '@/lib/utils/format';
 import { updateLeagueMemberStats, createBetResolvedActivities } from '@/lib/db/league-queries';
 
 const ODDS_API_KEY = process.env.ODDS_API_KEY;
@@ -225,6 +226,14 @@ export async function GET(req: NextRequest) {
   for (const bet of pendingBets) {
     try {
       const sportKeys = bet.sport ? sportToOddsApiKeys(bet.sport) : [];
+      // A game dated well before the pick was placed has the wrong date (usually a
+      // mis-scanned year). Grading it would check the wrong game, so leave it for an admin.
+      if (bet.gameStartTime.getTime() < bet.createdAt.getTime() - MAX_GAME_AGE_MS) {
+        skipped++;
+        continue;
+      }
+
+      // The Odds API matches on the UTC date of commence_time, so keep UTC for that lookup.
       const gameDateIso = bet.gameStartTime.toISOString().slice(0, 10);
 
       let oddsApiScores: Record<string, string | number> | null = null;
@@ -258,7 +267,7 @@ export async function GET(req: NextRequest) {
       const status = await gradeWithClaude(
         bet.description,
         bet.sport ?? 'Unknown',
-        gameDateIso,
+        dateET(bet.gameStartTime), // the date people know the game by (an 8pm ET game is the next day in UTC)
         scoresContext
       );
 

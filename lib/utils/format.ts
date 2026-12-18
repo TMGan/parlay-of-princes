@@ -52,6 +52,47 @@ const DEFAULT_LOCALE = "en-US";
 // everyone sees the same clock regardless of where they are.
 const ET = 'America/New_York';
 
+/** Today's date in ET as "YYYY-MM-DD". */
+export function todayET(now: Date = new Date()): string {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: ET, year: 'numeric', month: '2-digit', day: '2-digit' }).format(now);
+}
+
+/** The ET calendar date of an instant, as "YYYY-MM-DD". */
+export function dateET(dateInput: Date | string | number): string {
+  return todayET(new Date(dateInput));
+}
+
+/**
+ * Bet slips usually print "Sun Dec 13" with no year, so a scanned date can come
+ * back in the wrong year (2024 or 2025 for a game this week). Keep the month,
+ * day and time, and pick the year that puts the game closest to today
+ * (Jan 27 scanned in December means next January; Dec 13 scanned on Dec 18
+ * means this December).
+ *
+ * @param wallClock "YYYY-MM-DDTHH:MM" in ET
+ * @returns the same shape with the year corrected
+ */
+export function fixScannedGameYear(wallClock: string, now: Date = new Date()): string {
+  const m = /^(\d{4})-(\d{2})-(\d{2})(T\d{2}:\d{2})$/.exec(wallClock);
+  if (!m) return wallClock;
+  const [, , month, day, time] = m;
+  const [ty, tm, td] = todayET(now).split('-').map(Number) as [number, number, number];
+  const today = Date.UTC(ty, tm - 1, td);
+  let best = ty;
+  let bestGap = Infinity;
+  for (const year of [ty - 1, ty, ty + 1]) {
+    const gap = Math.abs(Date.UTC(year, Number(month) - 1, Number(day)) - today);
+    if (gap < bestGap) {
+      best = year;
+      bestGap = gap;
+    }
+  }
+  return `${best}-${month}-${day}${time}`;
+}
+
+/** How far in the past a game may start and still be accepted on a new or edited pick. */
+export const MAX_GAME_AGE_MS = 4 * 86400000;
+
 /**
  * Format a date-only string in ET, e.g. "May 28, 2026".
  * Pass custom Intl options to adjust the fields shown.
@@ -134,32 +175,23 @@ export function formatPoints(points: number, precision = 0): string {
   });
 }
 
-/**
- * Returns the Mon–Sun date range string for a given week number, e.g. "5/26/26–6/1/26".
- * Pass the same Date you used to compute the week number so the year is consistent.
+/*
+ * Weeks run Monday to Sunday in Eastern Time and keep counting across years:
+ * week 1 is Mon Dec 29 2025 – Sun Jan 4 2026, so every 2026 week keeps the
+ * number it always had, Dec 28 2026 – Jan 3 2027 is week 53, and January 2027
+ * carries on from 54. Picks are looked up by week number alone, so numbers
+ * must never repeat.
  */
-export function formatWeekRange(weekNumber: number, dateInput: Date | string | number = new Date()): string {
-  const date = new Date(dateInput);
+const WEEK_ONE_MONDAY_UTC = Date.UTC(2025, 11, 29);
+const DAY_MS = 86400000;
 
-  // Resolve the ET year for the reference date
-  const etYearStr = new Intl.DateTimeFormat('en-CA', {
-    timeZone: 'America/New_York',
-    year: 'numeric',
-  }).format(date);
-  const year = Number(etYearStr);
-
-  // Use UTC so DST never skews the day-of-week for Jan 1.
-  const jan1 = new Date(Date.UTC(year, 0, 1));
-  const jan1Day = (jan1.getUTCDay() + 6) % 7;
-
-  // First day of this week (days offset from Jan 1)
-  const startOffset = Math.max(0, (weekNumber - 1) * 7 - jan1Day);
-  const start = new Date(year, 0, 1 + startOffset);
-  const end   = new Date(year, 0, 1 + startOffset + 6);
-
-  const fmt = (d: Date) =>
-    `${d.getMonth() + 1}/${d.getDate()}/${String(d.getFullYear()).slice(-2)}`;
-
+/**
+ * Returns the Mon–Sun date range string for a given week number, e.g. "12/14/26–12/20/26".
+ */
+export function formatWeekRange(weekNumber: number): string {
+  const start = new Date(WEEK_ONE_MONDAY_UTC + (weekNumber - 1) * 7 * DAY_MS);
+  const end = new Date(start.getTime() + 6 * DAY_MS);
+  const fmt = (d: Date) => `${d.getUTCMonth() + 1}/${d.getUTCDate()}/${String(d.getUTCFullYear()).slice(-2)}`;
   return `${fmt(start)}–${fmt(end)}`;
 }
 
@@ -169,24 +201,9 @@ export function getWeekNumber(dateInput: Date | string | number): number {
     return 0;
   }
 
-  // Convert to Eastern Time before computing week number.
-  // Vercel runs in UTC — without this, late-night EST times (e.g. 11 PM EST = 4 AM UTC next day)
-  // would roll over to the next day/week prematurely.
-  const etString = new Intl.DateTimeFormat('en-CA', {
-    timeZone: 'America/New_York',
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  }).format(date); // "YYYY-MM-DD"
-
-  const [year, month, day] = etString.split('-').map(Number) as [number, number, number];
-
-  // Use UTC dates so DST never affects the millisecond arithmetic.
-  // The ET year/month/day are already resolved above; we just need timezone-clean offsets.
-  const utcDate = new Date(Date.UTC(year, month - 1, day));
-  const utcJan1 = new Date(Date.UTC(year, 0, 1));
-  const pastDaysOfYear = Math.floor((utcDate.getTime() - utcJan1.getTime()) / 86400000);
-  // (getUTCDay() + 6) % 7 converts Sun=0…Sat=6 → Mon=0…Sun=6, anchoring weeks on Monday.
-  const monOffset = (utcJan1.getUTCDay() + 6) % 7;
-  return Math.min(52, Math.max(1, Math.ceil((pastDaysOfYear + monOffset + 1) / 7)));
+  // Use the ET calendar day. Vercel runs in UTC, so 11 PM ET on a Sunday is already
+  // Monday in UTC and would otherwise land in the next week.
+  const [year, month, day] = todayET(date).split('-').map(Number) as [number, number, number];
+  const days = Math.round((Date.UTC(year, month - 1, day) - WEEK_ONE_MONDAY_UTC) / DAY_MS);
+  return Math.max(1, Math.floor(days / 7) + 1);
 }

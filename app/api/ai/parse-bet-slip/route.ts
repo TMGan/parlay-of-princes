@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import Anthropic from '@anthropic-ai/sdk';
 import { getCurrentUser } from '@/lib/auth/session';
 import { rateLimit, createRateLimitResponse } from '@/lib/security/rate-limit';
+import { fixScannedGameYear, todayET } from '@/lib/utils/format';
 import { handleError } from '@/lib/security/error-handler';
 
 const client = new Anthropic();
@@ -42,6 +43,7 @@ oddsAmerican:
 
 gameStartTime:
   - Return as "YYYY-MM-DDTHH:MM" in Eastern Time (ET), exactly as the event is scheduled
+  - Today is {{TODAY}} (ET). Slips usually show no year: use the year that puts the game nearest to today
   - Use context clues: day-of-week labels, venue, sport schedule norms
   - If only a date is visible (no time), use "YYYY-MM-DDT20:00" as a sensible default
   - If no date is visible at all, omit the field
@@ -82,7 +84,7 @@ export async function POST(req: NextRequest) {
               type: 'image',
               source: { type: 'base64', media_type: resolvedType, data: imageBase64 },
             },
-            { type: 'text', text: PARSE_PROMPT },
+            { type: 'text', text: PARSE_PROMPT.replace('{{TODAY}}', todayET()) },
           ],
         },
       ],
@@ -115,7 +117,8 @@ export async function POST(req: NextRequest) {
     }
     // gameStartTime is "YYYY-MM-DDTHH:MM" — validate the shape before passing through
     if (typeof parsed.gameStartTime === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(parsed.gameStartTime)) {
-      result.gameStartTime = parsed.gameStartTime;
+      // The model still guesses old years sometimes; keep month, day and time, fix the year.
+      result.gameStartTime = fixScannedGameYear(parsed.gameStartTime);
     }
 
     return NextResponse.json(result);

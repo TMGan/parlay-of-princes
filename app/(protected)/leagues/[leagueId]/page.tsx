@@ -23,7 +23,7 @@ export default async function LeaguePage({ params }: { params: Promise<{ leagueI
 
   const now = new Date();
   const currentWeek = getWeekNumber(now);
-  const weekRange = formatWeekRange(currentWeek, now);
+  const weekRange = formatWeekRange(currentWeek);
 
   const [league, standings, userIsAdmin, activities, weeklyPicks] = await Promise.all([
     getLeagueWithMembers(leagueId),

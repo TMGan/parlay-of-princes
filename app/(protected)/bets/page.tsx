@@ -34,7 +34,7 @@ export default async function BetsPage({
   const leagueId = activeLeagueMembership.league.id;
   const now = new Date();
   const currentWeek = getWeekNumber(now);
-  const weekRange = formatWeekRange(currentWeek, now);
+  const weekRange = formatWeekRange(currentWeek);
 
   const [userBets, activeBonusBets, pastPicks] = await Promise.all([
     getUserBetsForWeek(user.id, currentWeek, leagueId),
