@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { requireAuth } from "@/lib/auth/session";
 import { createBet, getUserBetsForWeek, getUserLeagues } from "@/lib/db/queries";
 import { isLeagueMember } from "@/lib/db/league-queries";
-import { getWeekNumber } from "@/lib/utils/format";
+import { MAX_GAME_AGE_MS, getWeekNumber } from "@/lib/utils/format";
 import { rateLimit, createRateLimitResponse } from "@/lib/security/rate-limit";
 import { sanitizeString, validateOdds } from "@/lib/security/validation";
 import { handleError, handleValidationError } from "@/lib/security/error-handler";
@@ -38,6 +38,11 @@ export async function POST(req: Request) {
     }
     if (!gameStartTime || isNaN(new Date(gameStartTime).getTime())) {
       return handleValidationError("Invalid game time");
+    }
+    // A game date well in the past is almost always a wrong year from a scanned slip.
+    // Left in, the pick shows the wrong date and the auto-grader checks the wrong game.
+    if (new Date(gameStartTime).getTime() < Date.now() - MAX_GAME_AGE_MS) {
+      return handleValidationError("The game date is in the past. Check the date and year, then try again.");
     }
 
     // Validate leagueId belongs to the user

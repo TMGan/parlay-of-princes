@@ -52,6 +52,47 @@ const DEFAULT_LOCALE = "en-US";
 // everyone sees the same clock regardless of where they are.
 const ET = 'America/New_York';
 
+/** Today's date in ET as "YYYY-MM-DD". */
+export function todayET(now: Date = new Date()): string {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: ET, year: 'numeric', month: '2-digit', day: '2-digit' }).format(now);
+}
+
+/** The ET calendar date of an instant, as "YYYY-MM-DD". */
+export function dateET(dateInput: Date | string | number): string {
+  return todayET(new Date(dateInput));
+}
+
+/**
+ * Bet slips usually print "Sun Dec 13" with no year, so a scanned date can come
+ * back in the wrong year (2024 or 2025 for a game this week). Keep the month,
+ * day and time, and pick the year that puts the game closest to today
+ * (Jan 27 scanned in December means next January; Dec 13 scanned on Dec 18
+ * means this December).
+ *
+ * @param wallClock "YYYY-MM-DDTHH:MM" in ET
+ * @returns the same shape with the year corrected
+ */
+export function fixScannedGameYear(wallClock: string, now: Date = new Date()): string {
+  const m = /^(\d{4})-(\d{2})-(\d{2})(T\d{2}:\d{2})$/.exec(wallClock);
+  if (!m) return wallClock;
+  const [, , month, day, time] = m;
+  const [ty, tm, td] = todayET(now).split('-').map(Number) as [number, number, number];
+  const today = Date.UTC(ty, tm - 1, td);
+  let best = ty;
+  let bestGap = Infinity;
+  for (const year of [ty - 1, ty, ty + 1]) {
+    const gap = Math.abs(Date.UTC(year, Number(month) - 1, Number(day)) - today);
+    if (gap < bestGap) {
+      best = year;
+      bestGap = gap;
+    }
+  }
+  return `${best}-${month}-${day}${time}`;
+}
+
+/** How far in the past a game may start and still be accepted on a new or edited pick. */
+export const MAX_GAME_AGE_MS = 4 * 86400000;
+
 /**
  * Format a date-only string in ET, e.g. "May 28, 2026".
  * Pass custom Intl options to adjust the fields shown.
