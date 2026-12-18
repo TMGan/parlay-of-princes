@@ -7,6 +7,7 @@ import { usePathname } from 'next/navigation';
 import {
   Ellipsis,
   Home,
+  KeyRound,
   ListOrdered,
   LogOut,
   Plus,
@@ -128,11 +129,19 @@ function LeagueLinks({ leagues, onNavigate }: { leagues: NavLeague[]; onNavigate
             trailing={l.isLeagueAdmin ? <span className="ml-auto text-xs text-faint">Admin</span> : undefined}
           />
         ))}
+        {/* Two separate links: anyone, in a league or not, can join another or start their own. */}
         <SideLink
-          href={leagues.length ? '/leagues/join' : '/leagues/create'}
-          label={leagues.length ? 'Join or create' : 'Create a league'}
+          href="/leagues/join"
+          label="Join a league"
+          icon={KeyRound}
+          active={isActive('/leagues/join')}
+          onClick={onNavigate}
+        />
+        <SideLink
+          href="/leagues/create"
+          label="Start a league"
           icon={Plus}
-          active={isActive('/leagues/join') || isActive('/leagues/create')}
+          active={isActive('/leagues/create')}
           onClick={onNavigate}
         />
       </div>

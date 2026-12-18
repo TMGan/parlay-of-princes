@@ -33,6 +33,8 @@ export default auth((req) => {
 });
 
 export const config = {
-  // Exclude API routes, Next.js internals, and static files — they handle auth themselves
-  matcher: ['/((?!api|_next/static|_next/image|favicon\\.ico).*)'],
+  // Skip API routes (they check auth themselves), Next.js internals, and image and text
+  // files. Without the file rule, signed-out visitors got the logo and tab icon
+  // redirected to /login, so they showed as broken images on the landing and sign-in pages.
+  matcher: ['/((?!api|_next/static|_next/image|.*\\.(?:png|jpe?g|gif|svg|ico|webp|txt|xml)$).*)'],
 };
