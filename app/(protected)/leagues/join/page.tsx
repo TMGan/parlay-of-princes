@@ -2,7 +2,8 @@
 
 import { useState, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { Loader2 } from 'lucide-react';
+import Link from 'next/link';
+import { ChevronRight, Loader2 } from 'lucide-react';
 
 function JoinLeagueForm() {
   const router = useRouter();
@@ -118,6 +119,14 @@ function JoinLeagueForm() {
       <p className="text-xs leading-relaxed text-faint">
         Public leagues let you straight in. Private ones send the admin a request first.
       </p>
+
+      <Link
+        href="/leagues/create"
+        className="flex items-center justify-between rounded-lg border border-line px-4 py-3 transition-colors hover:border-line-strong"
+      >
+        <span className="font-display text-base font-bold uppercase tracking-wide">Start your own league</span>
+        <ChevronRight size={16} strokeWidth={1.5} className="text-dim" aria-hidden="true" />
+      </Link>
     </div>
   );
 }
