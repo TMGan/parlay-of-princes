@@ -5,6 +5,7 @@
 
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db/client';
+import { refuseCron } from '@/lib/security/cron';
 import { updateBetStatus, updateUserStats, getUserById } from '@/lib/db/queries';
 import { createBetResolvedActivities } from '@/lib/db/league-queries';
 import { openEspn } from '@/lib/grading/espn';
@@ -12,17 +13,13 @@ import { gradePick, type Verdict } from '@/lib/grading/grade';
 
 export const maxDuration = 60;
 
-const CRON_SECRET = process.env.CRON_SECRET;
 const AT_ONCE = 8;
 /** Leaves time to save what was graded before the function is cut off. */
 const STOP_AFTER_MS = 35_000;
 
 export async function GET(req: NextRequest) {
-  // Verify this is a legitimate cron call
-  const authHeader = req.headers.get('authorization');
-  if (CRON_SECRET && authHeader !== `Bearer ${CRON_SECRET}`) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-  }
+  const refused = refuseCron(req);
+  if (refused) return refused;
 
   const startedAt = Date.now();
   // Newest first, so old picks waiting on an admin never hold up last night's games

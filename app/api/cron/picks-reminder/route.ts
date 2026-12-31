@@ -6,17 +6,13 @@
 
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db/client';
+import { refuseCron } from '@/lib/security/cron';
 import { sendSmsBulk } from '@/lib/services/sms';
 import { getWeekNumber, weekOf } from '@/lib/utils/format';
 
-const CRON_SECRET = process.env.CRON_SECRET;
-
 export async function GET(req: NextRequest) {
-  // Verify legitimate cron call
-  const authHeader = req.headers.get('authorization');
-  if (CRON_SECRET && authHeader !== `Bearer ${CRON_SECRET}`) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-  }
+  const refused = refuseCron(req);
+  if (refused) return refused;
 
   const now = new Date();
   const currentWeek = getWeekNumber(now);
