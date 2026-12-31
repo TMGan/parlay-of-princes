@@ -14,6 +14,7 @@ export interface BetRowBet {
   pointsAwarded: number | null;
   gameStartTime?: Date | string | undefined;
   weekNumber?: number | undefined;
+  gradeNote?: string | null | undefined;
 }
 
 interface BetRowProps {
@@ -49,6 +50,8 @@ export function BetRow({ bet, compact = false, extra, actions }: BetRowProps) {
         </div>
 
         <p className={cn('font-semibold leading-snug', compact ? 'text-sm' : 'text-[15px]', bet.status === 'LOST' && 'text-dim')}>{bet.description}</p>
+
+        {bet.gradeNote && bet.status !== 'PENDING' && <p className="mt-0.5 text-sm text-dim">{bet.gradeNote}</p>}
 
         <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-dim">
           <span className="font-display text-lg font-bold tabular-nums text-foreground">{formatOdds(bet.oddsLocked)}</span>

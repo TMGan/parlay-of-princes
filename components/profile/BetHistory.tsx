@@ -15,6 +15,7 @@ interface Bet {
   pointsAwarded: number | null;
   gameStartTime: Date;
   createdAt: Date;
+  gradeNote?: string | null;
 }
 
 const STATUS_LABEL: Record<string, string> = { ALL: 'All results', PENDING: 'Open', WON: 'Won', LOST: 'Lost', VOIDED: 'Void' };

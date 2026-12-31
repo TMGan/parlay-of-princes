@@ -101,6 +101,7 @@ export default async function AdminResolvePage({
                       {bet.user.username} · {formatOdds(bet.oddsLocked)} ·{' '}
                       {formatDateTimeET(bet.gameStartTime)}
                     </p>
+                    {bet.gradeNote && <p className="mt-1 text-sm text-dim">Needs you: {bet.gradeNote}</p>}
                   </div>
                   <BetResolutionForm betId={bet.id} />
                 </div>

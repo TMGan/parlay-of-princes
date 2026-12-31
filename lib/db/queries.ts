@@ -114,7 +114,8 @@ export async function updateBetStatus(
   betId: string,
   status: BetStatus,
   // A correction keeps the original date, so an old pick doesn't show up as a new result.
-  { keepResolvedAt = false }: { keepResolvedAt?: boolean } = {}
+  // The note is what decided it. Settling by hand clears it, since it no longer explains the result.
+  { keepResolvedAt = false, note = null }: { keepResolvedAt?: boolean; note?: string | null } = {}
 ) {
   const bet = await prisma.bet.findUnique({
     where: { id: betId }
@@ -139,6 +140,7 @@ export async function updateBetStatus(
     data: {
       status,
       pointsAwarded,
+      gradeNote: note,
       resolvedAt: keepResolvedAt && bet.resolvedAt ? bet.resolvedAt : new Date()
     }
   });

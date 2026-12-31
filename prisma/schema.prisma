@@ -73,6 +73,8 @@ model Bet {
 
   status         BetStatus @default(PENDING)
   pointsAwarded  Int?
+  // Settled: what decided it ("Justice Hill: 41 rushing yards"). Pending: why it needs an admin.
+  gradeNote      String?
 
   // Unused: screenshots live in BetSlip so that loading picks never loads pictures.
   betSlipImage  String?
