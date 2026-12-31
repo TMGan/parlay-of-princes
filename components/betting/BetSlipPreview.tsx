@@ -9,8 +9,8 @@ interface BetSlipPreviewProps {
   betId: string;
   /** Whose slip it is. Leave out on the player's own picks. */
   username?: string | undefined;
-  /** "paper" when the button sits on the printed bet slip. */
-  tone?: 'dark' | 'paper';
+  /** "paper" when the button sits on the printed bet slip, "icon" where there is no room for the word. */
+  tone?: 'dark' | 'paper' | 'icon';
 }
 
 /** Button that opens the screenshot saved with a pick. The picture only loads when opened. */
@@ -39,10 +39,12 @@ export function BetSlipPreview({ betId, username, tone = 'dark' }: BetSlipPrevie
           'inline-flex items-center justify-center rounded-md transition-colors',
           tone === 'paper'
             ? 'h-8 w-8 text-ink-muted hover:bg-paper-line hover:text-ink'
-            : 'h-7 gap-1.5 border border-line-strong px-2 text-xs text-soft hover:text-foreground'
+            : tone === 'icon'
+              ? 'h-9 w-9 text-soft hover:bg-raised-strong hover:text-brass'
+              : 'h-7 gap-1.5 border border-line-strong px-2 text-xs text-soft hover:text-foreground'
         )}
       >
-        <ImageIcon size={14} strokeWidth={1.5} />
+        <ImageIcon size={tone === 'icon' ? 18 : 14} strokeWidth={1.5} />
         {tone === 'dark' && 'Slip'}
       </button>
 
