@@ -3,6 +3,7 @@ import { getActiveBonusBet, getAllBonusBets, getUserClaimForBonusBet } from '@/l
 import { getUserLeagues } from '@/lib/db/league-queries';
 import { formatDateET, formatTimeET } from '@/lib/utils/format';
 import { BonusBetClaimButton } from '@/components/betting/BonusBetClaimButton';
+import { DEFAULT_MAX_ODDS } from '@/lib/utils/odds';
 import { Star } from 'lucide-react';
 
 export default async function BonusBetsPage() {
@@ -20,7 +21,7 @@ export default async function BonusBetsPage() {
   const userClaim = activePick ? await getUserClaimForBonusBet(user.id, activePick.id) : null;
 
   // Use first league as default context for bonus claim
-  const defaultLeagueId = userLeagues[0]?.league.id;
+  const defaultLeague = userLeagues[0]?.league;
 
   const claimed = !!userClaim;
   const now = new Date();
@@ -77,7 +78,8 @@ export default async function BonusBetsPage() {
                     }
                   : null
               }
-              leagueId={defaultLeagueId}
+              leagueId={defaultLeague?.id}
+              maxOdds={defaultLeague ? defaultLeague.maxOdds : DEFAULT_MAX_ODDS}
             />
           </div>
         </section>

@@ -2,7 +2,8 @@ import { NextResponse } from 'next/server';
 import { requireAdmin } from '@/lib/auth/session';
 import { prisma } from '@/lib/db/client';
 import { rateLimit, createRateLimitResponse } from '@/lib/security/rate-limit';
-import { sanitizeString, validateOdds } from '@/lib/security/validation';
+import { sanitizeString } from '@/lib/security/validation';
+import { oddsError } from '@/lib/utils/odds';
 import { handleError } from '@/lib/security/error-handler';
 import { getWeekNumber } from '@/lib/utils/format';
 
@@ -53,11 +54,10 @@ if (isNaN(parsedWeek) || parsedWeek < minWeek || parsedWeek > maxWeek) {
 const sanitizedSport = sanitizeString(sport, 50);
 const sanitizedDescription = sanitizeString(description, 500);
 
-if (!validateOdds(oddsValue)) {
-  return NextResponse.json(
-    { error: 'Odds must be between +100 and +10000' },
-    { status: 400 }
-  );
+// Added by an admin, so the league's cap doesn't apply
+const oddsProblem = oddsError(oddsValue, null);
+if (oddsProblem) {
+  return NextResponse.json({ error: oddsProblem }, { status: 400 });
 }
 
 // Verify user exists

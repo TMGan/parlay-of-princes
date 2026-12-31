@@ -3,6 +3,7 @@ import { requireAdmin } from '@/lib/auth/session';
 import { isSuperAdmin } from '@/lib/auth/permissions';
 import { prisma } from '@/lib/db/client';
 import { getStandingsRows } from '@/lib/leagues/standings';
+import { LeagueOddsCap } from '@/components/leagues/LeagueOddsCap';
 import { StandingsTable } from '@/components/leagues/StandingsTable';
 import { LeagueWeeklyPicks } from '@/components/leagues/LeagueWeeklyPicks';
 import { formatPoints, getWeekNumber } from '@/lib/utils/format';
@@ -53,7 +54,7 @@ export default async function AdminLeagueDetailPage({
   const memberIds = league.members.map((m) => m.userId);
   const weeklyBets = await prisma.bet.findMany({
     where: { userId: { in: memberIds }, weekNumber: currentWeek },
-    include: { user: { select: { id: true, username: true } } },
+    include: { user: { select: { id: true, username: true } }, slip: { select: { betId: true } } },
     orderBy: [{ user: { username: 'asc' } }, { createdAt: 'asc' }],
   });
 
@@ -74,11 +75,13 @@ export default async function AdminLeagueDetailPage({
         </header>
       </div>
 
+      <LeagueOddsCap leagueId={league.id} maxOdds={league.maxOdds} />
+
       <section aria-labelledby="admin-week-picks">
         <h2 id="admin-week-picks" className="mb-3 font-display text-base font-bold uppercase tracking-wider text-foreground">
           Week {currentWeek} picks
         </h2>
-        <LeagueWeeklyPicks bets={weeklyBets} currentUserId={admin.id} />
+        <LeagueWeeklyPicks bets={weeklyBets} currentUserId={admin.id} canSeeSlips />
       </section>
 
       <section aria-labelledby="admin-standings">

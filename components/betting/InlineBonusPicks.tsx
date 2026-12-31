@@ -1,9 +1,12 @@
 'use client';
 
-import { useState, useRef } from 'react';
+import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Crown, Loader2, CheckCircle2, ChevronDown, ChevronUp, Camera, X } from 'lucide-react';
+import { Crown, Loader2, CheckCircle2, ChevronDown, ChevronUp } from 'lucide-react';
 import { etWallClockToISO } from '@/lib/utils/format';
+import { HARD_MAX_ODDS, oddsError } from '@/lib/utils/odds';
+import type { SlipReading } from '@/lib/betting/scan-slip';
+import { SlipUpload } from './SlipUpload';
 
 interface ActiveBonusPick {
   id: string;
@@ -16,6 +19,8 @@ interface ActiveBonusPick {
 interface Props {
   picks: ActiveBonusPick[];
   leagueId: string;
+  /** The league's odds cap; null means no cap. */
+  maxOdds: number | null;
 }
 
 interface ClaimFormState {
@@ -27,94 +32,33 @@ interface ClaimFormState {
   error: string;
   submitting: boolean;
   done: boolean;
-  isParsingSlip: boolean;
-  slipError: string;
-  slipSuccess: boolean;
   slipImageDataUrl: string | null;
 }
 
-function BonusPickCard({ pick, leagueId }: { pick: ActiveBonusPick; leagueId: string }) {
+function BonusPickCard({ pick, leagueId, maxOdds }: { pick: ActiveBonusPick } & Omit<Props, 'picks'>) {
   const router = useRouter();
-  const fileInputRef = useRef<HTMLInputElement>(null);
   const [form, setForm] = useState<ClaimFormState>({
     open: false,
     description: '',
     odds: '',
     gameDate: '',
-    gameTime: '20:00',
+    gameTime: '',
     error: '',
     submitting: false,
     done: false,
-    isParsingSlip: false,
-    slipError: '',
-    slipSuccess: false,
     slipImageDataUrl: null,
   });
 
   const set = (partial: Partial<ClaimFormState>) => setForm((prev) => ({ ...prev, ...partial }));
 
-  const compressImage = (file: File): Promise<string> =>
-    new Promise((resolve) => {
-      const img = new Image();
-      const url = URL.createObjectURL(file);
-      img.onload = () => {
-        URL.revokeObjectURL(url);
-        const MAX_PX = 1200;
-        const scale = Math.min(1, MAX_PX / img.width);
-        const canvas = document.createElement('canvas');
-        canvas.width = Math.round(img.width * scale);
-        canvas.height = Math.round(img.height * scale);
-        const ctx = canvas.getContext('2d')!;
-        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-        resolve(canvas.toDataURL('image/jpeg', 0.8));
-      };
-      img.onerror = () => { URL.revokeObjectURL(url); resolve(''); };
-      img.src = url;
+  // The bonus pick already sets the sport, so only the rest is filled in.
+  const fillFromSlip = (slip: SlipReading) =>
+    set({
+      ...(slip.description ? { description: slip.description } : {}),
+      ...(slip.oddsAmerican ? { odds: String(slip.oddsAmerican) } : {}),
+      gameDate: slip.gameDate ?? '',
+      gameTime: slip.gameTime ?? '',
     });
-
-  const handleScreenshotUpload = async (file: File) => {
-    set({ isParsingSlip: true, slipError: '', slipSuccess: false, slipImageDataUrl: null });
-    try {
-      const reader = new FileReader();
-      const base64 = await new Promise<string>((resolve, reject) => {
-        reader.onload = () => {
-          const result = reader.result as string;
-          resolve(result.split(',')[1] ?? result);
-        };
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-      });
-
-      const [res, compressed] = await Promise.all([
-        fetch('/api/ai/parse-bet-slip', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ imageBase64: base64, mediaType: file.type }),
-        }),
-        compressImage(file),
-      ]);
-
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Failed to parse slip');
-
-      // Auto-fill from parsed slip. Sport is already fixed by the bonus pick, so skip it.
-      const partial: Partial<ClaimFormState> = { slipSuccess: true };
-      if (data.description) partial.description = data.description;
-      if (data.oddsAmerican) partial.odds = String(data.oddsAmerican);
-      if (typeof data.gameStartTime === 'string' && data.gameStartTime.length >= 16) {
-        partial.gameDate = data.gameStartTime.slice(0, 10);
-        partial.gameTime = data.gameStartTime.slice(11, 16);
-      }
-      if (compressed) partial.slipImageDataUrl = compressed;
-      if (!form.open) partial.open = true;
-      set(partial);
-    } catch (err) {
-      set({ slipError: err instanceof Error ? err.message : 'Could not read slip' });
-    } finally {
-      set({ isParsingSlip: false });
-      if (fileInputRef.current) fileInputRef.current.value = '';
-    }
-  };
 
   const hoursLeft = Math.max(
     0,
@@ -122,13 +66,14 @@ function BonusPickCard({ pick, leagueId }: { pick: ActiveBonusPick; leagueId: st
   );
 
   const handleSubmit = async () => {
-    if (!form.description.trim() || !form.odds || !form.gameDate) {
+    if (!form.description.trim() || !form.odds || !form.gameDate || !form.gameTime) {
       set({ error: 'All fields are required' });
       return;
     }
     const oddsNum = Number(form.odds);
-    if (isNaN(oddsNum) || oddsNum < 100 || oddsNum > 10000) {
-      set({ error: 'Odds must be between +100 and +10000' });
+    const oddsProblem = oddsError(oddsNum, maxOdds);
+    if (oddsProblem) {
+      set({ error: oddsProblem });
       return;
     }
     // Treat entered date/time as Eastern Time (AI returns ET; users enter in ET)
@@ -196,44 +141,7 @@ function BonusPickCard({ pick, leagueId }: { pick: ActiveBonusPick; leagueId: st
         <div className="px-4 pb-4 space-y-3 border-t border-line">
           <p className="text-xs text-dim pt-3">{pick.description}</p>
 
-          {/* Screenshot upload */}
-          <div>
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept="image/*"
-              className="hidden"
-              onChange={(e) => {
-                const file = e.target.files?.[0];
-                if (file) void handleScreenshotUpload(file);
-              }}
-            />
-            <button
-              type="button"
-              onClick={() => fileInputRef.current?.click()}
-              disabled={form.isParsingSlip}
-              className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl border border-dashed border-line text-xs text-dim hover:bg-raised transition-colors disabled:opacity-50"
-            >
-              {form.isParsingSlip ? (
-                <><Loader2 size={13} className="animate-spin" /> Reading slip…</>
-              ) : (
-                <><Camera size={13} /> Upload Bet Slip Screenshot</>
-              )}
-            </button>
-            {form.slipError && (
-              <p className="text-xs text-loss mt-1 flex items-center gap-1">
-                <X size={11} /> {form.slipError}
-              </p>
-            )}
-            {form.slipSuccess && !form.slipError && (
-              <p className="text-xs text-win mt-1 text-center">
-                Slip read. Check the fields below
-              </p>
-            )}
-            {!form.slipError && !form.slipSuccess && !form.isParsingSlip && (
-              <p className="text-xs text-faint mt-1 text-center">AI will auto-fill the fields below</p>
-            )}
-          </div>
+          <SlipUpload onImage={(slipImageDataUrl) => set({ slipImageDataUrl })} onRead={fillFromSlip} />
 
           {form.error && <p className="text-xs text-loss">{form.error}</p>}
 
@@ -260,7 +168,7 @@ function BonusPickCard({ pick, leagueId }: { pick: ActiveBonusPick; leagueId: st
                   onChange={(e) => set({ odds: e.target.value })}
                   placeholder="300"
                   min={100}
-                  max={10000}
+                  max={maxOdds ?? HARD_MAX_ODDS}
                   className="w-full pl-7 pr-3 py-2 bg-background border border-line-strong rounded-xl text-sm focus:border-brass focus:outline-none"
                 />
               </div>
@@ -277,7 +185,7 @@ function BonusPickCard({ pick, leagueId }: { pick: ActiveBonusPick; leagueId: st
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-dim mb-1">Game Start Time</label>
+            <label className="block text-xs font-medium text-dim mb-1">Game Start Time (ET) *</label>
             <input
               type="time"
               value={form.gameTime}
@@ -301,7 +209,7 @@ function BonusPickCard({ pick, leagueId }: { pick: ActiveBonusPick; leagueId: st
   );
 }
 
-export function InlineBonusPicks({ picks, leagueId }: Props) {
+export function InlineBonusPicks({ picks, leagueId, maxOdds }: Props) {
   if (picks.length === 0) return null;
 
   return (
@@ -311,7 +219,7 @@ export function InlineBonusPicks({ picks, leagueId }: Props) {
         {picks.length === 1 ? 'Bonus Pick Available' : `${picks.length} Bonus Picks Available`}
       </p>
       {picks.map((pick) => (
-        <BonusPickCard key={pick.id} pick={pick} leagueId={leagueId} />
+        <BonusPickCard key={pick.id} pick={pick} leagueId={leagueId} maxOdds={maxOdds} />
       ))}
     </div>
   );

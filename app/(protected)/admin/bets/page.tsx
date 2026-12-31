@@ -6,6 +6,7 @@ import { formatOdds, getWeekNumber, formatDateTimeET } from "@/lib/utils/format"
 import { getAllUsersForAdmin } from "@/lib/db/queries";
 import { ResolvedBetsList, type ResolvedBet } from "@/components/admin/ResolvedBetsList";
 import { KingLockBadge } from '@/components/ui/Badge';
+import { BetSlipPreview } from '@/components/betting/BetSlipPreview';
 
 export default async function AdminBetsPage() {
   await requireAdmin();
@@ -18,6 +19,7 @@ export default async function AdminBetsPage() {
         status: "PENDING"
       },
       include: {
+        slip: { select: { betId: true } },
         user: {
           select: {
             username: true
@@ -35,6 +37,7 @@ export default async function AdminBetsPage() {
         }
       },
       include: {
+        slip: { select: { betId: true } },
         user: {
           select: { username: true }
         }
@@ -56,6 +59,7 @@ export default async function AdminBetsPage() {
     isKingLock: bet.isKingLock,
     status: bet.status as "WON" | "LOST",
     gameStartTime: bet.gameStartTime.toISOString(),
+    hasSlip: bet.slip !== null,
     user: {
       username: bet.user.username
     }
@@ -91,6 +95,7 @@ export default async function AdminBetsPage() {
                     {bet.isKingLock && (
                       <KingLockBadge />
                     )}
+                    {bet.slip && <BetSlipPreview betId={bet.id} username={bet.user.username} />}
                   </div>
                   <h3 className="font-medium mb-1">{bet.description}</h3>
                   <p className="text-sm text-dim">

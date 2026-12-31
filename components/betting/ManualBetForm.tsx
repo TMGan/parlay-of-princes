@@ -1,11 +1,14 @@
 'use client';
 
-import { useState, useRef } from 'react';
+import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Camera, Loader2, PenLine, X } from 'lucide-react';
+import { Loader2, PenLine, X } from 'lucide-react';
 import { PadlockMark } from '@/components/ui/PadlockMark';
 import { MANUAL_SPORTS } from '@/lib/constants/sports';
 import { etWallClockToISO } from '@/lib/utils/format';
+import { formatCap, HARD_MAX_ODDS, oddsError } from '@/lib/utils/odds';
+import type { SlipReading } from '@/lib/betting/scan-slip';
+import { SlipUpload } from './SlipUpload';
 
 interface ManualBetFormProps {
   userId: string;
@@ -13,10 +16,12 @@ interface ManualBetFormProps {
   leagueId: string;
   canPlaceRegularBet: boolean;
   canPlaceKingLock: boolean;
+  /** The league's odds cap; null means no cap. */
+  maxOdds: number | null;
 }
 
 export function ManualBetForm(props: ManualBetFormProps) {
-  const { canPlaceRegularBet, canPlaceKingLock, leagueId } = props;
+  const { canPlaceRegularBet, canPlaceKingLock, leagueId, maxOdds } = props;
   const router = useRouter();
 
   // Form state
@@ -26,93 +31,27 @@ export function ManualBetForm(props: ManualBetFormProps) {
   const [description, setDescription] = useState('');
   const [odds, setOdds] = useState('');
   const [gameDate, setGameDate] = useState('');
-  const [gameTime, setGameTime] = useState('20:00');
+  const [gameTime, setGameTime] = useState('');
   const [isKingLock, setIsKingLock] = useState(false);
 
-  // Screenshot state
-  const [isParsingSlip, setIsParsingSlip] = useState(false);
-  const [slipError, setSlipError] = useState('');
-  const [slipSuccess, setSlipSuccess] = useState(false);
+  // Slip screenshot, saved with the pick
   const [slipImageDataUrl, setSlipImageDataUrl] = useState<string | null>(null);
-  const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Loading & errors
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState('');
 
-  /** Compress an image file to a JPEG data URL (max 1200px wide, 80% quality). */
-  const compressImage = (file: File): Promise<string> =>
-    new Promise((resolve) => {
-      const img = new Image();
-      const url = URL.createObjectURL(file);
-      img.onload = () => {
-        URL.revokeObjectURL(url);
-        const MAX_PX = 1200;
-        const scale = Math.min(1, MAX_PX / img.width);
-        const canvas = document.createElement('canvas');
-        canvas.width = Math.round(img.width * scale);
-        canvas.height = Math.round(img.height * scale);
-        const ctx = canvas.getContext('2d')!;
-        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-        resolve(canvas.toDataURL('image/jpeg', 0.8));
-      };
-      img.onerror = () => {
-        URL.revokeObjectURL(url);
-        resolve('');
-      };
-      img.src = url;
-    });
-
-  const handleScreenshotUpload = async (file: File) => {
-    setIsParsingSlip(true);
-    setSlipError('');
-    setSlipSuccess(false);
-    setSlipImageDataUrl(null);
-
-    try {
-      const reader = new FileReader();
-      const base64 = await new Promise<string>((resolve, reject) => {
-        reader.onload = () => {
-          const result = reader.result as string;
-          resolve(result.split(',')[1] ?? result);
-        };
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-      });
-
-      // Parse the slip and compress for storage in parallel
-      const [res, compressed] = await Promise.all([
-        fetch('/api/ai/parse-bet-slip', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ imageBase64: base64, mediaType: file.type }),
-        }),
-        compressImage(file),
-      ]);
-
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Failed to parse slip');
-
-      // Auto-fill fields from parsed slip.
-      // gameStartTime is returned as "YYYY-MM-DDTHH:MM" already in ET,
-      // so we slice directly — no Date conversion needed to avoid timezone drift.
-      if (data.sport) setSport(MANUAL_SPORTS.includes(data.sport) ? data.sport : 'Other');
-      if (data.sport && !MANUAL_SPORTS.includes(data.sport)) setCustomSport(data.sport);
-      if (data.description) setDescription(data.description);
-      if (data.oddsAmerican) setOdds(String(data.oddsAmerican));
-      if (typeof data.gameStartTime === 'string' && data.gameStartTime.length >= 16) {
-        setGameDate(data.gameStartTime.slice(0, 10));   // "YYYY-MM-DD"
-        setGameTime(data.gameStartTime.slice(11, 16));  // "HH:MM"
-      }
-      if (compressed) setSlipImageDataUrl(compressed);
-      setSlipSuccess(true);
-      if (!isExpanded) setIsExpanded(true);
-    } catch (err) {
-      setSlipError(err instanceof Error ? err.message : 'Could not read slip');
-    } finally {
-      setIsParsingSlip(false);
-      if (fileInputRef.current) fileInputRef.current.value = '';
+  const fillFromSlip = (slip: SlipReading) => {
+    if (slip.sport) {
+      const listed = (MANUAL_SPORTS as readonly string[]).includes(slip.sport);
+      setSport(listed ? slip.sport : 'Other');
+      setCustomSport(listed ? '' : slip.sport);
     }
+    if (slip.description) setDescription(slip.description);
+    if (slip.oddsAmerican) setOdds(String(slip.oddsAmerican));
+    // Left blank when the slip didn't show it, so nobody submits a made-up time.
+    setGameDate(slip.gameDate ?? '');
+    setGameTime(slip.gameTime ?? '');
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -127,9 +66,8 @@ export function ManualBetForm(props: ManualBetFormProps) {
       }
 
       const oddsNumber = parseInt(odds);
-      if (isNaN(oddsNumber) || oddsNumber < 100 || oddsNumber > 10000) {
-        throw new Error('Odds must be between +100 and +10000');
-      }
+      const oddsProblem = oddsError(oddsNumber, maxOdds);
+      if (oddsProblem) throw new Error(oddsProblem);
 
       if (description.length > 500) {
         throw new Error('Description must be 500 characters or less');
@@ -168,10 +106,9 @@ export function ManualBetForm(props: ManualBetFormProps) {
       setDescription('');
       setOdds('');
       setGameDate('');
-      setGameTime('20:00');
+      setGameTime('');
       setIsKingLock(false);
       setIsExpanded(false);
-      setSlipSuccess(false);
       setSlipImageDataUrl(null);
 
       router.refresh();
@@ -212,44 +149,7 @@ export function ManualBetForm(props: ManualBetFormProps) {
         </button>
       </div>
 
-      {/* Screenshot upload */}
-      <div>
-        <input
-          ref={fileInputRef}
-          type="file"
-          accept="image/*"
-          className="hidden"
-          onChange={(e) => {
-            const file = e.target.files?.[0];
-            if (file) handleScreenshotUpload(file);
-          }}
-        />
-        <button
-          type="button"
-          onClick={() => fileInputRef.current?.click()}
-          disabled={isParsingSlip}
-          className="flex h-10 w-full items-center justify-center gap-2 rounded-lg border border-dashed border-line-strong text-sm text-soft transition-colors hover:border-line-hover hover:bg-raised disabled:opacity-50"
-        >
-          {isParsingSlip ? (
-            <><Loader2 size={15} className="animate-spin" /> Reading slip…</>
-          ) : (
-            <><Camera size={15} strokeWidth={1.5} /> Fill from a slip screenshot</>
-          )}
-        </button>
-        {slipError && (
-          <p className="text-xs text-loss mt-1 flex items-center gap-1">
-            <X size={12} /> {slipError}
-          </p>
-        )}
-        {slipSuccess && !slipError && (
-          <p className="text-xs text-win mt-1 text-center">
-            Slip read. Check the fields below
-          </p>
-        )}
-        {!slipError && !slipSuccess && !isParsingSlip && (
-          <p className="text-xs text-faint mt-1 text-center">AI will auto-fill the fields below</p>
-        )}
-      </div>
+      <SlipUpload onImage={setSlipImageDataUrl} onRead={fillFromSlip} />
 
       {error && (
         <div className="bg-loss/10 border border-loss/40 text-loss px-4 py-3 rounded-xl text-sm">
@@ -320,17 +220,19 @@ export function ManualBetForm(props: ManualBetFormProps) {
             onChange={(e) => setOdds(e.target.value)}
             placeholder="150"
             min={100}
-            max={10000}
+            max={maxOdds ?? HARD_MAX_ODDS}
             className="w-full pl-8 pr-4 py-2 bg-background border border-line rounded-lg focus:border-brass focus:outline-none"
             required
           />
         </div>
-        <p className="text-xs text-faint mt-1">Must be between +100 and +10000</p>
+        <p className="text-xs text-faint mt-1">
+          {maxOdds === null ? '+100 or higher, no cap in this league' : `+100 to ${formatCap(maxOdds)}`}
+        </p>
       </div>
 
       {/* Game Date + Time (split for better UX) */}
       <div>
-        <label className="block text-sm text-dim mb-1.5">Game Start *</label>
+        <label className="block text-sm text-dim mb-1.5">Game Start (ET) *</label>
         <div className="grid grid-cols-2 gap-2">
           <input
             type="date"

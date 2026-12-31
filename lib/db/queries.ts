@@ -103,14 +103,19 @@ export async function createBet(data: {
   gameStartTime: Date;
   isBonusBet?: boolean;
   bonusBetId?: string;
-  betSlipImage?: string | null;
+  slipImage?: string | null;
 }) {
-  return prisma.bet.create({ data });
+  const { slipImage, ...bet } = data;
+  return prisma.bet.create({
+    data: { ...bet, ...(slipImage ? { slip: { create: { image: slipImage } } } : {}) },
+  });
 }
 
 export async function updateBetStatus(
   betId: string,
-  status: BetStatus
+  status: BetStatus,
+  // A correction keeps the original date, so an old pick doesn't show up as a new result.
+  { keepResolvedAt = false }: { keepResolvedAt?: boolean } = {}
 ) {
   const bet = await prisma.bet.findUnique({
     where: { id: betId }
@@ -135,7 +140,7 @@ export async function updateBetStatus(
     data: {
       status,
       pointsAwarded,
-      resolvedAt: new Date()
+      resolvedAt: keepResolvedAt && bet.resolvedAt ? bet.resolvedAt : new Date()
     }
   });
 }
@@ -296,6 +301,7 @@ export async function getUserWithDetails(userId: string) {
     where: { id: userId },
     include: {
       bets: {
+        include: { slip: { select: { betId: true } } },
         orderBy: {
           createdAt: "desc"
         }

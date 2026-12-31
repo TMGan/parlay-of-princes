@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { formatOdds, formatDateET } from '@/lib/utils/format';
 import { Loader2, X } from 'lucide-react';
 import { KingLockBadge } from '@/components/ui/Badge';
+import { BetSlipPreview } from '@/components/betting/BetSlipPreview';
 
 interface User {
   id: string;
@@ -20,6 +21,7 @@ interface Bet {
   status: string;
   isKingLock: boolean;
   gameStartTime: string;
+  slip: { betId: string } | null;
 }
 
 export function UserDetailsModal({ user, onClose }: { user: User; onClose: () => void }) {
@@ -94,6 +96,7 @@ export function UserDetailsModal({ user, onClose }: { user: User; onClose: () =>
                           {bet.isKingLock && (
                             <KingLockBadge compact />
                           )}
+                          {bet.slip && <BetSlipPreview betId={bet.id} username={user.username} />}
                         </div>
                         <p className="text-sm">{bet.description}</p>
                         <p className="text-xs text-dim mt-1">

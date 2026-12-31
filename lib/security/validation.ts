@@ -26,11 +26,6 @@ export function validatePassword(password: string): boolean {
   return password.length >= 8 && password.length <= 100;
 }
 
-export function validateOdds(odds: number): boolean {
-  // Odds must be +100 or higher, max +10000
-  return Number.isInteger(odds) && odds >= 100 && odds <= 10000;
-}
-
 export function validateInviteCode(code: string): boolean {
   // 6-20 alphanumeric characters
   const codeRegex = /^[A-Z0-9]{6,20}$/;

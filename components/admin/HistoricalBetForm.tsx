@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { HARD_MAX_ODDS, oddsError } from '@/lib/utils/odds';
 import { Loader2 } from 'lucide-react';
 import { getWeekNumber } from '@/lib/utils/format';
 
@@ -58,9 +59,8 @@ export function HistoricalBetForm({ users }: HistoricalBetFormProps) {
       }
 
       const oddsNumber = parseInt(odds, 10);
-      if (isNaN(oddsNumber) || oddsNumber < 100 || oddsNumber > 10000) {
-        throw new Error('Odds must be between +100 and +10000');
-      }
+      const oddsProblem = oddsError(oddsNumber, null);
+      if (oddsProblem) throw new Error(oddsProblem);
 
       if (description.length > 500) {
         throw new Error('Description must be 500 characters or less');
@@ -201,7 +201,7 @@ export function HistoricalBetForm({ users }: HistoricalBetFormProps) {
               onChange={(e) => setOdds(e.target.value)}
               placeholder="150"
               min={100}
-              max={10000}
+              max={HARD_MAX_ODDS}
               className="w-full pl-8 pr-4 py-2 bg-background border border-line rounded focus:border-brass focus:outline-none"
               required
             />

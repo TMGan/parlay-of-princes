@@ -31,12 +31,12 @@ export default async function BetsPage({
     (paramLeagueId ? userLeagues.find((m) => m.league.id === paramLeagueId) : null) ??
     userLeagues[0]!;
 
-  const leagueId = activeLeagueMembership.league.id;
+  const { id: leagueId, maxOdds } = activeLeagueMembership.league;
   const now = new Date();
   const currentWeek = getWeekNumber(now);
   const weekRange = formatWeekRange(currentWeek);
 
-  const [userBets, activeBonusBets, pastPicks] = await Promise.all([
+  const [userBets, activeBonusBets, pastPicks, savedSlips] = await Promise.all([
     getUserBetsForWeek(user.id, currentWeek, leagueId),
     getActiveBonusBets(),
     prisma.bet.findMany({
@@ -51,6 +51,10 @@ export default async function BetsPage({
         pointsAwarded: true,
       },
       orderBy: { weekNumber: "desc" },
+    }),
+    prisma.betSlip.findMany({
+      where: { bet: { userId: user.id, leagueId, weekNumber: currentWeek } },
+      select: { betId: true },
     }),
   ]);
 
@@ -115,6 +119,8 @@ export default async function BetsPage({
             bets={userBets}
             weekNumber={currentWeek}
             ticketCode={`${String(currentWeek).padStart(4, "0")}-${initials}`}
+            maxOdds={maxOdds}
+            slipBetIds={savedSlips.map((s) => s.betId)}
           />
           <p className="mt-3 text-xs text-faint">
             Open picks can be edited until their game starts
@@ -157,6 +163,7 @@ export default async function BetsPage({
                     leagueId={leagueId}
                     canPlaceRegularBet={canPlaceRegularBet}
                     canPlaceKingLock={canPlaceKingLock}
+                    maxOdds={maxOdds}
                   />
                 </div>
               </div>
@@ -168,7 +175,7 @@ export default async function BetsPage({
               <h2 id="bonus-title" className="mb-3 font-display text-base font-bold uppercase tracking-wider text-foreground">
                 Bonus picks
               </h2>
-              <InlineBonusPicks picks={unclaimedBonusPicks} leagueId={leagueId} />
+              <InlineBonusPicks picks={unclaimedBonusPicks} leagueId={leagueId} maxOdds={maxOdds} />
             </section>
           )}
 

@@ -1,7 +1,7 @@
 import { requireAdmin } from '@/lib/auth/session';
 import { prisma } from '@/lib/db/client';
 import { BetResolutionForm } from '@/components/admin/BetResolutionForm';
-import { BetSlipPreview } from '@/components/admin/BetSlipPreview';
+import { BetSlipPreview } from '@/components/betting/BetSlipPreview';
 import { BulkResolvePanel } from '@/components/admin/BulkResolvePanel';
 import { WeekSelector } from '@/components/admin/WeekSelector';
 import { ResolveUserFilter } from '@/components/admin/ResolveUserFilter';
@@ -28,7 +28,7 @@ export default async function AdminResolvePage({
         ? { user: { username: selectedUser } }
         : {}),
     },
-    include: { user: { select: { username: true } } },
+    include: { user: { select: { username: true } }, slip: { select: { betId: true } } },
     orderBy: { gameStartTime: 'asc' },
   });
 
@@ -93,8 +93,8 @@ export default async function AdminResolvePage({
                     </div>
                     <div className="flex items-center gap-2 mb-1 flex-wrap">
                       <h3 className="text-[15px] font-medium">{bet.description}</h3>
-                      {bet.betSlipImage && (
-                        <BetSlipPreview imageDataUrl={bet.betSlipImage} username={bet.user.username} />
+                      {bet.slip && (
+                        <BetSlipPreview betId={bet.id} username={bet.user.username} />
                       )}
                     </div>
                     <p className="font-mono text-xs text-dim">

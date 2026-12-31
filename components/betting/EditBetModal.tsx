@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Loader2, X } from 'lucide-react';
+import { HARD_MAX_ODDS } from '@/lib/utils/odds';
 
 interface Bet {
   id: string;
@@ -11,7 +12,16 @@ interface Bet {
   gameStartTime: Date;
 }
 
-export function EditBetModal({ bet, onClose }: { bet: Bet; onClose: () => void }) {
+export function EditBetModal({
+  bet,
+  maxOdds,
+  onClose,
+}: {
+  bet: Bet;
+  /** The league's odds cap; null means no cap. */
+  maxOdds: number | null;
+  onClose: () => void;
+}) {
   const router = useRouter();
   const [description, setDescription] = useState(bet.description);
   const [odds, setOdds] = useState(String(bet.oddsLocked));
@@ -81,7 +91,7 @@ export function EditBetModal({ bet, onClose }: { bet: Bet; onClose: () => void }
                 value={odds}
                 onChange={(e) => setOdds(e.target.value)}
                 min={100}
-                max={10000}
+                max={Math.max(maxOdds ?? HARD_MAX_ODDS, bet.oddsLocked)}
                 required
                 className="w-full pl-8 pr-4 py-2 bg-background border border-line rounded focus:border-brass focus:outline-none"
               />

@@ -73,8 +73,9 @@ model Bet {
   status         BetStatus @default(PENDING)
   pointsAwarded  Int?
 
-  // Compressed JPEG data URL of the bet slip screenshot (stored by the user at bet creation)
+  // Unused: screenshots live in BetSlip so that loading picks never loads pictures.
   betSlipImage  String?
+  slip          BetSlip?
 
   gameStartTime DateTime
   createdAt     DateTime  @default(now())
@@ -85,6 +86,14 @@ model Bet {
   @@index([leagueId])
   @@index([status])
   @@index([gameStartTime])
+}
+
+// The slip screenshot a player uploaded with a pick, kept as proof.
+model BetSlip {
+  betId     String   @id
+  bet       Bet      @relation(fields: [betId], references: [id], onDelete: Cascade)
+  image     String   @db.Text // compressed JPEG data URL
+  createdAt DateTime @default(now())
 }
 
 enum BetStatus {
@@ -104,6 +113,7 @@ model League {
   joinCode    String         @unique
   minMembers  Int            @default(3)
   maxMembers  Int            @default(20)
+  maxOdds     Int?           @default(10000) // null = no cap
   createdAt   DateTime       @default(now())
   updatedAt   DateTime       @updatedAt
   members          LeagueMember[]

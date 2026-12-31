@@ -4,7 +4,9 @@ import { createBet, getUserBetsForWeek, getUserLeagues } from "@/lib/db/queries"
 import { isLeagueMember } from "@/lib/db/league-queries";
 import { MAX_GAME_AGE_MS, getWeekNumber } from "@/lib/utils/format";
 import { rateLimit, createRateLimitResponse } from "@/lib/security/rate-limit";
-import { sanitizeString, validateOdds } from "@/lib/security/validation";
+import { sanitizeString } from "@/lib/security/validation";
+import { DEFAULT_MAX_ODDS, oddsError } from "@/lib/utils/odds";
+import { validSlipImage } from "@/lib/betting/slip-image";
 import { handleError, handleValidationError } from "@/lib/security/error-handler";
 
 export async function POST(req: Request) {
@@ -33,9 +35,6 @@ export async function POST(req: Request) {
     if (!sanitizedSport || !sanitizedDescription) {
       return handleValidationError("Invalid input");
     }
-    if (!validateOdds(odds)) {
-      return handleValidationError("Odds must be between +100 and +10000");
-    }
     if (!gameStartTime || isNaN(new Date(gameStartTime).getTime())) {
       return handleValidationError("Invalid game time");
     }
@@ -54,6 +53,10 @@ export async function POST(req: Request) {
     if (!memberCheck) {
       return NextResponse.json({ error: "You are not a member of this league" }, { status: 403 });
     }
+
+    const league = userLeagues.find((m) => m.league.id === resolvedLeagueId)?.league;
+    const oddsProblem = oddsError(odds, league ? league.maxOdds : DEFAULT_MAX_ODDS);
+    if (oddsProblem) return handleValidationError(oddsProblem);
 
     const currentWeek = getWeekNumber(new Date());
     // Bet limits are now PER LEAGUE
@@ -74,15 +77,6 @@ export async function POST(req: Request) {
       );
     }
 
-    // Validate betSlipImage: must be a data URL and stay under 2MB
-    const MAX_IMAGE_BYTES = 2 * 1024 * 1024;
-    const validatedImage =
-      typeof betSlipImage === 'string' &&
-      betSlipImage.startsWith('data:image/') &&
-      betSlipImage.length <= MAX_IMAGE_BYTES
-        ? betSlipImage
-        : null;
-
     const bet = await createBet({
       userId: user.id,
       leagueId: resolvedLeagueId,
@@ -93,7 +87,7 @@ export async function POST(req: Request) {
       oddsLocked: odds,
       isKingLock,
       gameStartTime: new Date(gameStartTime),
-      betSlipImage: validatedImage,
+      slipImage: validSlipImage(betSlipImage),
     });
 
     return NextResponse.json({ success: true, bet });

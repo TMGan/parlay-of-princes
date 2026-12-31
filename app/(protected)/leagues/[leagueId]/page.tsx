@@ -9,6 +9,7 @@ import { LeagueOverview } from "@/components/leagues/LeagueOverview";
 import { StandingsTable } from "@/components/leagues/StandingsTable";
 import { LeagueWeeklyPicks } from "@/components/leagues/LeagueWeeklyPicks";
 import { LeagueChat } from "@/components/leagues/LeagueChat";
+import { LeagueOddsCap } from "@/components/leagues/LeagueOddsCap";
 import { LeagueAdminPanel } from "@/components/leagues/LeagueAdminPanel";
 import { ChatErrorBoundary } from "@/components/error-boundary/ChatErrorBoundary";
 
@@ -37,10 +38,13 @@ export default async function LeaguePage({ params }: { params: Promise<{ leagueI
     redirect("/dashboard");
   }
 
+  const canManage = userIsAdmin || user.role === "ADMIN";
+
   return (
     <div className="space-y-10">
       <LeagueOverview league={league} currentUserId={user.id} />
       {userIsAdmin && <LeagueAdminPanel leagueId={leagueId} />}
+      {canManage && <LeagueOddsCap leagueId={leagueId} maxOdds={league.maxOdds} />}
 
       <div className="grid grid-cols-[minmax(0,1fr)] gap-8 xl:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="min-w-0">
@@ -52,7 +56,7 @@ export default async function LeaguePage({ params }: { params: Promise<{ leagueI
               </h2>
               <span className="font-display text-sm font-semibold uppercase tracking-wide text-dim">{weeklyPicks.length} placed</span>
             </div>
-            <LeagueWeeklyPicks bets={weeklyPicks} currentUserId={user.id} />
+            <LeagueWeeklyPicks bets={weeklyPicks} currentUserId={user.id} canSeeSlips={canManage} />
           </section>
         </div>
 
