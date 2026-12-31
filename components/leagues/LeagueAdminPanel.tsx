@@ -10,7 +10,6 @@ interface PendingRequest {
   user: {
     id: string;
     username: string;
-    email: string;
   };
 }
 

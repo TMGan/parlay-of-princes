@@ -24,7 +24,6 @@ export interface LeagueWithDetails extends League {
   creator: {
     id: string;
     username: string;
-    email: string;
   };
   members: Array<{
     id: string;
@@ -34,7 +33,6 @@ export interface LeagueWithDetails extends League {
     user: {
       id: string;
       username: string;
-      email: string;
       totalPoints: number;
     };
   }>;
@@ -43,7 +41,6 @@ export interface LeagueWithDetails extends League {
 export interface LeaderboardEntry {
   userId: string;
   username: string;
-  email: string;
   totalPoints: number;
   betsWon: number;
   betsLost: number;

@@ -68,19 +68,20 @@ export async function createLeague(data: {
 }
 
 /**
- * Get league by ID with full member and creator details.
+ * Get league by ID with its members and creator.
+ * Every member can see the result, so it must not carry emails.
  */
 export async function getLeagueWithMembers(leagueId: string) {
   return prisma.league.findUnique({
     where: { id: leagueId },
     include: {
       creator: {
-        select: { id: true, username: true, email: true },
+        select: { id: true, username: true },
       },
       members: {
         include: {
           user: {
-            select: { id: true, username: true, email: true, totalPoints: true },
+            select: { id: true, username: true, totalPoints: true },
           },
         },
         orderBy: { joinedAt: 'asc' },
@@ -207,7 +208,7 @@ export async function getLeagueLeaderboard(leagueId: string, season: number = se
   const [members, recordOf] = await Promise.all([
     prisma.leagueMember.findMany({
       where: { leagueId, status: 'ACTIVE' },
-      select: { role: true, user: { select: { id: true, username: true, email: true } } },
+      select: { role: true, user: { select: { id: true, username: true } } },
     }),
     getSeasonRecords(leagueId, season),
   ]);
@@ -219,7 +220,6 @@ export async function getLeagueLeaderboard(leagueId: string, season: number = se
       return {
         userId: user.id,
         username: user.username,
-        email: user.email,
         totalPoints: r.points,
         betsWon: r.won,
         betsLost: r.lost,
@@ -333,7 +333,7 @@ export async function getPendingJoinRequests(leagueId: string) {
   return prisma.leagueMember.findMany({
     where: { leagueId, status: 'PENDING' },
     include: {
-      user: { select: { id: true, username: true, email: true } },
+      user: { select: { id: true, username: true } },
     },
     orderBy: { joinedAt: 'desc' },
   });
