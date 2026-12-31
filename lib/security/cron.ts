@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { prisma } from '@/lib/db/client';
 
 /**
  * Only Vercel's schedule may run the cron jobs: it sends CRON_SECRET with each call.
@@ -12,4 +13,11 @@ export function refuseCron(req: Request): NextResponse | null {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
   return null;
+}
+
+/** The database's own timer proves itself with a key it made up, which nobody has to copy anywhere. */
+export async function refuseTimer(req: Request): Promise<NextResponse | null> {
+  const given = req.headers.get('authorization');
+  const key = given ? await prisma.appSecret.findUnique({ where: { name: 'live-timer' } }) : null;
+  return key && given === `Bearer ${key.value}` ? null : NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 }

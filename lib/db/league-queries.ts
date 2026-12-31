@@ -305,7 +305,7 @@ export async function getLeagueMemberBetsForWeek(leagueId: string, weekNumber: n
 
   const bets = await prisma.bet.findMany({
     where: { userId: { in: memberIds }, weekNumber, leagueId },
-    include: { user: { select: { id: true, username: true } }, slip: { select: { betId: true } } },
+    include: { user: { select: { id: true, username: true } }, slip: { select: { betId: true } }, live: { select: { view: true } } },
     orderBy: [{ user: { username: 'asc' } }, { isKingLock: 'desc' }, { createdAt: 'asc' }],
   });
 

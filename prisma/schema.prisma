@@ -26,6 +26,8 @@ model User {
   // Which alerts to send, by text and to the devices in PushSubscription
   alertLastDay Boolean @default(true)
   alertBonus   Boolean @default(true)
+  // Live: one of their picks hit. Devices only, never by text
+  alertHit     Boolean @default(true)
 
   totalPoints Int @default(0)
   betsWon     Int @default(0)
@@ -87,6 +89,7 @@ model Bet {
   // Unused: screenshots live in BetSlip so that loading picks never loads pictures.
   betSlipImage  String?
   slip          BetSlip?
+  live          LivePick?
 
   gameStartTime DateTime
   createdAt     DateTime  @default(now())
@@ -315,4 +318,24 @@ model PasswordResetToken {
   createdAt DateTime  @default(now())
 
   @@index([userId])
+}
+
+/// Where a pick stands while its game is on, saved so everyone sees the same thing.
+model LivePick {
+  betId      String    @id
+  bet        Bet       @relation(fields: [betId], references: [id], onDelete: Cascade)
+  // Also keeps two visitors from checking the same pick at once
+  checkedAt  DateTime  @default(now())
+  // LiveView in lib/live/types.ts
+  view       Json?
+  // The result the stats gave last time, and since when. It has to hold for a while before it counts.
+  verdict    String?
+  verdictAt  DateTime?
+  hitAlertAt DateTime?
+}
+
+/// Made up by the database itself, for the timer that calls the app. Never leaves the server.
+model AppSecret {
+  name  String @id
+  value String
 }

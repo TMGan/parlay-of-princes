@@ -12,6 +12,7 @@ import {
   LogOut,
   MessageSquare,
   Plus,
+  Radio,
   Settings,
   Star,
   Ticket,
@@ -48,6 +49,7 @@ interface NavItem {
 const MAIN: NavItem[] = [
   { href: '/dashboard', label: 'Home', icon: Home },
   { href: '/bets', label: 'My bets', icon: Ticket },
+  { href: '/live', label: 'Live picks', icon: Radio },
   { href: '/bonus-bets', label: 'Bonus picks', icon: Star },
   { href: '/leaderboard', label: 'Standings', icon: ListOrdered },
   { href: '/odds', label: 'Odds', icon: TrendingUp },
@@ -348,6 +350,7 @@ export function AppNav({ username, avatarUrl, leagues, isAdmin, hasActiveBonusPi
               </button>
             </div>
             <div className="space-y-0.5">
+              <SideLink href="/live" label="Live picks" icon={Radio} active={isActive('/live')} onClick={closeMore} />
               <SideLink href="/bonus-bets" label="Bonus picks" icon={Star} active={isActive('/bonus-bets')} onClick={closeMore} trailing={bonusDot} />
               <SideLink href="/profile" label="Profile" icon={User} active={isActive('/profile')} onClick={closeMore} />
               {isAdmin && <SideLink href="/admin" label="Admin" icon={Settings} active={isActive('/admin')} onClick={closeMore} />}

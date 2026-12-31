@@ -9,10 +9,11 @@ export async function PATCH(req: Request) {
     const user = await getCurrentUser();
     if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
-    const { alertLastDay, alertBonus } = (await req.json()) as Record<string, unknown>;
+    const { alertLastDay, alertBonus, alertHit } = (await req.json()) as Record<string, unknown>;
     const data = {
       ...(typeof alertLastDay === 'boolean' ? { alertLastDay } : {}),
       ...(typeof alertBonus === 'boolean' ? { alertBonus } : {}),
+      ...(typeof alertHit === 'boolean' ? { alertHit } : {}),
     };
     if (Object.keys(data).length === 0) return handleValidationError('No changes provided');
 

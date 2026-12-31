@@ -71,6 +71,7 @@ export async function getUserBetsForWeek(userId: string, weekNumber: number, lea
       weekNumber,
       ...(leagueId ? { leagueId } : {}),
     },
+    include: { live: { select: { view: true } } },
     orderBy: { createdAt: 'desc' },
   });
 
