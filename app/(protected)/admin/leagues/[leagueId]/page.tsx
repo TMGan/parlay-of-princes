@@ -6,8 +6,9 @@ import { getStandingsRows } from '@/lib/leagues/standings';
 import { LeagueOddsCap } from '@/components/leagues/LeagueOddsCap';
 import { StandingsTable } from '@/components/leagues/StandingsTable';
 import { LeagueWeeklyPicks } from '@/components/leagues/LeagueWeeklyPicks';
-import { formatPoints, getWeekNumber, seasonAt, weekName } from '@/lib/utils/format';
-import { Avatar } from '@/components/ui/Avatar';
+import { getWeekNumber, seasonAt, weekName } from '@/lib/utils/format';
+import { DeleteLeague } from '@/components/admin/DeleteLeague';
+import { LeagueMembers } from '@/components/admin/LeagueMembers';
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
 
@@ -22,11 +23,12 @@ export default async function AdminLeagueDetailPage({
   const { leagueId } = await params;
   const currentWeek = getWeekNumber(new Date());
 
-  const [league, standings] = await Promise.all([
+  const [league, standings, others] = await Promise.all([
     prisma.league.findUnique({
       where: { id: leagueId },
       include: {
         creator: { select: { id: true, username: true, email: true } },
+        _count: { select: { bets: true, messages: true, pointAdjustments: true } },
         members: {
           where: { status: 'ACTIVE' },
           include: {
@@ -45,6 +47,11 @@ export default async function AdminLeagueDetailPage({
       },
     }),
     getStandingsRows(leagueId),
+    prisma.user.findMany({
+      where: { leagueMemberships: { none: { leagueId, status: 'ACTIVE' } } },
+      orderBy: { username: 'asc' },
+      select: { id: true, username: true },
+    }),
   ]);
 
   if (!league) notFound();
@@ -56,7 +63,7 @@ export default async function AdminLeagueDetailPage({
   // Get all members' bets for the current week
   const memberIds = league.members.map((m) => m.userId);
   const weeklyBets = await prisma.bet.findMany({
-    where: { userId: { in: memberIds }, weekNumber: currentWeek },
+    where: { leagueId, userId: { in: memberIds }, weekNumber: currentWeek },
     include: { user: { select: { id: true, username: true } }, slip: { select: { betId: true } } },
     orderBy: [{ user: { username: 'asc' } }, { createdAt: 'asc' }],
   });
@@ -94,50 +101,26 @@ export default async function AdminLeagueDetailPage({
         <StandingsTable rows={standings.rows} meId={admin.id} formWeeks={standings.formWeeks} />
       </section>
 
-      {/* All members */}
-      <section className="space-y-3">
-        <h2 className="font-display text-base font-bold uppercase tracking-wider text-foreground">Members <span className="font-mono text-xs text-faint">{league.members.length}</span></h2>
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="border-b border-line text-left text-xs text-faint">
-                <th className="pb-2 pr-4 font-normal">Player</th>
-                <th className="pb-2 pr-4 font-normal">Email</th>
-                <th className="pb-2 pr-4 font-normal text-right">{seasonAt()} points</th>
-                <th className="pb-2 pr-4 font-normal text-right">All-time points</th>
-                <th className="pb-2 text-center font-normal">W / L</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-line/50">
-              {members.map((m) => (
-                <tr key={m.userId} className="hover:bg-background-light transition-colors">
-                  <td className="py-3 pr-4">
-                    <div className="flex items-center gap-2">
-                      <Avatar username={m.user.username} size="sm" />
-                      <Link href={`/players/${m.user.username}`} className="hover:underline">
-                        {m.user.username}
-                      </Link>
-                      {m.role === 'ADMIN' && (
-                        <span className="font-mono text-xs text-faint">admin</span>
-                      )}
-                    </div>
-                  </td>
-                  <td className="py-3 pr-4 text-dim">{m.user.email}</td>
-                  <td className="py-3 pr-4 text-right font-mono tabular-nums">
-                    {formatPoints(standings.rows[rank.get(m.userId)!]?.points ?? 0)}
-                  </td>
-                  <td className="py-3 pr-4 text-right font-mono tabular-nums text-dim">
-                    {formatPoints(m.user.totalPoints)}
-                  </td>
-                  <td className="py-3 text-center font-mono tabular-nums text-dim">
-                    {standings.rows[rank.get(m.userId)!]?.won ?? 0}-{standings.rows[rank.get(m.userId)!]?.lost ?? 0}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </section>
+      <LeagueMembers
+        leagueId={league.id}
+        season={seasonAt()}
+        others={others}
+        members={members.map((m) => {
+          const row = standings.rows[rank.get(m.userId) ?? -1];
+          return {
+            userId: m.userId,
+            username: m.user.username,
+            email: m.user.email,
+            isAdmin: m.role === 'ADMIN',
+            isCreator: m.userId === league.creatorId,
+            points: row?.points ?? 0,
+            totalPoints: m.user.totalPoints,
+            record: `${row?.won ?? 0}-${row?.lost ?? 0}`,
+          };
+        })}
+      />
+
+      <DeleteLeague leagueId={league.id} name={league.name} picks={league._count.bets} messages={league._count.messages} adjustments={league._count.pointAdjustments} />
     </div>
   );
 }
