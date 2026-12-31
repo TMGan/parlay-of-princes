@@ -43,7 +43,7 @@ export async function PATCH(
 
     if (Object.keys(updates).length === 0) return handleValidationError('No changes provided');
 
-    const updated = await prisma.bet.update({ where: { id: betId }, data: updates });
+    const updated = await prisma.bet.update({ where: { id: betId }, data: { ...updates, gradeNote: null } });
     return NextResponse.json({ success: true, bet: updated });
   } catch (error) {
     return handleError(error, 'Edit Bet');

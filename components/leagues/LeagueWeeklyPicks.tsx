@@ -14,6 +14,7 @@ type Bet = {
   isBonusBet: boolean;
   bonusBetName?: string | null;
   gameStartTime: Date;
+  gradeNote?: string | null;
   user: { id: string; username: string };
   slip?: { betId: string } | null;
 };
@@ -83,6 +84,7 @@ export function LeagueWeeklyPicks({ bets, currentUserId, canSeeSlips = false }: 
                   <span className={cn('leading-snug', bet.status === 'LOST' ? 'text-dim' : 'font-medium text-foreground')}>
                     {bet.isBonusBet && <span className="text-faint">{bet.bonusBetName || 'Bonus'} · </span>}
                     {bet.description}
+                    {bet.gradeNote && bet.status !== 'PENDING' && <span className="mt-0.5 block text-sm font-normal text-dim">{bet.gradeNote}</span>}
                     {bet.slip && (isMe || canSeeSlips) && (
                       <span className="mt-1.5 block">
                         <BetSlipPreview betId={bet.id} username={isMe ? undefined : username} />
