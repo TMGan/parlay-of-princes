@@ -23,3 +23,9 @@ export async function sendAlert(kind: keyof typeof SWITCH, notice: Notice, who: 
   ]);
   return { texts, devices };
 }
+
+/** Tell one player their pick hit, on the devices they turned on. Free, so never by text. */
+export async function sendHitAlert(userId: string, notice: Notice): Promise<number> {
+  const devices = await prisma.pushSubscription.findMany({ where: { userId, user: { alertHit: true } } });
+  return sendPush(devices, notice);
+}

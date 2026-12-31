@@ -10,6 +10,8 @@ import { getCurrentAwards, getSeasonWeeks } from "@/lib/leagues/season-weeks";
 import { MatchupCard } from "@/components/leagues/MatchupCard";
 import { WeekAwards } from "@/components/leagues/WeekAwards";
 import { BetSlip } from "@/components/dashboard/BetSlip";
+import { LiveRefresh } from "@/components/live/LiveRefresh";
+import { getLiveBoard } from "@/lib/live/board";
 import { StandingsBars, type BarPlayer } from "@/components/dashboard/StandingsBars";
 import { Scoreboard, type ScoreFigure } from "@/components/dashboard/Scoreboard";
 import { ResultsTicker, type TickerItem } from "@/components/dashboard/ResultsTicker";
@@ -31,7 +33,7 @@ export default async function DashboardPage() {
   // The home screen follows one league: the most recently joined (getUserLeagues orders by joinedAt desc).
   const league = userLeagues[0]!.league;
 
-  const [leagueBets, standings, lastWeekBets, lastWeekLeagueBets, lastSeason, { matchups, records }, awards] = await Promise.all([
+  const [leagueBets, standings, lastWeekBets, lastWeekLeagueBets, lastSeason, { matchups, records }, awards, live] = await Promise.all([
     getLeagueMemberBetsForWeek(league.id, week),
     getLeagueLeaderboard(league.id),
     week > 1 ? getUserBetsForWeek(currentUser.id, week - 1, league.id) : Promise.resolve([]),
@@ -40,6 +42,7 @@ export default async function DashboardPage() {
     weekLabel === 1 ? getSeasonResult(league.id, season - 1) : Promise.resolve(null),
     getSeasonWeeks(league.id, season),
     getCurrentAwards(league.id, season),
+    getLiveBoard(league.id, now),
   ]);
   const matchup = matchups.find((m) => m.week === week && (m.home.userId === currentUser.id || m.away.userId === currentUser.id));
 
@@ -123,6 +126,19 @@ export default async function DashboardPage() {
     <div>
       <h1 className="sr-only">Week {weekLabel} in {league.name}</h1>
       <Scoreboard tag={`Wk ${weekLabel}`} caption={`${league.name} · ${season}`} figures={figures} />
+      <LiveRefresh active={live.open > 0} nextAt={live.nextAt?.getTime()} />
+
+      {live.open > 0 && (
+        <Link
+          href={`/live?leagueId=${league.id}`}
+          className="mb-6 flex items-center justify-between gap-4 rounded-xl border border-brass/50 bg-brass/10 px-4 py-3 transition-colors hover:border-brass"
+        >
+          <span className="font-display text-lg font-bold uppercase leading-tight tracking-wide">
+            {live.open} {live.open === 1 ? "pick" : "picks"} live in the league
+          </span>
+          <span className="shrink-0 font-display text-base font-bold uppercase tracking-wide text-brass">Follow</span>
+        </Link>
+      )}
 
       {lastSeason && (
         <Link

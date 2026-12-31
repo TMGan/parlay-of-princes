@@ -30,7 +30,7 @@ export interface Competitor {
 interface Status {
   period: number;
   displayClock?: string;
-  type: { name: string; completed: boolean };
+  type: { name: string; completed: boolean; state?: 'pre' | 'in' | 'post'; shortDetail?: string };
 }
 export interface Competition {
   id: string;
@@ -117,6 +117,15 @@ export function openEspn() {
         `${CORE}/${sport}/leagues/${league}/events/${game.id}/competitions/${game.id}/competitors/${teamId}/roster`
       );
       return entries.filter((e) => e.valid && !e.didNotPlay).map((e) => e.displayName);
+    },
+    /** Full names of the players on a team sheet whose listed name passes the test. The sheet itself shortens first names. */
+    async onSheet(game: GameEvent, teamId: string, test: (listed: string) => boolean): Promise<string[]> {
+      const [sport, league] = game.league.split('/');
+      const { entries } = await get<{ entries: { playerId: number; displayName: string }[] }>(
+        `${CORE}/${sport}/leagues/${league}/events/${game.id}/competitions/${game.id}/competitors/${teamId}/roster`
+      );
+      const people = entries.filter((e) => test(e.displayName));
+      return Promise.all(people.map(async (e) => (await get<{ displayName: string }>(`${CORE}/${sport}/leagues/${league}/athletes/${e.playerId}`)).displayName));
     },
   };
 }

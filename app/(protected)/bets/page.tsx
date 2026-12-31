@@ -9,6 +9,8 @@ import { StructuredBetForm } from "@/components/betting/StructuredBetForm";
 import { ManualBetForm } from "@/components/betting/ManualBetForm";
 import { InlineBonusPicks } from "@/components/betting/InlineBonusPicks";
 import { EditableSlip } from "@/components/betting/EditableSlip";
+import { LiveRefresh } from "@/components/live/LiveRefresh";
+import { LIVE_FOR_MS } from "@/lib/live/refresh";
 import { PadlockMark } from "@/components/ui/PadlockMark";
 import { PastWeeks } from "@/components/betting/PastWeeks";
 import { prisma } from "@/lib/db/client";
@@ -84,10 +86,13 @@ export default async function BetsPage({
       expiryDate: b.expiryDate.toISOString(),
     }));
 
+  const isLive = userBets.some((b) => b.status === "PENDING" && b.gameStartTime <= now && now.getTime() - b.gameStartTime.getTime() < LIVE_FOR_MS);
+
   const initials = (user.username ?? user.name ?? "PP").slice(0, 2).toUpperCase();
 
   return (
     <div>
+      <LiveRefresh active={isLive} />
       <header className="mb-6 md:mb-8">
         <p className="font-display text-sm font-semibold uppercase tracking-wide text-brass">
           {season} · Wk {weekLabel} · {weekRange}

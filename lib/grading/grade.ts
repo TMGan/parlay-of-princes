@@ -10,7 +10,7 @@ export type Verdict =
   /** Can't be settled from the stats: an admin has to. */
   | { status: 'ADMIN'; reason: string };
 
-interface PickToGrade {
+export interface PickToGrade {
   sport: string;
   description: string;
   gameStartTime: Date;
@@ -19,7 +19,7 @@ interface PickToGrade {
 
 const HOUR = 3600_000;
 
-function leaguesFor(sport: string): { family: Family; leagues: string[] } | null {
+export function leaguesFor(sport: string): { family: Family; leagues: string[] } | null {
   const s = plain(sport);
   const is = (...words: string[]) => words.some((w) => hasWords(s, w));
   if (is('ncaaf', 'cfb', 'college football')) return { family: 'football', leagues: ['football/college-football'] };
@@ -78,7 +78,7 @@ export async function gradePick(pick: PickToGrade, espn: Espn): Promise<Verdict>
 
 /** Schools and countries go by their place; pro teams go by their nickname. */
 type Naming = 'pro' | 'college' | 'soccer';
-const namingOf = (league: string): Naming => (league.startsWith('soccer') ? 'soccer' : league.includes('college') ? 'college' : 'pro');
+export const namingOf = (league: string): Naming => (league.startsWith('soccer') ? 'soccer' : league.includes('college') ? 'college' : 'pro');
 
 const ANOTHER_SCHOOL_BEFORE = /\b(?:north|south|east|west|northern|southern|eastern|western|central|new)$/;
 const ANOTHER_SCHOOL_AFTER = /^(?:state|tech|southern|am|a m|city|united)\b/;
@@ -93,7 +93,7 @@ function aliases(team: Team, kind: Naming): string[] {
   return [...new Set(all)].sort((a, b) => b.length - a.length);
 }
 
-function mentions(text: string, team: Team, kind: Naming): boolean {
+export function mentions(text: string, team: Team, kind: Naming): boolean {
   const t = plain(text);
   // "Seattle Defense", "Dallas -3.5": a city on its own is fine, "New York Mets" is not the Yankees
   const city = plain(team.location ?? '');
@@ -108,11 +108,11 @@ function mentions(text: string, team: Team, kind: Naming): boolean {
   });
 }
 
-const teamsOf = (game: GameEvent) => (game.competitions?.[0]?.competitors ?? []).flatMap((c) => (c.team ? [c.team] : []));
-const startOf = (game: GameEvent) => new Date(game.date).getTime();
+export const teamsOf = (game: GameEvent) => (game.competitions?.[0]?.competitors ?? []).flatMap((c) => (c.team ? [c.team] : []));
+export const startOf = (game: GameEvent) => new Date(game.date).getTime();
 
 /** The game a pick is about. Several only when the pick names no team and more than one starts then. */
-async function findGames(pick: PickToGrade, leagues: string[], espn: Espn): Promise<GameEvent[]> {
+export async function findGames(pick: PickToGrade, leagues: string[], espn: Espn): Promise<GameEvent[]> {
   const start = pick.gameStartTime.getTime();
   const days = [0, -1, 1].map((d) => new Date(start + d * 24 * HOUR));
   const boards = await Promise.all(leagues.flatMap((l) => days.map((d) => espn.events(l, d))));
@@ -138,7 +138,7 @@ async function findGames(pick: PickToGrade, leagues: string[], espn: Espn): Prom
 
 // ── Player stats ────────────────────────────────────────────────────────────
 
-interface Line_ {
+export interface Line_ {
   name: string;
   id: string;
   teamId: string;
@@ -147,7 +147,7 @@ interface Line_ {
   stats: Map<string, string>;
 }
 
-function playersIn(summary: Summary): Line_[] {
+export function playersIn(summary: Summary): Line_[] {
   const players = new Map<string, Line_>();
   for (const side of summary.boxscore?.players ?? []) {
     for (const group of side.statistics) {
@@ -172,7 +172,7 @@ function playersIn(summary: Summary): Line_[] {
   return [...players.values()];
 }
 
-const LABELS: Record<Stat, string> = {
+export const LABELS: Record<Stat, string> = {
   passYds: 'passing yards', rushYds: 'rushing yards', recYds: 'receiving yards', rushRecYds: 'rushing and receiving yards',
   passRushYds: 'passing and rushing yards', receptions: 'receptions', passTds: 'passing TDs', rushTds: 'rushing TDs', recTds: 'receiving TDs',
   completions: 'completions', passAttempts: 'pass attempts', carries: 'carries', sacks: 'sacks', touchdowns: 'TDs',
@@ -188,15 +188,26 @@ const ONE: Partial<Record<Stat, string>> = {
   assists: 'assist', points: 'point', homeRuns: 'home run', hits: 'hit', runs: 'run', rbis: 'RBI', strikeouts: 'strikeout', stolenBases: 'stolen base',
   totalBases: 'total base', extraBaseHits: 'extra-base hit', threes: 'three', shots: 'shot', walks: 'walk', shotsOnGoal: 'shot on goal',
 };
-const say = (n: number, stat: Stat) => `${n} ${n === 1 ? (ONE[stat] ?? LABELS[stat]) : LABELS[stat]}`;
+export const say = (n: number, stat: Stat) => `${n} ${n === 1 ? (ONE[stat] ?? LABELS[stat]) : LABELS[stat]}`;
 
 const isTouchdown = (p: Play) => /touchdown|reception|return/i.test(p.type.text ?? '') || p.type.abbreviation === 'TD';
-/** "Joe Burrow 5 Yd Rush (Kick)" -> "Joe Burrow" */
-const touchdownScorer = (p: Play) => /^(.+?)\s+-?\d+\s+(?:yd|yard)/i.exec(p.text ?? '')?.[1] ?? null;
+/**
+ * "Joe Burrow 5 Yd Rush (Kick)" -> "Joe Burrow".
+ * During a game the feed shortens it: "D. Clark run for 6 yds, for a TD", "A. Philo pass to D. Wilson for 9 yds".
+ * That is good enough to follow along when one player fits, but never to settle: the full name comes later.
+ */
+export function touchdownScorer(p: Play, s: Summary): string | null {
+  const text = (p.text ?? '').split('(')[0]!;
+  const full = /^(.+?)\s+-?\d+\s+(?:yd|yard)/i.exec(text)?.[1];
+  if (full && !/^\p{L}\.\s/u.test(full) && !/\s(?:run|rush|pass|return|for|to)\b/.test(full)) return full;
+  if (s.header.competitions[0]?.status.type.completed !== false) return null;
+  const live = /\bpass(?: complete)? to (.+?) for\b/i.exec(text)?.[1] ?? /^(.+?) (?:run|rush) for\b/i.exec(text)?.[1];
+  return live ? (findPerson(live, playersIn(s), (x) => x.name)?.name ?? null) : null;
+}
 const touchdowns = (s: Summary) => (s.scoringPlays ?? []).filter(isTouchdown);
 
 /** A player's number for a stat, or null when the box score can't answer. */
-function readStat(p: Line_, stat: Stat, s: Summary, family: Family, claim: { firstHalf?: boolean; extraTime?: boolean }): number | null {
+export function readStat(p: Line_, stat: Stat, s: Summary, family: Family, claim: { firstHalf?: boolean; extraTime?: boolean }): number | null {
   // In football a missing group means zero: a receiver with no carries has no rushing line
   const num = (key: string, part = 0): number | null => {
     const raw = p.stats.get(key);
@@ -209,8 +220,8 @@ function readStat(p: Line_, stat: Stat, s: Summary, family: Family, claim: { fir
   if (family === 'football') {
     if (stat === 'touchdowns') {
       const plays = touchdowns(s).filter((t) => !claim.firstHalf || t.period.number <= 2);
-      if (!s.scoringPlays || plays.some((t) => !touchdownScorer(t))) return null;
-      return plays.filter((t) => findPerson(touchdownScorer(t)!, [p], (x) => x.name)).length;
+      if (!s.scoringPlays || plays.some((t) => !touchdownScorer(t, s))) return null;
+      return plays.filter((t) => findPerson(touchdownScorer(t, s)!, [p], (x) => x.name)).length;
     }
     // Only quarterbacks have a passing line; without one this may be a different player of the same name
     if (/^(?:pass|completions)/.test(stat) && ![...p.stats.keys()].some((k) => k.startsWith('passing.'))) return null;
@@ -334,8 +345,8 @@ async function findPlayer(name: string, games: GameEvent[], family: Family, espn
   return { stop: unfinished ? { status: 'WAIT' } : admin(`No stats found for ${name}`) };
 }
 
-const isOver = (game: { status: GameEvent['status'] }) => game.status.type.completed && !/postpon|cancel|suspend|abandon|forfeit/i.test(game.status.type.name);
-const isLive = (game: { status: GameEvent['status'] }) => !/postpon|cancel|suspend|abandon|forfeit/i.test(game.status.type.name) && !game.status.type.completed;
+export const isOver = (game: { status: GameEvent['status'] }) => game.status.type.completed && !/postpon|cancel|suspend|abandon|forfeit/i.test(game.status.type.name);
+export const isLive = (game: { status: GameEvent['status'] }) => !/postpon|cancel|suspend|abandon|forfeit/i.test(game.status.type.name) && !game.status.type.completed;
 
 async function gradeStat(claim: Extract<Claim, { kind: 'stat' }>, games: GameEvent[], family: Family, espn: Espn): Promise<Verdict> {
   let total = 0;
@@ -361,17 +372,15 @@ async function gradeDoubles(claim: Extract<Claim, { kind: 'doubles' }>, games: G
   return settle(tens >= claim.categories, `${found.player.name}: ${values.slice(0, 3).map((v, i) => say(v!, stats[i]!)).join(', ')}`);
 }
 
-async function gradeScorer(claim: Extract<Claim, { kind: 'scorer' }>, games: GameEvent[], family: Family, espn: Espn): Promise<Verdict> {
-  const found = await findPlayer(claim.player, games, family, espn);
-  if ('stop' in found) return found.stop;
-  const { summary: s, player } = found;
+/** Who scored first or last, so far or in the end. Known with no scorer: nobody has. */
+export function scorerIn(claim: Extract<Claim, { kind: 'scorer' }>, s: Summary, family: Family): { known: boolean; scorer: string | null } {
   const pickOut = <T>(list: T[]) => (claim.order === 'first' ? list[0] : list.at(-1));
 
   let scorer: string | null = null;
   let known = false;
   if (claim.what === 'touchdown' && family === 'football' && s.scoringPlays) {
     const play = pickOut(touchdowns(s));
-    scorer = play ? touchdownScorer(play) : null;
+    scorer = play ? touchdownScorer(play, s) : null;
     known = !play || scorer !== null;
   } else if (claim.what === 'goal' && family === 'hockey' && s.plays) {
     const play = pickOut(s.plays.filter((p) => p.scoringPlay && p.period.number <= 4));
@@ -387,11 +396,23 @@ async function gradeScorer(claim: Extract<Claim, { kind: 'scorer' }>, games: Gam
     scorer = playersIn(s).find((p) => p.id === id)?.name ?? null;
     known = scorer !== null;
   }
+  return { known, scorer };
+}
+
+async function gradeScorer(claim: Extract<Claim, { kind: 'scorer' }>, games: GameEvent[], family: Family, espn: Espn): Promise<Verdict> {
+  const found = await findPlayer(claim.player, games, family, espn);
+  if ('stop' in found) return found.stop;
+  const { summary, player } = found;
+  const { known, scorer } = scorerIn(claim, summary, family);
   if (!known) return admin(`The ${claim.order} ${claim.what} isn't listed`);
   const what = claim.what === 'touchdown' ? 'TD' : claim.what;
   if (scorer === null) return settle(false, `No ${what} was scored`);
   return settle(findPerson(scorer, [player], (p) => p.name) !== null, `${claim.order === 'first' ? 'First' : 'Last'} ${what}: ${scorer}`);
 }
+
+/** Touchdowns a team's defense or special teams scored. */
+export const returnTouchdowns = (s: Summary, teamId: string): Play[] =>
+  (s.scoringPlays ?? []).filter((p) => p.team?.id === teamId && /\b(?:interception|fumble|punt|kickoff|kick|field goal)\b.*\b(?:return|recovery)\b/i.test(p.text?.split('(')[0] ?? ''));
 
 async function gradeTeamTouchdown(claim: Extract<Claim, { kind: 'teamTouchdown' }>, games: GameEvent[], espn: Espn): Promise<Verdict> {
   const game = games.length === 1 ? games[0]! : null;
@@ -401,7 +422,7 @@ async function gradeTeamTouchdown(claim: Extract<Claim, { kind: 'teamTouchdown' 
   if (teams.length !== 1) return admin("Couldn't tell which team");
   const s = await espn.summary(game);
   if (!s.scoringPlays) return admin('No scoring plays listed');
-  const scored = s.scoringPlays.filter((p) => p.team?.id === teams[0]!.id && /\b(?:interception|fumble|punt|kickoff|kick|field goal)\b.*\b(?:return|recovery)\b/i.test(p.text?.split('(')[0] ?? ''));
+  const scored = returnTouchdowns(s, teams[0]!.id);
   return settle(scored.length > 0, scored[0]?.text ? `D/ST TD: ${scored[0].text}` : `${teams[0]!.displayName}: no D/ST TD`);
 }
 

@@ -40,11 +40,11 @@ function Switch({ label, checked, onChange, disabled }: { label: string; checked
 }
 
 /** Free notifications on this device, and which alerts to get. */
-export function AlertSettings({ publicKey, lastDay, bonus }: { publicKey: string | null; lastDay: boolean; bonus: boolean }) {
+export function AlertSettings({ publicKey, lastDay, bonus, hit }: { publicKey: string | null; lastDay: boolean; bonus: boolean; hit: boolean }) {
   const [device, setDevice] = useState<Device>('checking');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const [kinds, setKinds] = useState({ alertLastDay: lastDay, alertBonus: bonus });
+  const [kinds, setKinds] = useState({ alertLastDay: lastDay, alertBonus: bonus, alertHit: hit });
 
   useEffect(() => {
     void readDevice().then(setDevice, () => setDevice('unsupported'));
@@ -113,6 +113,7 @@ export function AlertSettings({ publicKey, lastDay, bonus }: { publicKey: string
         ))}
       <Switch label="Last day and I have no picks in" checked={kinds.alertLastDay} disabled={busy} onChange={(on) => void setKind('alertLastDay', on)} />
       <Switch label="New bonus pick" checked={kinds.alertBonus} disabled={busy} onChange={(on) => void setKind('alertBonus', on)} />
+      {publicKey && <Switch label="My pick hit (notifications only, no texts)" checked={kinds.alertHit} disabled={busy} onChange={(on) => void setKind('alertHit', on)} />}
       {error && (
         <p className="mt-1 text-sm text-loss" role="alert">
           {error}

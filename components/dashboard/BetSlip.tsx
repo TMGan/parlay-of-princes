@@ -4,6 +4,8 @@ import { PadlockMark } from '@/components/ui/PadlockMark';
 import { formatDateTimeET, formatOdds, formatPoints, weekOf } from '@/lib/utils/format';
 import { REGULAR_PICKS_PER_WEEK, pickValue } from '@/lib/dashboard/week';
 import { cn } from '@/lib/utils/cn';
+import { LiveProgress, liveLabel } from '@/components/live/LiveProgress';
+import type { LiveView } from '@/lib/live/types';
 
 export interface SlipBet {
   id: string;
@@ -16,6 +18,8 @@ export interface SlipBet {
   status: string;
   pointsAwarded: number | null;
   gameStartTime: Date | string;
+  /** Where it stands while its game is on (saved by lib/live/refresh.ts). */
+  live?: { view: unknown } | null | undefined;
 }
 
 /** The perforated tear line, with half-circle notches cut into both edges. */
@@ -51,6 +55,7 @@ const EDGE: Record<string, string> = {
 
 function SlipLine({ bet, now, actions }: { bet: SlipBet; now: Date; actions?: React.ReactNode }) {
   const started = new Date(bet.gameStartTime) <= now;
+  const view = started && bet.status === 'PENDING' ? ((bet.live?.view as LiveView | null | undefined) ?? null) : null;
   return (
     <li
       className={cn(
@@ -74,12 +79,18 @@ function SlipLine({ bet, now, actions }: { bet: SlipBet; now: Date; actions?: Re
           )}
         </p>
         <p className={cn('mt-0.5 line-clamp-2 text-[15px] font-semibold leading-snug', bet.status === 'LOST' && 'text-ink-muted')}>{bet.description}</p>
+        {view?.game && (
+          <p className="mt-1 font-display text-sm font-semibold tabular-nums text-ink-muted">
+            {view.game.score ?? view.game.name} · {view.game.clock}
+          </p>
+        )}
+        {view && <LiveProgress view={view} paper />}
       </div>
       <div className="flex flex-col items-end gap-1 text-right">
         <span className="font-display text-[22px] font-bold leading-none tabular-nums">{formatOdds(bet.oddsLocked)}</span>
         {bet.status === 'PENDING' ? (
-          <span className={cn('font-display text-xs font-semibold uppercase tracking-wide', started ? 'text-ink-brass' : 'text-ink-muted')}>
-            {started ? 'Live' : formatDateTimeET(bet.gameStartTime)}
+          <span className={cn('font-display text-xs font-semibold uppercase tracking-wide', view?.sure === 'hit' ? 'text-ink-win' : view?.sure === 'miss' ? 'text-ink-loss' : started ? 'text-ink-brass' : 'text-ink-muted')}>
+            {started ? liveLabel(view) : formatDateTimeET(bet.gameStartTime)}
           </span>
         ) : (
           <span className="flex items-center gap-2">

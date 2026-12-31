@@ -1,5 +1,6 @@
 /**
- * The morning job (Vercel Cron). Draws the week's matchups if it's a new week, settles
+ * The morning job (Vercel Cron). Most picks settle soon after their game (lib/live/refresh.ts);
+ * this catches the rest. Draws the week's matchups if it's a new week, settles
  * finished picks from ESPN's box scores, then posts the weekly awards in chat.
  * Anything the stats can't answer stays open, with the reason, for an admin.
  */
@@ -7,10 +8,9 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db/client';
 import { refuseCron } from '@/lib/security/cron';
-import { updateBetStatus, updateUserStats, getUserById } from '@/lib/db/queries';
-import { createBetResolvedActivities } from '@/lib/db/league-queries';
 import { openEspn } from '@/lib/grading/espn';
 import { gradePick, type Verdict } from '@/lib/grading/grade';
+import { settlePick } from '@/lib/grading/settle';
 import { drawMatchups } from '@/lib/leagues/season-weeks';
 import { postAwards } from '@/lib/leagues/chat-posts';
 
@@ -68,16 +68,7 @@ export async function GET(req: NextRequest) {
         }
         continue;
       }
-      // An admin may have settled it while we were looking things up
-      const current = await prisma.bet.findUnique({ where: { id: pick.id }, select: { status: true } });
-      if (current?.status !== 'PENDING') continue;
-
-      const bet = await updateBetStatus(pick.id, verdict.status, { note: verdict.note });
-      const [user] = await Promise.all([getUserById(bet.userId), updateUserStats(bet.userId)]);
-      if (user) {
-        await createBetResolvedActivities(bet.userId, user.username, bet.description, verdict.status, bet.pointsAwarded);
-      }
-      resolved++;
+      if (await settlePick(pick.id, verdict)) resolved++;
     } catch (err) {
       errors.push(`${pick.id}: ${err instanceof Error ? err.message : 'unknown error'}`);
     }

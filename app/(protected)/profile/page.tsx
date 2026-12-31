@@ -104,7 +104,7 @@ export default async function ProfilePage() {
         </h2>
         <div className="max-w-xl divide-y divide-line overflow-hidden rounded-[14px] border border-line bg-muted">
           <ProfileEditForm currentUsername={user.username} />
-          <AlertSettings publicKey={pushKey()} lastDay={user.alertLastDay} bonus={user.alertBonus} />
+          <AlertSettings publicKey={pushKey()} lastDay={user.alertLastDay} bonus={user.alertBonus} hit={user.alertHit} />
           <PhoneSmsForm currentPhone={user.phoneNumber ?? null} currentOptIn={user.smsOptIn} />
         </div>
       </section>
