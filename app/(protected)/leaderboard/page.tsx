@@ -3,14 +3,15 @@ import { ChevronRight } from 'lucide-react';
 import { requireAuth } from '@/lib/auth/session';
 import { getUserLeagues } from '@/lib/db/queries';
 import { getStandingsRows } from '@/lib/leagues/standings';
-import { getWeekNumber } from '@/lib/utils/format';
+import { getLeagueSeasons } from '@/lib/leagues/season-records';
+import { seasonAt } from '@/lib/utils/format';
 import { cn } from '@/lib/utils/cn';
 import { StandingsTable } from '@/components/leagues/StandingsTable';
 
 export default async function StandingsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ leagueId?: string }>;
+  searchParams: Promise<{ leagueId?: string; season?: string }>;
 }) {
   const user = await requireAuth();
   const userLeagues = await getUserLeagues(user.id);
@@ -27,11 +28,13 @@ export default async function StandingsPage({
     );
   }
 
-  const { leagueId: param } = await searchParams;
+  const { leagueId: param, season: seasonParam } = await searchParams;
   const membership = (param ? userLeagues.find((m) => m.league.id === param) : null) ?? userLeagues[0]!;
   const league = membership.league;
 
-  const { rows, formWeeks } = await getStandingsRows(league.id, getWeekNumber(new Date()));
+  const seasons = await getLeagueSeasons(league.id);
+  const season = seasons.find((s) => String(s) === seasonParam) ?? seasonAt();
+  const { rows, formWeeks } = await getStandingsRows(league.id, season);
 
   return (
     <div>
@@ -40,7 +43,7 @@ export default async function StandingsPage({
           <p className="font-display text-sm font-semibold uppercase tracking-wide text-brass">
             {league.name} · {rows.length} players
           </p>
-          <h1 className="mt-2 font-display text-[32px] font-bold uppercase leading-none tracking-wide">Standings</h1>
+          <h1 className="mt-2 font-display text-[32px] font-bold uppercase leading-none tracking-wide">{season} standings</h1>
         </div>
         <Link
           href={`/leagues/${league.id}`}
@@ -71,6 +74,24 @@ export default async function StandingsPage({
               </Link>
             );
           })}
+        </nav>
+      )}
+
+      {seasons.length > 1 && (
+        <nav aria-label="Season" className="mb-6 flex gap-1 overflow-x-auto">
+          {seasons.map((s) => (
+            <Link
+              key={s}
+              href={`/leaderboard?leagueId=${league.id}&season=${s}`}
+              aria-current={s === season ? 'page' : undefined}
+              className={cn(
+                'h-10 shrink-0 rounded-lg px-4 font-display text-base font-bold tabular-nums leading-10 transition-colors',
+                s === season ? 'bg-raised text-foreground' : 'text-dim hover:text-foreground'
+              )}
+            >
+              {s}
+            </Link>
+          ))}
         </nav>
       )}
 

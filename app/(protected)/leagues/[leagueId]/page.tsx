@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 import { requireAuth } from "@/lib/auth/session";
 import { getLeagueWithMembers, isLeagueMember, isLeagueAdmin } from "@/lib/db/queries";
 import { getLeagueActivity, getLeagueMemberBetsForWeek } from "@/lib/db/league-queries";
-import { getWeekNumber, formatWeekRange } from "@/lib/utils/format";
+import { getWeekNumber, formatWeekRange, seasonAt, weekName } from "@/lib/utils/format";
 import { getStandingsRows } from "@/lib/leagues/standings";
 import { LeagueActivityFeed } from "@/components/leagues/LeagueActivityFeed";
 import { LeagueOverview } from "@/components/leagues/LeagueOverview";
@@ -28,7 +28,7 @@ export default async function LeaguePage({ params }: { params: Promise<{ leagueI
 
   const [league, standings, userIsAdmin, activities, weeklyPicks] = await Promise.all([
     getLeagueWithMembers(leagueId),
-    getStandingsRows(leagueId, currentWeek),
+    getStandingsRows(leagueId),
     isLeagueAdmin(leagueId, user.id),
     getLeagueActivity(leagueId).catch(() => []),
     getLeagueMemberBetsForWeek(leagueId, currentWeek).catch(() => []),
@@ -51,7 +51,7 @@ export default async function LeaguePage({ params }: { params: Promise<{ leagueI
           <section aria-labelledby="week-picks">
             <div className="mb-3 flex items-baseline justify-between gap-4">
               <h2 id="week-picks" className="font-display text-base font-bold uppercase tracking-wider text-foreground">
-                Week {currentWeek} picks{" "}
+                {weekName(currentWeek)} picks{" "}
                 <span className="font-display text-sm font-semibold text-dim">{weekRange}</span>
               </h2>
               <span className="font-display text-sm font-semibold uppercase tracking-wide text-dim">{weeklyPicks.length} placed</span>
@@ -70,7 +70,7 @@ export default async function LeaguePage({ params }: { params: Promise<{ leagueI
       <section aria-labelledby="league-standings">
         <div className="mb-3">
           <h2 id="league-standings" className="font-display text-base font-bold uppercase tracking-wider text-foreground">
-            Standings
+            {seasonAt()} standings
           </h2>
         </div>
         <StandingsTable rows={standings.rows} meId={user.id} formWeeks={standings.formWeeks} />

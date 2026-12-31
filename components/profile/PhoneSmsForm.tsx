@@ -113,7 +113,7 @@ export function PhoneSmsForm({ currentPhone, currentOptIn }: PhoneSmsFormProps) 
               className="mt-0.5 w-4 h-4 shrink-0"
             />
             <span className="text-sm text-soft">
-              Send me text reminders when bonus picks go live and on Sunday when
+              Send me text reminders when bonus picks go live and on the last day of the week when
               I haven&apos;t placed my picks yet.{' '}
               <span className="text-faint">(Max 2 texts/week)</span>
             </span>

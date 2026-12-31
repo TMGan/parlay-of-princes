@@ -1,5 +1,7 @@
 import { prisma } from '@/lib/db/client';
 import type { League, LeaderboardEntry } from '@/lib/types/league';
+import { getSeasonRecords } from '@/lib/leagues/season-records';
+import { seasonAt } from '@/lib/utils/format';
 
 const SAFE_CHARACTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // Excludes confusing chars: 0/O, 1/I
 const JOIN_CODE_LENGTH = 6;
@@ -199,121 +201,34 @@ export async function isLeagueMember(leagueId: string, userId: string): Promise<
 }
 
 /**
- * Recalculate and persist per-league stats for a user across all their active leagues.
- * Called after every bet resolution. Only counts bets placed after the member joined
- * so mid-season joiners start fresh and re-resolutions stay accurate.
+ * A league's standings for one season (the current one unless told otherwise).
  */
-export async function updateLeagueMemberStats(userId: string, leagueId?: string): Promise<void> {
-  const memberships = await prisma.leagueMember.findMany({
-    where: {
-      userId,
-      status: 'ACTIVE',
-      ...(leagueId ? { leagueId } : {}),
-    },
-  });
+export async function getLeagueLeaderboard(leagueId: string, season: number = seasonAt()): Promise<LeaderboardEntry[]> {
+  const [members, recordOf] = await Promise.all([
+    prisma.leagueMember.findMany({
+      where: { leagueId, status: 'ACTIVE' },
+      select: { role: true, user: { select: { id: true, username: true, email: true } } },
+    }),
+    getSeasonRecords(leagueId, season),
+  ]);
 
-  await Promise.all(
-    memberships.map(async (membership) => {
-      // Fetch bets, manual adjustments, and admin overrides for this league in parallel.
-      // Include adjustments with leagueId = null as legacy "global" adjustments so that
-      // records created before the leagueId column was added are not silently dropped.
-      const [bets, adjustments] = await Promise.all([
-        prisma.bet.findMany({ where: { userId, leagueId: membership.leagueId } }),
-        prisma.pointAdjustment.findMany({
-          where: {
-            userId,
-            OR: [{ leagueId: membership.leagueId }, { leagueId: null }],
-          },
-        }),
-      ]);
-
-      const betPoints = bets
-        .filter((b) => b.status === 'WON')
-        .reduce((sum, b) => sum + (b.pointsAwarded ?? 0), 0);
-      const adjustmentPoints = adjustments.reduce((sum, a) => sum + a.amount, 0);
-
-      const leaguePoints = betPoints + adjustmentPoints;
-      // leagueBetsWonOffset lets admins add/subtract from the derived win count
-      const leagueBetsWon = bets.filter((b) => b.status === 'WON').length + membership.leagueBetsWonOffset;
-      // A "loss" is any resolved pick that didn't win — LOST or VOIDED both count.
-      const leagueBetsLost = bets.filter((b) => b.status === 'LOST' || b.status === 'VOIDED').length;
-      // leagueBiggestHitOverride replaces the derived value when set by an admin
-      const derivedBiggestHit = Math.max(0, ...bets.map((b) => b.pointsAwarded ?? 0));
-      const leagueBiggestHit = membership.leagueBiggestHitOverride ?? derivedBiggestHit;
-
-      await prisma.leagueMember.update({
-        where: { id: membership.id },
-        data: { leaguePoints, leagueBetsWon, leagueBetsLost, leagueBiggestHit },
-      });
+  return members
+    .map(({ role, user }) => {
+      const r = recordOf(user.id);
+      const settled = r.won + r.lost;
+      return {
+        userId: user.id,
+        username: user.username,
+        email: user.email,
+        totalPoints: r.points,
+        betsWon: r.won,
+        betsLost: r.lost,
+        winRate: settled > 0 ? Math.round((r.won / settled) * 100) : 0,
+        biggestOdds: r.biggestOdds,
+        role: role as LeaderboardEntry['role'],
+      };
     })
-  );
-}
-
-/**
- * Get league leaderboard using per-league stats.
- */
-export async function getLeagueLeaderboard(leagueId: string): Promise<LeaderboardEntry[]> {
-  const results = await prisma.$queryRaw<
-    Array<{
-      userId: string;
-      username: string;
-      email: string;
-      role: 'MEMBER' | 'ADMIN';
-      totalPoints: number | bigint;
-      betsWon: number | bigint;
-      betsLost: number | bigint;
-      biggestOdds: number | bigint;
-    }>
-  >`
-    SELECT
-      u.id        AS "userId",
-      u.username,
-      u.email,
-      lm.role,
-      lm."leaguePoints"  AS "totalPoints",
-      lm."leagueBetsWon" AS "betsWon",
-      -- Compute losses live so historical data is always accurate.
-      -- A loss is any resolved pick that didn't win: LOST or VOIDED.
-      COALESCE(
-        (SELECT COUNT(*)
-         FROM "Bet" b
-         WHERE b."userId" = u.id
-           AND b."leagueId" = ${leagueId}
-           AND b.status IN ('LOST', 'VOIDED')),
-        0
-      ) AS "betsLost",
-      COALESCE(
-        (SELECT MAX(b."oddsLocked")
-         FROM "Bet" b
-         WHERE b."userId" = u.id
-           AND b."leagueId" = ${leagueId}
-           AND b.status = 'WON'),
-        0
-      ) AS "biggestOdds"
-    FROM "User" u
-    INNER JOIN "LeagueMember" lm ON u.id = lm."userId"
-    WHERE lm."leagueId" = ${leagueId}
-      AND lm.status = 'ACTIVE'
-    ORDER BY lm."leaguePoints" DESC
-  `;
-
-  return results.map((row) => {
-    const betsWon = Number(row.betsWon);
-    const betsLost = Number(row.betsLost);
-    const totalBets = betsWon + betsLost;
-
-    return {
-      userId: row.userId,
-      username: row.username,
-      email: row.email,
-      totalPoints: Number(row.totalPoints),
-      betsWon,
-      betsLost,
-      winRate: totalBets > 0 ? Math.round((betsWon / totalBets) * 100) : 0,
-      biggestOdds: Number(row.biggestOdds),
-      role: row.role,
-    };
-  });
+    .sort((a, b) => b.totalPoints - a.totalPoints || a.username.localeCompare(b.username));
 }
 
 /**

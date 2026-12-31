@@ -3,7 +3,7 @@ import { requireAdmin } from '@/lib/auth/session';
 import { prisma } from '@/lib/db/client';
 import { handleError, handleValidationError } from '@/lib/security/error-handler';
 import { updateBetStatus, updateUserStats } from '@/lib/db/queries';
-import { createBetResolvedActivities, updateLeagueMemberStats } from '@/lib/db/league-queries';
+import { createBetResolvedActivities } from '@/lib/db/league-queries';
 
 const RESULTS = ['WON', 'LOST', 'VOIDED'] as const;
 type Result = (typeof RESULTS)[number];
@@ -27,8 +27,8 @@ export async function POST(req: Request) {
     if (before.status === status) return handleValidationError('That is already the result');
 
     const after = await updateBetStatus(betId, status, { keepResolvedAt: true });
-    // Both the overall totals and the league standings are built from picks
-    await Promise.all([updateUserStats(before.userId), updateLeagueMemberStats(before.userId)]);
+    // League standings are worked out from picks when shown; only all-time totals are stored
+    await updateUserStats(before.userId);
     await createBetResolvedActivities(
       before.userId,
       before.user.username,

@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireAdmin } from '@/lib/auth/session';
 import { prisma } from '@/lib/db/client';
+import { getLeagueSeasons, getSeasonRecords } from '@/lib/leagues/season-records';
+import { weekOf } from '@/lib/utils/format';
 import { handleError, handleValidationError } from '@/lib/security/error-handler';
 
 /** Everything the corrections screen needs for one player: leagues, picks and past point changes. */
@@ -34,22 +36,36 @@ export async function GET(req: NextRequest) {
       }),
       prisma.pointAdjustment.findMany({
         where: { userId },
-        select: { id: true, leagueId: true, amount: true, reason: true, createdAt: true },
+        select: { id: true, leagueId: true, season: true, amount: true, reason: true, createdAt: true },
         orderBy: { createdAt: 'desc' },
       }),
     ]);
 
+    // One entry per league and season, newest season first
+    const leagues = await Promise.all(
+      memberships.map(async ({ league }) => {
+        const seasons = await getLeagueSeasons(league.id);
+        return Promise.all(
+          seasons.map(async (season) => {
+            const record = (await getSeasonRecords(league.id, season))(userId);
+            return {
+              id: league.id,
+              name: league.name,
+              season,
+              points: record.points,
+              wins: record.won,
+              bestHit: record.bestHit,
+              winsByHand: record.winsByHand,
+              bestHitByHand: record.bestHitByHand,
+            };
+          })
+        );
+      })
+    );
+
     return NextResponse.json({
-      leagues: memberships.map((m) => ({
-        id: m.league.id,
-        name: m.league.name,
-        points: m.leaguePoints,
-        wins: m.leagueBetsWon,
-        bestHit: m.leagueBiggestHit,
-        winsByHand: m.leagueBetsWonOffset,
-        bestHitByHand: m.leagueBiggestHitOverride !== null,
-      })),
-      bets: bets.map(({ slip, ...bet }) => ({ ...bet, hasSlip: slip !== null })),
+      leagues: leagues.flat(),
+      bets: bets.map(({ slip, ...bet }) => ({ ...bet, season: weekOf(bet.weekNumber).season, hasSlip: slip !== null })),
       adjustments,
     });
   } catch (error) {

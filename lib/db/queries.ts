@@ -1,6 +1,5 @@
 import { BetStatus, Role } from "@prisma/client";
 import { prisma } from "./client";
-import { updateLeagueMemberStats } from "./league-queries";
 
 function calculatePointsAwarded(oddsLocked: number, isKingLock: boolean) {
   const basePoints = Math.max(0, oddsLocked);
@@ -145,7 +144,7 @@ export async function updateBetStatus(
   });
 }
 
-// Update user stats after bet resolution or point adjustment.
+// Update all-time user stats after bet resolution or point adjustment.
 // totalPoints = sum of won bet points + all manual adjustments (never overwrite adjustments).
 // betsWon and biggestHit respect admin-set offsets/overrides so corrections survive recalculations.
 export async function updateUserStats(userId: string) {
@@ -310,7 +309,7 @@ export async function getUserWithDetails(userId: string) {
   });
 }
 
-// Adjust user points for a specific league.
+// Adjust user points for a specific league and season.
 // Creates the adjustment record then recalculates stats so the total is always
 // derived from the full history — manual adjustments are never lost on the next resolution.
 export async function adjustUserPoints(
@@ -318,17 +317,14 @@ export async function adjustUserPoints(
   amount: number,
   reason: string,
   adjustedBy: string,
-  leagueId: string
+  leagueId: string,
+  season: number
 ) {
   await prisma.pointAdjustment.create({
-    data: { userId, adjustedBy, amount, reason, leagueId },
+    data: { userId, adjustedBy, amount, reason, leagueId, season },
   });
 
-  // Recalculate both global and league-specific stats in parallel
-  await Promise.all([
-    updateUserStats(userId),
-    updateLeagueMemberStats(userId, leagueId),
-  ]);
+  await updateUserStats(userId);
 }
 
 // Change user role

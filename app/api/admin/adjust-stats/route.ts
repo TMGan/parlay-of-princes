@@ -3,11 +3,14 @@ import { requireAdmin } from '@/lib/auth/session';
 import { canAdjustUserPoints } from '@/lib/auth/permissions';
 import { handleError, handleValidationError } from '@/lib/security/error-handler';
 import { prisma } from '@/lib/db/client';
-import { updateUserStats, updateLeagueMemberStats } from '@/lib/db/queries';
+import { updateUserStats } from '@/lib/db/queries';
+import { getSeasonRecords } from '@/lib/leagues/season-records';
+import { isSeason } from '@/lib/utils/format';
 
 interface RequestBody {
   userId: string;
   leagueId: string;
+  season: number;
   /** What the player's win total should read */
   betsWon?: number;
   /** What their best hit should read; null goes back to the one from their picks */
@@ -17,15 +20,16 @@ interface RequestBody {
 const isCount = (n: unknown): n is number => Number.isInteger(n) && (n as number) >= 0 && (n as number) <= 10_000_000;
 
 /**
- * Set a player's win total or best hit to the right number. The admin says what
+ * Set a player's win total or best hit for one season to the right number. The admin says what
  * it should be; we store the difference from their picks, so later results keep counting.
  */
 export async function POST(req: Request) {
   try {
     const admin = await requireAdmin();
-    const { userId, leagueId, betsWon, biggestHit } = (await req.json()) as RequestBody;
+    const { userId, leagueId, season, betsWon, biggestHit } = (await req.json()) as RequestBody;
 
     if (!userId || !leagueId) return handleValidationError('userId and leagueId are required');
+    if (!isSeason(season)) return handleValidationError('Choose a season');
     if (betsWon === undefined && biggestHit === undefined) return handleValidationError('Nothing to change');
     if (betsWon !== undefined && !isCount(betsWon)) return handleValidationError('Wins must be 0 or more');
     if (biggestHit !== undefined && biggestHit !== null && !isCount(biggestHit)) {
@@ -44,31 +48,31 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "You cannot adjust this user's stats" }, { status: 403 });
     }
 
-    const [leagueWins, overallWins] = await Promise.all([
-      prisma.bet.count({ where: { userId, leagueId, status: 'WON' } }),
-      prisma.bet.count({ where: { userId, status: 'WON' } }),
-    ]);
-
-    await prisma.leagueMember.update({
-      where: { leagueId_userId: { leagueId, userId } },
-      data: {
-        ...(betsWon !== undefined ? { leagueBetsWonOffset: betsWon - leagueWins } : {}),
-        ...(biggestHit !== undefined ? { leagueBiggestHitOverride: biggestHit } : {}),
-      },
+    const record = (await getSeasonRecords(leagueId, season))(userId);
+    const change = {
+      ...(betsWon !== undefined ? { winsOffset: betsWon - (record.won - record.winsByHand) } : {}),
+      ...(biggestHit !== undefined ? { bestHit: biggestHit } : {}),
+    };
+    await prisma.seasonOverride.upsert({
+      where: { leagueId_userId_season: { leagueId, userId, season } },
+      create: { leagueId, userId, season, ...change },
+      update: change,
     });
 
-    // In one league, the profile should show the same numbers as the league.
+    // In one league, the all-time numbers follow from that league's seasons.
     if (memberships.length === 1) {
+      const overrides = await prisma.seasonOverride.findMany({ where: { leagueId, userId } });
+      const setByHand = overrides.flatMap((o) => (o.bestHit === null ? [] : [o.bestHit]));
       await prisma.user.update({
         where: { id: userId },
         data: {
-          ...(betsWon !== undefined ? { betsWonOffset: betsWon - overallWins } : {}),
-          ...(biggestHit !== undefined ? { biggestHitOverride: biggestHit } : {}),
+          ...(betsWon !== undefined ? { betsWonOffset: overrides.reduce((sum, o) => sum + o.winsOffset, 0) } : {}),
+          ...(biggestHit !== undefined ? { biggestHitOverride: setByHand.length > 0 ? Math.max(...setByHand) : null } : {}),
         },
       });
     }
 
-    await Promise.all([updateUserStats(userId), updateLeagueMemberStats(userId, leagueId)]);
+    await updateUserStats(userId);
     return NextResponse.json({ success: true });
   } catch (error) {
     return handleError(error, 'Adjust Stats');

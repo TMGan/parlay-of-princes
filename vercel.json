@@ -6,7 +6,7 @@
     },
     {
       "path": "/api/cron/picks-reminder",
-      "schedule": "0 16 * * 0"
+      "schedule": "0 16 * * *"
     }
   ]
 }

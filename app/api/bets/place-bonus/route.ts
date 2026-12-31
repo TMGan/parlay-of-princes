@@ -4,7 +4,7 @@ import { createBet, getUserLeagues } from '@/lib/db/queries';
 import { isLeagueMember } from '@/lib/db/league-queries';
 import { getUserClaimForBonusBet } from '@/lib/db/bonus-bet-queries';
 import { prisma } from '@/lib/db/client';
-import { getWeekNumber } from '@/lib/utils/format';
+import { weekForPick } from '@/lib/utils/format';
 import { handleError, handleValidationError } from '@/lib/security/error-handler';
 import { sanitizeString } from '@/lib/security/validation';
 import { DEFAULT_MAX_ODDS, oddsError } from '@/lib/utils/odds';
@@ -63,7 +63,8 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'This bonus pick is no longer available' }, { status: 400 });
     }
 
-    const currentWeek = getWeekNumber(new Date());
+    const { week, error: weekProblem } = weekForPick(new Date(gameStartTime));
+    if (weekProblem !== undefined) return handleValidationError(weekProblem);
     const existing = await getUserClaimForBonusBet(user.id, bonusBetId);
     if (existing) {
       return NextResponse.json({ error: 'You have already claimed this bonus pick' }, { status: 400 });
@@ -72,7 +73,7 @@ export async function POST(req: Request) {
     const bet = await createBet({
       userId: user.id,
       leagueId: resolvedLeagueId,
-      weekNumber: currentWeek,
+      weekNumber: week,
       sport: bonusBet.sport,
       description: sanitizedDescription,
       oddsAmerican: odds,

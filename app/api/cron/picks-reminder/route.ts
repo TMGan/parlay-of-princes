@@ -1,12 +1,13 @@
 /**
- * Sunday picks reminder — runs every Sunday at 4 PM UTC (12 PM ET during EDT).
+ * Last-day picks reminder. Runs daily at 4 PM UTC (around noon ET) and only texts on
+ * the last day of a week: usually Sunday, but December 31 when a season ends.
  * Texts every opted-in user who hasn't placed ANY bets this week yet.
  */
 
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db/client';
 import { sendSmsBulk } from '@/lib/services/sms';
-import { getWeekNumber } from '@/lib/utils/format';
+import { getWeekNumber, weekOf } from '@/lib/utils/format';
 
 const CRON_SECRET = process.env.CRON_SECRET;
 
@@ -19,6 +20,9 @@ export async function GET(req: NextRequest) {
 
   const now = new Date();
   const currentWeek = getWeekNumber(now);
+  if (getWeekNumber(new Date(now.getTime() + 86400000)) === currentWeek) {
+    return NextResponse.json({ message: 'Not the last day of the week', sent: 0 });
+  }
 
   // Find all opted-in users with a phone number
   const optedIn = await prisma.user.findMany({
@@ -53,8 +57,8 @@ export async function GET(req: NextRequest) {
   }
 
   const body =
-    `⏰ Parlay of Princes — It's Sunday! You haven't placed your picks for Week ${currentWeek} yet. ` +
-    `Log in before midnight to lock them in. 🏆`;
+    `Parlay of Princes: last day for Week ${weekOf(currentWeek).week} and you have no picks in yet. ` +
+    `Get them in before midnight ET.`;
 
   await sendSmsBulk(toRemind, body);
 

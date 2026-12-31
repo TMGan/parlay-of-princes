@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { formatOdds, formatDateET } from '@/lib/utils/format';
+import { formatOdds, formatDateET, weekName } from '@/lib/utils/format';
 import { Loader2, X } from 'lucide-react';
 import { KingLockBadge } from '@/components/ui/Badge';
 import { BetSlipPreview } from '@/components/betting/BetSlipPreview';
@@ -92,7 +92,7 @@ export function UserDetailsModal({ user, onClose }: { user: User; onClose: () =>
                       <div className="flex-1">
                         <div className="flex items-center space-x-2 mb-1">
                           <span className="text-sm font-medium text-dim">{bet.sport}</span>
-                          <span className="text-xs text-faint">Week {bet.weekNumber}</span>
+                          <span className="text-xs text-faint">{weekName(bet.weekNumber)}</span>
                           {bet.isKingLock && (
                             <KingLockBadge compact />
                           )}

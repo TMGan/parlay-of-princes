@@ -5,7 +5,7 @@ import { BetSlipPreview } from '@/components/betting/BetSlipPreview';
 import { BulkResolvePanel } from '@/components/admin/BulkResolvePanel';
 import { WeekSelector } from '@/components/admin/WeekSelector';
 import { ResolveUserFilter } from '@/components/admin/ResolveUserFilter';
-import { formatOdds, getWeekNumber, formatDateTimeET } from '@/lib/utils/format';
+import { formatOdds, getWeekNumber, formatDateTimeET, weekName, weekOf } from '@/lib/utils/format';
 import { KingLockBadge, BonusBadge } from '@/components/ui/Badge';
 
 export default async function AdminResolvePage({
@@ -51,7 +51,7 @@ export default async function AdminResolvePage({
             Resolve picks
           </h1>
           <p className="mt-1.5 text-sm text-dim">
-            Week {selectedWeek}
+            {weekName(selectedWeek)}
             {selectedUser && <> · <span className="text-foreground">{selectedUser}</span></>}
             {' '}· {pendingBets.length} open
           </p>
@@ -82,7 +82,7 @@ export default async function AdminResolvePage({
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 mb-2 flex-wrap">
                       <span className="font-mono text-xs text-faint">
-                        {bet.sport} · Wk {bet.weekNumber}
+                        {bet.sport} · Wk {weekOf(bet.weekNumber).week}
                       </span>
                       {bet.isKingLock && (
                         <KingLockBadge />

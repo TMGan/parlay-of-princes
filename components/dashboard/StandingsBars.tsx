@@ -47,13 +47,15 @@ export function StandingsBars({ players, meId, leagueId }: { players: BarPlayer[
           }
           return { ...p, banked, inPlay, changed: banked !== p.points };
         })
-        .sort((a, b) => b.banked - a.banked),
+        .sort((a, b) => b.banked - a.banked || a.username.localeCompare(b.username)),
     [players, outcomes]
   );
 
   // Bars are scaled to the leader. An in-play extension that would pass the leader runs to the
   // end of the track and ends in an arrow, so nobody else's bar gets squashed.
   const scale = Math.max(1, ...rows.map((r) => r.banked));
+  // Before anyone scores in a new season there are no places yet
+  const started = rows.some((r) => r.banked > 0);
   const anyPending = players.some((p) => p.pending.length > 0);
   const anyToggled = Object.keys(outcomes).length > 0;
 
@@ -125,7 +127,7 @@ export function StandingsBars({ players, meId, leagueId }: { players: BarPlayer[
                   r.pending.length > 0 && 'cursor-pointer'
                 )}
               >
-                <span className={cn('row-span-2 font-display text-2xl font-bold tabular-nums', i === 0 || isMe ? 'text-brass' : 'text-dim')}>{i + 1}</span>
+                <span className={cn('row-span-2 font-display text-2xl font-bold tabular-nums', (started && i === 0) || isMe ? 'text-brass' : 'text-dim')}>{started ? i + 1 : '-'}</span>
                 <span className={cn('truncate text-[15px]', isMe ? 'font-semibold text-foreground' : 'font-medium text-foreground')}>{r.username}</span>
                 <span className="row-span-2 self-start text-right">
                   <span className={cn('block font-display text-xl font-bold leading-none tabular-nums', r.changed ? 'text-win' : 'text-foreground')}>

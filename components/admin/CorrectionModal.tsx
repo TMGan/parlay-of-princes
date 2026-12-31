@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Loader2, X } from 'lucide-react';
-import { formatDateET, formatOdds, formatPoints } from '@/lib/utils/format';
+import { formatDateET, formatOdds, formatPoints, weekName } from '@/lib/utils/format';
 import { PadlockMark } from '@/components/ui/PadlockMark';
 import { BetSlipPreview } from '@/components/betting/BetSlipPreview';
 import { cn } from '@/lib/utils/cn';
@@ -13,6 +13,7 @@ type Result = 'WON' | 'LOST' | 'VOIDED';
 interface League {
   id: string;
   name: string;
+  season: number;
   points: number;
   wins: number;
   bestHit: number;
@@ -23,6 +24,7 @@ interface Pick {
   id: string;
   leagueId: string | null;
   weekNumber: number;
+  season: number;
   description: string;
   oddsLocked: number;
   isKingLock: boolean;
@@ -34,6 +36,7 @@ interface Pick {
 interface PointChange {
   id: string;
   leagueId: string | null;
+  season: number;
   amount: number;
   reason: string;
   createdAt: string;
@@ -57,6 +60,7 @@ const TABS = [
 type Tab = (typeof TABS)[number]['id'];
 
 const PAGE = 10;
+const entryKey = (l: League) => `${l.id}:${l.season}`;
 const signed = (n: number) => `${n > 0 ? '+' : n < 0 ? '-' : ''}${formatPoints(Math.abs(n))}`;
 /** What a pick is worth with a given result: its odds, doubled for a King Lock. */
 const worth = (pick: Pick, result: Result) =>
@@ -76,7 +80,7 @@ async function send(url: string, body: object): Promise<void> {
 export function CorrectionModal({ user, onClose }: { user: { id: string; username: string }; onClose: () => void }) {
   const router = useRouter();
   const [data, setData] = useState<Data | null>(null);
-  const [leagueId, setLeagueId] = useState('');
+  const [entry, setEntry] = useState('');
   const [tab, setTab] = useState<Tab>('result');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
@@ -87,7 +91,7 @@ export function CorrectionModal({ user, onClose }: { user: { id: string; usernam
     if (!res.ok) throw new Error("Could not load this player's record");
     const next = (await res.json()) as Data;
     setData(next);
-    setLeagueId((current) => current || (next.leagues[0]?.id ?? ''));
+    setEntry((current) => current || (next.leagues[0] ? entryKey(next.leagues[0]) : ''));
   }, [user.id]);
 
   useEffect(() => {
@@ -113,7 +117,7 @@ export function CorrectionModal({ user, onClose }: { user: { id: string; usernam
     }
   };
 
-  const league = data?.leagues.find((l) => l.id === leagueId);
+  const league = data?.leagues.find((l) => entryKey(l) === entry);
 
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 sm:items-center sm:p-4" onClick={onClose}>
@@ -150,18 +154,18 @@ export function CorrectionModal({ user, onClose }: { user: { id: string; usernam
             <>
               {data.leagues.length > 1 && (
                 <select
-                  aria-label="League"
-                  value={leagueId}
+                  aria-label="League and season"
+                  value={entry}
                   onChange={(e) => {
-                    setLeagueId(e.target.value);
+                    setEntry(e.target.value);
                     setDone('');
                     setError('');
                   }}
                   className="input w-full"
                 >
                   {data.leagues.map((l) => (
-                    <option key={l.id} value={l.id}>
-                      {l.name}
+                    <option key={entryKey(l)} value={entryKey(l)}>
+                      {l.name}, {l.season}
                     </option>
                   ))}
                 </select>
@@ -211,8 +215,8 @@ export function CorrectionModal({ user, onClose }: { user: { id: string; usernam
 
           {data && league && tab === 'result' && (
             <ResultTab
-              key={league.id}
-              picks={data.bets.filter((b) => b.leagueId === league.id)}
+              key={entry}
+              picks={data.bets.filter((b) => b.leagueId === league.id && b.season === league.season)}
               username={user.username}
               saving={saving}
               onChange={(pick, result, label) =>
@@ -222,13 +226,15 @@ export function CorrectionModal({ user, onClose }: { user: { id: string; usernam
           )}
           {data && league && tab === 'points' && (
             <PointsTab
-              key={league.id}
+              key={entry}
               points={league.points}
-              changes={data.adjustments.filter((a) => a.leagueId === league.id || a.leagueId === null)}
+              changes={data.adjustments.filter(
+                (a) => a.season === league.season && (a.leagueId === league.id || a.leagueId === null)
+              )}
               saving={saving}
               onSave={(amount, reason) =>
                 save(
-                  () => send('/api/admin/adjust-points', { userId: user.id, leagueId: league.id, amount, reason }),
+                  () => send('/api/admin/adjust-points', { userId: user.id, leagueId: league.id, season: league.season, amount, reason }),
                   `${signed(amount)} points saved`
                 )
               }
@@ -236,12 +242,12 @@ export function CorrectionModal({ user, onClose }: { user: { id: string; usernam
           )}
           {data && league && tab === 'totals' && (
             <TotalsTab
-              key={`${league.id}-${league.wins}-${league.bestHit}`}
+              key={`${entry}-${league.wins}-${league.bestHit}`}
               league={league}
               saving={saving}
               onSave={(change) =>
                 save(
-                  () => send('/api/admin/adjust-stats', { userId: user.id, leagueId: league.id, ...change }),
+                  () => send('/api/admin/adjust-stats', { userId: user.id, leagueId: league.id, season: league.season, ...change }),
                   'Totals saved'
                 )
               }
@@ -267,7 +273,7 @@ function ResultTab({
   const [shown, setShown] = useState(PAGE);
   const [draft, setDraft] = useState<{ pickId: string; result: Result } | null>(null);
 
-  if (picks.length === 0) return <p className="text-sm text-dim">No picks in this league yet</p>;
+  if (picks.length === 0) return <p className="text-sm text-dim">No picks here yet</p>;
 
   return (
     <div>
@@ -281,7 +287,7 @@ function ResultTab({
             <li key={pick.id} className="py-3.5">
               <p className="text-[15px] font-medium leading-snug">{pick.description}</p>
               <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-soft">
-                <span>Week {pick.weekNumber}</span>
+                <span>{weekName(pick.weekNumber)}</span>
                 <span className="font-display text-base font-bold tabular-nums text-foreground">
                   {formatOdds(pick.oddsLocked)}
                 </span>

@@ -2,7 +2,7 @@ import { requireAdmin } from "@/lib/auth/session";
 import { prisma } from "@/lib/db/client";
 import { BetResolutionForm } from "@/components/admin/BetResolutionForm";
 import { HistoricalBetForm } from "@/components/admin/HistoricalBetForm";
-import { formatOdds, getWeekNumber, formatDateTimeET } from "@/lib/utils/format";
+import { formatOdds, getWeekNumber, formatDateTimeET, weekName } from "@/lib/utils/format";
 import { getAllUsersForAdmin } from "@/lib/db/queries";
 import { ResolvedBetsList, type ResolvedBet } from "@/components/admin/ResolvedBetsList";
 import { KingLockBadge } from '@/components/ui/Badge';
@@ -72,7 +72,7 @@ export default async function AdminBetsPage() {
           Picks
         </h1>
         <p className="mt-1.5 text-sm text-dim">
-          Week {currentWeek} · Settle open picks or add picks for past weeks
+          {weekName(currentWeek)} · Settle open picks or add picks for past weeks
         </p>
       </div>
 
@@ -91,7 +91,7 @@ export default async function AdminBetsPage() {
                     <span className="text-sm font-medium text-dim px-2 py-1 bg-raised rounded">
                       {bet.sport}
                     </span>
-                    <span className="text-sm text-dim">Week {bet.weekNumber}</span>
+                    <span className="text-sm text-dim">{weekName(bet.weekNumber)}</span>
                     {bet.isKingLock && (
                       <KingLockBadge />
                     )}

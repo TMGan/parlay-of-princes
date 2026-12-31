@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { requireAuth } from "@/lib/auth/session";
 import { createBet, getUserBetsForWeek, getUserLeagues } from "@/lib/db/queries";
 import { isLeagueMember } from "@/lib/db/league-queries";
-import { MAX_GAME_AGE_MS, getWeekNumber } from "@/lib/utils/format";
+import { MAX_GAME_AGE_MS, weekForPick, weekName } from "@/lib/utils/format";
 import { rateLimit, createRateLimitResponse } from "@/lib/security/rate-limit";
 import { sanitizeString } from "@/lib/security/validation";
 import { DEFAULT_MAX_ODDS, oddsError } from "@/lib/utils/odds";
@@ -58,21 +58,22 @@ export async function POST(req: Request) {
     const oddsProblem = oddsError(odds, league ? league.maxOdds : DEFAULT_MAX_ODDS);
     if (oddsProblem) return handleValidationError(oddsProblem);
 
-    const currentWeek = getWeekNumber(new Date());
+    const { week, error: weekProblem } = weekForPick(new Date(gameStartTime));
+    if (weekProblem !== undefined) return handleValidationError(weekProblem);
     // Bet limits are now PER LEAGUE
-    const leagueBets = await getUserBetsForWeek(user.id, currentWeek, resolvedLeagueId);
+    const leagueBets = await getUserBetsForWeek(user.id, week, resolvedLeagueId);
     const regularBets = leagueBets.filter((bet) => !bet.isKingLock && !bet.isBonusBet);
     const existingKingLock = leagueBets.find((bet) => bet.isKingLock);
 
     if (isKingLock && existingKingLock) {
       return NextResponse.json(
-        { error: "You have already placed your King Lock in this league this week" },
+        { error: `You already have a King Lock for ${weekName(week)}` },
         { status: 400 }
       );
     }
     if (!isKingLock && regularBets.length >= 3) {
       return NextResponse.json(
-        { error: "You have already placed 3 regular bets in this league this week" },
+        { error: `You already have 3 regular picks for ${weekName(week)}` },
         { status: 400 }
       );
     }
@@ -80,7 +81,7 @@ export async function POST(req: Request) {
     const bet = await createBet({
       userId: user.id,
       leagueId: resolvedLeagueId,
-      weekNumber: currentWeek,
+      weekNumber: week,
       sport: sanitizedSport,
       description: sanitizedDescription,
       oddsAmerican: odds,
