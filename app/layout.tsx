@@ -1,24 +1,28 @@
 import type { Metadata, Viewport } from "next";
-import { Barlow_Condensed, JetBrains_Mono, Space_Grotesk } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import { Providers } from "./providers";
 
-const body = Space_Grotesk({
+// Kept in the project so a build never depends on Google answering
+const body = localFont({
   variable: "--font-body-face",
-  subsets: ["latin"],
-  weight: ["400", "500", "600"]
+  src: "./fonts/SpaceGrotesk.woff2",
+  weight: "300 700"
 });
 
-const display = Barlow_Condensed({
+const display = localFont({
   variable: "--font-display-face",
-  subsets: ["latin"],
-  weight: ["500", "600", "700"]
+  src: [
+    { path: "./fonts/BarlowCondensed-Medium.woff2", weight: "500" },
+    { path: "./fonts/BarlowCondensed-SemiBold.woff2", weight: "600" },
+    { path: "./fonts/BarlowCondensed-Bold.woff2", weight: "700" }
+  ]
 });
 
-const mono = JetBrains_Mono({
+const mono = localFont({
   variable: "--font-code",
-  subsets: ["latin"],
-  weight: ["400", "500"]
+  src: "./fonts/JetBrainsMono.woff2",
+  weight: "100 800"
 });
 
 const description =
