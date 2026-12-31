@@ -6,6 +6,7 @@ import { Check, ChevronRight, ChevronsRight, CircleDashed, RotateCcw, X } from '
 import { PadlockMark } from '@/components/ui/PadlockMark';
 import { formatOdds, formatPoints } from '@/lib/utils/format';
 import { cn } from '@/lib/utils/cn';
+import { PrinceMark } from '@/components/leagues/WeekAwards';
 
 export interface InPlayPick {
   id: string;
@@ -30,7 +31,18 @@ type Outcome = 'hit' | 'miss';
  * extension is what that player's pending picks would add. Open a player to
  * mark their picks hit or miss and watch the order change.
  */
-export function StandingsBars({ players, meId, leagueId }: { players: BarPlayer[]; meId: string; leagueId: string }) {
+export function StandingsBars({
+  players,
+  meId,
+  leagueId,
+  princeId,
+}: {
+  players: BarPlayer[];
+  meId: string;
+  leagueId: string;
+  /** Who is Prince of the Week right now. */
+  princeId?: string | undefined;
+}) {
   const [outcomes, setOutcomes] = useState<Record<string, Outcome>>({});
   const [open, setOpen] = useState<string | null>(meId);
 
@@ -128,7 +140,10 @@ export function StandingsBars({ players, meId, leagueId }: { players: BarPlayer[
                 )}
               >
                 <span className={cn('row-span-2 font-display text-2xl font-bold tabular-nums', (started && i === 0) || isMe ? 'text-brass' : 'text-dim')}>{started ? i + 1 : '-'}</span>
-                <span className={cn('truncate text-[15px]', isMe ? 'font-semibold text-foreground' : 'font-medium text-foreground')}>{r.username}</span>
+                <span className={cn('truncate text-[15px]', isMe ? 'font-semibold text-foreground' : 'font-medium text-foreground')}>
+                  {r.username}
+                  {r.userId === princeId && <PrinceMark />}
+                </span>
                 <span className="row-span-2 self-start text-right">
                   <span className={cn('block font-display text-xl font-bold leading-none tabular-nums', r.changed ? 'text-win' : 'text-foreground')}>
                     {formatPoints(r.banked)}

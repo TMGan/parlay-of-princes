@@ -19,9 +19,7 @@ export async function GET(
     }
 
     const { leagueId } = await params;
-    const messages = await getLeagueMessages(leagueId, 100);
-
-    return NextResponse.json(messages.reverse());
+    return NextResponse.json(await getLeagueMessages(leagueId, { limit: 100 }));
   } catch (error) {
     return handleError(error, 'Get League Messages');
   }

@@ -58,8 +58,8 @@ export function PhoneSmsForm({ currentPhone, currentOptIn }: PhoneSmsFormProps) 
 
   const statusLine = currentPhone
     ? currentOptIn
-      ? `${currentPhone} · notifications on`
-      : `${currentPhone} · notifications off`
+      ? `${currentPhone} · texts on`
+      : `${currentPhone} · texts off`
     : 'No phone number saved';
 
   return (
@@ -113,9 +113,7 @@ export function PhoneSmsForm({ currentPhone, currentOptIn }: PhoneSmsFormProps) 
               className="mt-0.5 w-4 h-4 shrink-0"
             />
             <span className="text-sm text-soft">
-              Send me text reminders when bonus picks go live and on the last day of the week when
-              I haven&apos;t placed my picks yet.{' '}
-              <span className="text-faint">(Max 2 texts/week)</span>
+              Text me the alerts I have turned on above. If this phone also has notifications on, each alert arrives both ways.
             </span>
           </label>
 

@@ -3,6 +3,8 @@ import Link from 'next/link';
 import { requireAuth } from '@/lib/auth/session';
 import { getPublicProfile } from '@/lib/db/queries';
 import { getAllTimeRecord, getSeasonRecords } from '@/lib/leagues/season-records';
+import { getSeasonWeeks } from '@/lib/leagues/season-weeks';
+import { recordText } from '@/components/leagues/MatchupCard';
 import { Avatar } from '@/components/ui/Avatar';
 import { BetRow } from '@/components/betting/BetRow';
 import { Scoreboard } from '@/components/dashboard/Scoreboard';
@@ -32,6 +34,9 @@ export default async function PlayerProfilePage({ params }: { params: Promise<{ 
   const bestLeague = [...leagues].sort((a, b) => b.record.points - a.record.points || b.record.won - a.record.won)[0];
   const best = bestLeague?.record;
   const allTime = bestLeague ? await getAllTimeRecord(bestLeague.league.id, profile.id) : null;
+  const weeks = bestLeague ? await getSeasonWeeks(bestLeague.league.id, season) : null;
+  const titles = weeks?.titles.get(profile.id) ?? 0;
+  const matchupRecord = weeks?.records.get(profile.id);
   const total = best ? best.won + best.lost : 0;
   const winRate = best && total > 0 ? Math.round((best.won / total) * 100) : 0;
   const streak = getCurrentStreak(resolvedBets);
@@ -75,6 +80,16 @@ export default async function PlayerProfilePage({ params }: { params: Promise<{ 
             { label: 'Best hit', value: bestHit > 0 ? formatOdds(bestHit) : '-', accent: bestHit > 0 },
           ]}
         />
+        {(titles > 0 || matchupRecord) && (
+          <p className="-mt-2 mb-4 text-sm text-soft">
+            {[
+              titles > 0 && `Prince of the Week ${titles === 1 ? 'once' : `${titles} times`}`,
+              matchupRecord && `${recordText(matchupRecord)} in matchups`,
+            ]
+              .filter(Boolean)
+              .join(' · ')}
+          </p>
+        )}
         {allTime && (
           <p className="-mt-2 mb-10 text-sm text-soft">
             All time: {formatPoints(allTime.points)} points, {allTime.won}-{allTime.lost}

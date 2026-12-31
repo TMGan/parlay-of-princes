@@ -1,5 +1,6 @@
 /**
- * Settles finished picks once a day (Vercel Cron) from ESPN's box scores.
+ * The morning job (Vercel Cron). Draws the week's matchups if it's a new week, settles
+ * finished picks from ESPN's box scores, then posts the weekly awards in chat.
  * Anything the stats can't answer stays open, with the reason, for an admin.
  */
 
@@ -10,6 +11,8 @@ import { updateBetStatus, updateUserStats, getUserById } from '@/lib/db/queries'
 import { createBetResolvedActivities } from '@/lib/db/league-queries';
 import { openEspn } from '@/lib/grading/espn';
 import { gradePick, type Verdict } from '@/lib/grading/grade';
+import { drawMatchups } from '@/lib/leagues/season-weeks';
+import { postAwards } from '@/lib/leagues/chat-posts';
 
 export const maxDuration = 60;
 
@@ -22,6 +25,15 @@ export async function GET(req: NextRequest) {
   if (refused) return refused;
 
   const startedAt = Date.now();
+  const errors: string[] = [];
+  /** These extras must never stop the grading. */
+  const extra = (name: string, job: Promise<number>) =>
+    job.catch((err) => {
+      errors.push(`${name}: ${err instanceof Error ? err.message : 'unknown error'}`);
+      return 0;
+    });
+  const matchupsDrawn = await extra('matchups', drawMatchups());
+
   // Newest first, so old picks waiting on an admin never hold up last night's games
   const picks = await prisma.bet.findMany({
     where: { status: 'PENDING', gameStartTime: { lt: new Date() } },
@@ -31,7 +43,6 @@ export async function GET(req: NextRequest) {
   });
 
   const espn = openEspn();
-  const errors: string[] = [];
   const graded: { pick: (typeof picks)[number]; verdict: Verdict }[] = [];
   const queue = [...picks];
   await Promise.all(
@@ -72,6 +83,8 @@ export async function GET(req: NextRequest) {
     }
   }
 
+  const awardsPosted = await extra('awards', postAwards());
+
   const count = (status: Verdict['status']) => graded.filter((g) => g.verdict.status === status).length;
   return NextResponse.json({
     message: 'Grading complete',
@@ -79,6 +92,8 @@ export async function GET(req: NextRequest) {
     resolved,
     needAdmin: count('ADMIN'),
     notOver: count('WAIT'),
+    matchupsDrawn,
+    awardsPosted,
     errors: errors.length > 0 ? errors : undefined,
   });
 }

@@ -52,8 +52,8 @@ export async function sendSms(to: string, body: string): Promise<SmsResult> {
 export async function sendSmsBulk(
   recipients: string[],
   body: string
-): Promise<void> {
-  if (recipients.length === 0) return;
+): Promise<number> {
+  if (recipients.length === 0) return 0;
   const results = await Promise.allSettled(
     recipients.map((to) => sendSms(to, body))
   );
@@ -61,4 +61,5 @@ export async function sendSmsBulk(
   if (failed.length > 0) {
     console.warn(`[sms] ${failed.length}/${recipients.length} messages failed`);
   }
+  return recipients.length - failed.length;
 }
