@@ -1,5 +1,6 @@
 import { BetStatus, Role } from "@prisma/client";
 import { prisma } from "./client";
+import { postResult } from "@/lib/leagues/chat-posts";
 
 function calculatePointsAwarded(oddsLocked: number, isKingLock: boolean) {
   const basePoints = Math.max(0, oddsLocked);
@@ -135,7 +136,7 @@ export async function updateBetStatus(
     pointsAwarded = null;
   }
 
-  return prisma.bet.update({
+  const updated = await prisma.bet.update({
     where: { id: betId },
     data: {
       status,
@@ -144,6 +145,9 @@ export async function updateBetStatus(
       resolvedAt: keepResolvedAt && bet.resolvedAt ? bet.resolvedAt : new Date()
     }
   });
+  // The result is what matters: a chat post that fails must not undo or block it
+  await postResult(updated).catch((err) => console.error("Chat post failed:", err));
+  return updated;
 }
 
 // Update all-time user stats after bet resolution or point adjustment.

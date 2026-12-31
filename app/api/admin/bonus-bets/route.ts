@@ -3,8 +3,8 @@ import { requireAdmin } from '@/lib/auth/session';
 import { createBonusBet, getAllBonusBets } from '@/lib/db/bonus-bet-queries';
 import { handleError, handleValidationError } from '@/lib/security/error-handler';
 import { sanitizeString } from '@/lib/security/validation';
-import { prisma } from '@/lib/db/client';
-import { sendSms } from '@/lib/services/sms';
+import { formatDateET } from '@/lib/utils/format';
+import { sendAlert } from '@/lib/services/alerts';
 
 export async function GET() {
   try {
@@ -48,26 +48,14 @@ export async function POST(req: Request) {
       createdByUserId: admin.id,
     });
 
-    // SMS opted-in users — awaited so Vercel doesn't kill the function before it completes
-    const optedInUsers = await prisma.user.findMany({
-      where: { smsOptIn: true, phoneNumber: { not: null } },
-      select: { phoneNumber: true },
-    });
-
-    const numbers = optedInUsers
-      .map((u) => u.phoneNumber!)
-      .filter((n) => n.startsWith('+'));
-
-    if (numbers.length > 0) {
-      const expiryStr = expiry.toLocaleDateString('en-US', {
-        weekday: 'short', month: 'short', day: 'numeric',
-        timeZone: 'America/New_York',
-      });
-      const smsBody =
-        `🎯 Parlay of Princes — New Bonus Pick: "${sanitizedName}" (${sanitizedSport}). ` +
-        `Claim it before ${expiryStr}. Log in now!`;
-      await Promise.allSettled(numbers.map((to) => sendSms(to, smsBody)));
-    }
+    // Awaited so Vercel doesn't stop the function before the alerts are out. The bonus
+    // pick is already saved, so a failure here must not look like it wasn't.
+    const expiryStr = formatDateET(expiry, { weekday: 'short', month: 'short', day: 'numeric' });
+    await sendAlert('bonus', {
+      title: `New bonus pick: ${sanitizedName}`,
+      body: `${sanitizedSport}. Claim it before ${expiryStr}.`,
+      url: '/bonus-bets',
+    }).catch((err) => console.error('Bonus pick alert failed:', err));
 
     return NextResponse.json({ success: true, bonusBet }, { status: 201 });
   } catch (error) {

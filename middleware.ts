@@ -33,8 +33,8 @@ export default auth((req) => {
 });
 
 export const config = {
-  // Skip API routes (they check auth themselves), Next.js internals, and image and text
-  // files. Without the file rule, signed-out visitors got the logo and tab icon
+  // Skip API routes (they check auth themselves), Next.js internals, image and text
+  // files, and what a phone loads for notifications (sw.js, manifest.webmanifest). Without the file rule, signed-out visitors got the logo and tab icon
   // redirected to /login, so they showed as broken images on the landing and sign-in pages.
-  matcher: ['/((?!api|_next/static|_next/image|.*\\.(?:png|jpe?g|gif|svg|ico|webp|txt|xml)$).*)'],
+  matcher: ['/((?!api|_next/static|_next/image|.*\\.(?:png|jpe?g|gif|svg|ico|webp|txt|xml|js|webmanifest)$).*)'],
 };

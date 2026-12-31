@@ -3,7 +3,9 @@ import { getUserById, getAllUserBets, getUserLeagues } from '@/lib/db/queries';
 import { formatPoints, formatDateET, formatOdds, seasonAt } from '@/lib/utils/format';
 import { getAllTimeRecord, getSeasonRecords } from '@/lib/leagues/season-records';
 import { ProfileEditForm } from '@/components/profile/ProfileEditForm';
+import { AlertSettings } from '@/components/profile/AlertSettings';
 import { PhoneSmsForm } from '@/components/profile/PhoneSmsForm';
+import { pushKey } from '@/lib/services/push';
 import { BetHistory } from '@/components/profile/BetHistory';
 import { AvatarUpload } from '@/components/profile/AvatarUpload';
 import { ResultStrip } from '@/components/players/ResultStrip';
@@ -102,6 +104,7 @@ export default async function ProfilePage() {
         </h2>
         <div className="max-w-xl divide-y divide-line overflow-hidden rounded-[14px] border border-line bg-muted">
           <ProfileEditForm currentUsername={user.username} />
+          <AlertSettings publicKey={pushKey()} lastDay={user.alertLastDay} bonus={user.alertBonus} />
           <PhoneSmsForm currentPhone={user.phoneNumber ?? null} currentOptIn={user.smsOptIn} />
         </div>
       </section>

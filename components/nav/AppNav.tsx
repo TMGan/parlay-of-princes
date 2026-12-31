@@ -10,6 +10,7 @@ import {
   KeyRound,
   ListOrdered,
   LogOut,
+  MessageSquare,
   Plus,
   Settings,
   Star,
@@ -78,6 +79,41 @@ function Wordmark() {
   );
 }
 
+/** Unread messages by league, checked on each screen change and once a minute. */
+function useUnread(): Record<string, number> {
+  const pathname = usePathname();
+  const [unread, setUnread] = useState<Record<string, number>>({});
+  useEffect(() => {
+    const check = async () => {
+      if (document.visibilityState !== 'visible') return;
+      const res = await fetch('/api/user/unread').catch(() => null);
+      if (res?.ok) setUnread(await res.json());
+    };
+    const first = setTimeout(check, 0);
+    const timer = setInterval(check, 60_000);
+    window.addEventListener('chat-read', check);
+    return () => {
+      clearTimeout(first);
+      clearInterval(timer);
+      window.removeEventListener('chat-read', check);
+    };
+  }, [pathname]);
+  return unread;
+}
+
+function UnreadCount({ count, className }: { count: number; className?: string }) {
+  if (count === 0) return null;
+  return (
+    <span
+      role="status"
+      aria-label={`${count} unread`}
+      className={cn('flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-brass px-1 text-[11px] font-bold leading-none tabular-nums text-ink', className)}
+    >
+      {count > 9 ? '9+' : count}
+    </span>
+  );
+}
+
 /** A brass dot that marks a bonus pick waiting to be claimed. */
 function NewDot({ label }: { label: string }) {
   return (
@@ -114,6 +150,7 @@ function SideLink({
 
 function LeagueLinks({ leagues, onNavigate }: { leagues: NavLeague[]; onNavigate?: (() => void) | undefined }) {
   const isActive = useIsActive();
+  const pathname = usePathname();
   return (
     <>
       <p className="mb-2 mt-6 px-2.5 text-xs text-faint">Leagues</p>
@@ -124,7 +161,7 @@ function LeagueLinks({ leagues, onNavigate }: { leagues: NavLeague[]; onNavigate
             href={`/leagues/${l.id}`}
             label={l.name}
             icon={Users}
-            active={isActive(`/leagues/${l.id}`)}
+            active={isActive(`/leagues/${l.id}`) && !pathname.endsWith('/chat')}
             onClick={onNavigate}
             trailing={l.isLeagueAdmin ? <span className="ml-auto text-xs text-faint">Admin</span> : undefined}
           />
@@ -173,6 +210,14 @@ export function AppNav({ username, avatarUrl, leagues, isAdmin, hasActiveBonusPi
   const [moreOpen, setMoreOpen] = useState(false);
   const closeMore = () => setMoreOpen(false);
 
+  // Chat opens on the same league as the home screen, or the one whose chat you are in
+  const pathname = usePathname();
+  const inChat = pathname.endsWith('/chat');
+  const unread = useUnread();
+  const unreadTotal = Object.values(unread).reduce((a, b) => a + b, 0);
+  const chatLeague = leagues.find((l) => unread[l.id]) ?? leagues[0];
+  const chatHref = chatLeague ? `/leagues/${chatLeague.id}/chat` : null;
+
   useEffect(() => {
     if (!moreOpen) return;
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setMoreOpen(false);
@@ -185,7 +230,7 @@ export function AppNav({ username, avatarUrl, leagues, isAdmin, hasActiveBonusPi
   }, [moreOpen]);
 
   const bonusDot = hasActiveBonusPick ? <NewDot label="New bonus pick" /> : undefined;
-  const moreActive = !TABS.some((t) => isActive(t.href));
+  const moreActive = !inChat && !TABS.some((t) => isActive(t.href));
 
   return (
     <>
@@ -205,6 +250,9 @@ export function AppNav({ username, avatarUrl, leagues, isAdmin, hasActiveBonusPi
                 trailing={item.href === '/bonus-bets' ? bonusDot : undefined}
               />
             ))}
+            {chatHref && (
+              <SideLink href={chatHref} label="Chat" icon={MessageSquare} active={inChat} trailing={<UnreadCount count={unreadTotal} className="ml-auto" />} />
+            )}
             {isAdmin && <SideLink href="/admin" label="Admin" icon={Settings} active={isActive('/admin')} />}
           </div>
           <LeagueLinks leagues={leagues} />
@@ -232,7 +280,7 @@ export function AppNav({ username, avatarUrl, leagues, isAdmin, hasActiveBonusPi
         aria-label="Main"
         className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-background-light pb-[env(safe-area-inset-bottom)] md:hidden"
       >
-        <div className="grid h-16 grid-cols-5">
+        <div className={cn('grid h-16', chatHref ? 'grid-cols-6' : 'grid-cols-5')}>
           {TABS.map(({ href, label, icon: Icon }) => {
             const active = isActive(href);
             return (
@@ -250,6 +298,20 @@ export function AppNav({ username, avatarUrl, leagues, isAdmin, hasActiveBonusPi
               </Link>
             );
           })}
+          {chatHref && (
+            <Link
+              href={chatHref}
+              aria-current={inChat ? 'page' : undefined}
+              className={cn(
+                'relative flex flex-col items-center justify-center gap-1 text-[11px] transition-colors',
+                inChat ? 'text-foreground' : 'text-faint'
+              )}
+            >
+              <MessageSquare {...ICON} size={20} aria-hidden="true" />
+              Chat
+              <UnreadCount count={unreadTotal} className="absolute left-1/2 top-1.5 ml-1" />
+            </Link>
+          )}
           <button
             type="button"
             onClick={() => setMoreOpen(true)}

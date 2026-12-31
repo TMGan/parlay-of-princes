@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { formatOdds, formatPoints, weekOf } from '@/lib/utils/format';
 import { cn } from '@/lib/utils/cn';
+import { PrinceMark } from '@/components/leagues/WeekAwards';
 
 export interface StandingsRow {
   userId: string;
@@ -40,7 +41,18 @@ function FormStrip({ form, max, weeks, isMe }: { form: number[]; max: number; we
   );
 }
 
-export function StandingsTable({ rows, meId, formWeeks }: { rows: StandingsRow[]; meId: string; formWeeks: number[] }) {
+export function StandingsTable({
+  rows,
+  meId,
+  formWeeks,
+  princeId,
+}: {
+  rows: StandingsRow[];
+  meId: string;
+  formWeeks: number[];
+  /** Who is Prince of the Week right now. */
+  princeId?: string | undefined;
+}) {
   const leader = Math.max(1, ...rows.map((r) => r.points));
   // Before anyone scores in a new season there are no places yet
   const started = rows.some((r) => r.points > 0);
@@ -89,6 +101,7 @@ export function StandingsTable({ rows, meId, formWeeks }: { rows: StandingsRow[]
                   <span className={cn('font-display text-2xl font-bold leading-none tabular-nums', (started && i === 0) || isMe ? 'text-brass' : 'text-dim')}>{started ? i + 1 : '-'}</span>
                   <span className={cn('truncate text-[15px] text-foreground', isMe ? 'font-semibold' : 'font-medium')}>
                     {r.username}
+                    {r.userId === princeId && <PrinceMark />}
                     {isMe && <span className="ml-2 font-display text-xs font-bold uppercase tracking-wide text-brass">You</span>}
                   </span>
                   <span className="font-display text-xl font-bold leading-none tabular-nums md:hidden">{formatPoints(r.points)}</span>

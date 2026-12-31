@@ -6,6 +6,9 @@ import { getLeagueLeaderboard, getLeagueMemberBetsForWeek } from "@/lib/db/leagu
 import { formatOdds, formatPoints, getWeekNumber, weekOf } from "@/lib/utils/format";
 import { REGULAR_PICKS_PER_WEEK, ordinal, pickValue, timeUntilWeekCloses } from "@/lib/dashboard/week";
 import { getSeasonResult } from "@/lib/leagues/standings";
+import { getCurrentAwards, getSeasonWeeks } from "@/lib/leagues/season-weeks";
+import { MatchupCard } from "@/components/leagues/MatchupCard";
+import { WeekAwards } from "@/components/leagues/WeekAwards";
 import { BetSlip } from "@/components/dashboard/BetSlip";
 import { StandingsBars, type BarPlayer } from "@/components/dashboard/StandingsBars";
 import { Scoreboard, type ScoreFigure } from "@/components/dashboard/Scoreboard";
@@ -28,14 +31,17 @@ export default async function DashboardPage() {
   // The home screen follows one league: the most recently joined (getUserLeagues orders by joinedAt desc).
   const league = userLeagues[0]!.league;
 
-  const [leagueBets, standings, lastWeekBets, lastWeekLeagueBets, lastSeason] = await Promise.all([
+  const [leagueBets, standings, lastWeekBets, lastWeekLeagueBets, lastSeason, { matchups, records }, awards] = await Promise.all([
     getLeagueMemberBetsForWeek(league.id, week),
     getLeagueLeaderboard(league.id),
     week > 1 ? getUserBetsForWeek(currentUser.id, week - 1, league.id) : Promise.resolve([]),
     week > 1 ? getLeagueMemberBetsForWeek(league.id, week - 1) : Promise.resolve([]),
     // Week 1 opens with who won last season
     weekLabel === 1 ? getSeasonResult(league.id, season - 1) : Promise.resolve(null),
+    getSeasonWeeks(league.id, season),
+    getCurrentAwards(league.id, season),
   ]);
+  const matchup = matchups.find((m) => m.week === week && (m.home.userId === currentUser.id || m.away.userId === currentUser.id));
 
   // ── This week, from your side ─────────────────────────────────────────
   const mine = leagueBets.filter((b) => b.userId === currentUser.id);
@@ -194,7 +200,13 @@ export default async function DashboardPage() {
           )}
         </div>
 
-        <StandingsBars players={players} meId={currentUser.id} leagueId={league.id} />
+        <div className="space-y-6">
+          {matchup && (
+            <MatchupCard m={matchup} meId={currentUser.id} currentWeek={week} records={records} href={`/leagues/${league.id}/matchups`} />
+          )}
+          {awards && <WeekAwards awards={awards} />}
+          <StandingsBars players={players} meId={currentUser.id} leagueId={league.id} princeId={awards?.prince.userId} />
+        </div>
       </div>
     </div>
   );

@@ -23,6 +23,10 @@ model User {
   phoneNumber String?
   smsOptIn    Boolean @default(false)
 
+  // Which alerts to send, by text and to the devices in PushSubscription
+  alertLastDay Boolean @default(true)
+  alertBonus   Boolean @default(true)
+
   totalPoints Int @default(0)
   betsWon     Int @default(0)
   betsLost    Int @default(0)
@@ -41,6 +45,10 @@ model User {
   createdLeagues    League[]       @relation("LeagueCreator")
   messages          Message[]      @relation("UserMessages")
   passwordResetTokens PasswordResetToken[]
+  reactions         MessageReaction[]
+  pushSubscriptions PushSubscription[]
+  homeMatchups      Matchup[]      @relation("MatchupHome")
+  awayMatchups      Matchup[]      @relation("MatchupAway")
 
   @@index([totalPoints])
   @@index([username])
@@ -125,6 +133,7 @@ model League {
   bets             Bet[]              @relation("LeagueBets")
   pointAdjustments PointAdjustment[]  @relation("LeaguePointAdjustments")
   seasonOverrides  SeasonOverride[]
+  matchups         Matchup[]
 
   @@index([joinCode])
 }
@@ -138,6 +147,7 @@ model LeagueMember {
   role     String   @default("MEMBER") // "MEMBER" or "ADMIN"
   status   String   @default("ACTIVE") // "PENDING", "ACTIVE", "REMOVED"
   joinedAt DateTime @default(now())
+  chatReadAt DateTime? // last time they had the league chat open
 
   // Unused since seasons: standings are worked out from picks (lib/leagues/season-records.ts)
   // and admin corrections live in SeasonOverride.
@@ -164,7 +174,59 @@ model Message {
   content   String   @db.Text
   createdAt DateTime @default(now())
 
+  // "CHAT" is typed by a player. "WIN" and "AWARDS" are posted by the app about that player.
+  kind      String   @default("CHAT")
+  // What an app post is about ("win:<betId>"), so it goes up once and can be corrected
+  eventKey  String?  @unique
+
+  replyToId String?
+  replyTo   Message?  @relation("MessageReplies", fields: [replyToId], references: [id], onDelete: SetNull)
+  replies   Message[] @relation("MessageReplies")
+  reactions MessageReaction[]
+
   @@index([leagueId])
+  @@index([userId])
+  @@index([replyToId])
+}
+
+model MessageReaction {
+  messageId String
+  message   Message  @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  emoji     String
+  createdAt DateTime @default(now())
+
+  @@id([messageId, userId, emoji])
+  @@index([userId])
+}
+
+// Who plays who in a league each week. Scores are worked out from picks (lib/leagues/season-weeks.ts).
+model Matchup {
+  id         String   @id @default(cuid())
+  leagueId   String
+  league     League   @relation(fields: [leagueId], references: [id], onDelete: Cascade)
+  weekNumber Int
+  homeId     String
+  home       User     @relation("MatchupHome", fields: [homeId], references: [id], onDelete: Cascade)
+  awayId     String
+  away       User     @relation("MatchupAway", fields: [awayId], references: [id], onDelete: Cascade)
+  createdAt  DateTime @default(now())
+
+  @@unique([leagueId, weekNumber, homeId])
+  @@unique([leagueId, weekNumber, awayId])
+}
+
+// A phone or browser a player turned notifications on for
+model PushSubscription {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  endpoint  String   @unique
+  p256dh    String
+  auth      String
+  createdAt DateTime @default(now())
+
   @@index([userId])
 }
 

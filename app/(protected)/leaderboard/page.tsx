@@ -4,6 +4,7 @@ import { requireAuth } from '@/lib/auth/session';
 import { getUserLeagues } from '@/lib/db/queries';
 import { getStandingsRows } from '@/lib/leagues/standings';
 import { getLeagueSeasons } from '@/lib/leagues/season-records';
+import { getCurrentAwards } from '@/lib/leagues/season-weeks';
 import { seasonAt } from '@/lib/utils/format';
 import { cn } from '@/lib/utils/cn';
 import { StandingsTable } from '@/components/leagues/StandingsTable';
@@ -34,7 +35,10 @@ export default async function StandingsPage({
 
   const seasons = await getLeagueSeasons(league.id);
   const season = seasons.find((s) => String(s) === seasonParam) ?? seasonAt();
-  const { rows, formWeeks } = await getStandingsRows(league.id, season);
+  const [{ rows, formWeeks }, awards] = await Promise.all([
+    getStandingsRows(league.id, season),
+    season === seasonAt() ? getCurrentAwards(league.id, season) : null,
+  ]);
 
   return (
     <div>
@@ -95,7 +99,7 @@ export default async function StandingsPage({
         </nav>
       )}
 
-      <StandingsTable rows={rows} meId={user.id} formWeeks={formWeeks} />
+      <StandingsTable rows={rows} meId={user.id} formWeeks={formWeeks} princeId={awards?.prince.userId} />
     </div>
   );
 }
