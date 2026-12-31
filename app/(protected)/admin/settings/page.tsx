@@ -1,6 +1,6 @@
 import { requireAdmin } from '@/lib/auth/session';
 import { prisma } from '@/lib/db/client';
-import { getWeekNumber, formatPoints, formatDateET } from '@/lib/utils/format';
+import { getWeekNumber, weekName, weekOf, formatPoints, formatDateET } from '@/lib/utils/format';
 
 export default async function AdminStatsPage() {
   await requireAdmin();
@@ -66,7 +66,7 @@ export default async function AdminStatsPage() {
   return (
     <div className="mx-auto max-w-4xl space-y-10">
       <header>
-        <p className="font-display text-sm font-semibold uppercase tracking-wide text-brass">Week {currentWeek} · all leagues</p>
+        <p className="font-display text-sm font-semibold uppercase tracking-wide text-brass">{weekName(currentWeek)} · all leagues</p>
         <h1 className="mt-2 font-display text-[32px] font-bold uppercase leading-none tracking-wide">Site stats</h1>
       </header>
 
@@ -102,7 +102,7 @@ export default async function AdminStatsPage() {
                       className={`w-full rounded-t-[3px] ${current ? 'bg-brass' : 'bg-soft/30'}`}
                       style={{ height: `${(row._count.id / weeklyMax) * 100}%` }}
                     />
-                    <span className="font-mono text-[11px] text-faint">{row.weekNumber}</span>
+                    <span className="font-mono text-[11px] text-faint">{weekOf(row.weekNumber).week}</span>
                   </div>
                 );
               })}

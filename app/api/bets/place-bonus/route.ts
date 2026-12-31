@@ -4,9 +4,11 @@ import { createBet, getUserLeagues } from '@/lib/db/queries';
 import { isLeagueMember } from '@/lib/db/league-queries';
 import { getUserClaimForBonusBet } from '@/lib/db/bonus-bet-queries';
 import { prisma } from '@/lib/db/client';
-import { getWeekNumber } from '@/lib/utils/format';
+import { weekForPick } from '@/lib/utils/format';
 import { handleError, handleValidationError } from '@/lib/security/error-handler';
-import { sanitizeString, validateOdds } from '@/lib/security/validation';
+import { sanitizeString } from '@/lib/security/validation';
+import { DEFAULT_MAX_ODDS, oddsError } from '@/lib/utils/odds';
+import { validSlipImage } from '@/lib/betting/slip-image';
 import { rateLimit, createRateLimitResponse } from '@/lib/security/rate-limit';
 
 export async function POST(req: Request) {
@@ -32,7 +34,6 @@ export async function POST(req: Request) {
     if (!sanitizedDescription) return handleValidationError('Pick description is required');
 
     const odds = Number(oddsAmerican);
-    if (!validateOdds(odds)) return handleValidationError('Odds must be between +100 and +10000');
 
     if (!gameStartTime || isNaN(new Date(gameStartTime).getTime())) {
       return handleValidationError('Invalid game start time');
@@ -49,6 +50,10 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'You are not a member of this league' }, { status: 403 });
     }
 
+    const league = userLeagues.find((m) => m.league.id === resolvedLeagueId)?.league;
+    const oddsProblem = oddsError(odds, league ? league.maxOdds : DEFAULT_MAX_ODDS);
+    if (oddsProblem) return handleValidationError(oddsProblem);
+
     // Look up the specific bonus bet and confirm its window is still open
     const now = new Date();
     const bonusBet = await prisma.bonusBet.findFirst({
@@ -58,25 +63,17 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'This bonus pick is no longer available' }, { status: 400 });
     }
 
-    const currentWeek = getWeekNumber(new Date());
+    const { week, error: weekProblem } = weekForPick(new Date(gameStartTime));
+    if (weekProblem !== undefined) return handleValidationError(weekProblem);
     const existing = await getUserClaimForBonusBet(user.id, bonusBetId);
     if (existing) {
       return NextResponse.json({ error: 'You have already claimed this bonus pick' }, { status: 400 });
     }
 
-    // Validate betSlipImage: must be a data URL and stay under 2MB
-    const MAX_IMAGE_BYTES = 2 * 1024 * 1024;
-    const validatedImage =
-      typeof betSlipImage === 'string' &&
-      betSlipImage.startsWith('data:image/') &&
-      betSlipImage.length <= MAX_IMAGE_BYTES
-        ? betSlipImage
-        : null;
-
     const bet = await createBet({
       userId: user.id,
       leagueId: resolvedLeagueId,
-      weekNumber: currentWeek,
+      weekNumber: week,
       sport: bonusBet.sport,
       description: sanitizedDescription,
       oddsAmerican: odds,
@@ -85,7 +82,7 @@ export async function POST(req: Request) {
       isBonusBet: true,
       bonusBetId: bonusBet.id,
       gameStartTime: new Date(gameStartTime),
-      betSlipImage: validatedImage,
+      slipImage: validSlipImage(betSlipImage),
     });
 
     return NextResponse.json({ success: true, bet }, { status: 201 });

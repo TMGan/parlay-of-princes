@@ -1,11 +1,11 @@
 import { requireAdmin } from '@/lib/auth/session';
 import { prisma } from '@/lib/db/client';
 import { BetResolutionForm } from '@/components/admin/BetResolutionForm';
-import { BetSlipPreview } from '@/components/admin/BetSlipPreview';
+import { BetSlipPreview } from '@/components/betting/BetSlipPreview';
 import { BulkResolvePanel } from '@/components/admin/BulkResolvePanel';
 import { WeekSelector } from '@/components/admin/WeekSelector';
 import { ResolveUserFilter } from '@/components/admin/ResolveUserFilter';
-import { formatOdds, getWeekNumber, formatDateTimeET } from '@/lib/utils/format';
+import { formatOdds, getWeekNumber, formatDateTimeET, weekName, weekOf } from '@/lib/utils/format';
 import { KingLockBadge, BonusBadge } from '@/components/ui/Badge';
 
 export default async function AdminResolvePage({
@@ -28,7 +28,7 @@ export default async function AdminResolvePage({
         ? { user: { username: selectedUser } }
         : {}),
     },
-    include: { user: { select: { username: true } } },
+    include: { user: { select: { username: true } }, slip: { select: { betId: true } } },
     orderBy: { gameStartTime: 'asc' },
   });
 
@@ -51,7 +51,7 @@ export default async function AdminResolvePage({
             Resolve picks
           </h1>
           <p className="mt-1.5 text-sm text-dim">
-            Week {selectedWeek}
+            {weekName(selectedWeek)}
             {selectedUser && <> · <span className="text-foreground">{selectedUser}</span></>}
             {' '}· {pendingBets.length} open
           </p>
@@ -82,7 +82,7 @@ export default async function AdminResolvePage({
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 mb-2 flex-wrap">
                       <span className="font-mono text-xs text-faint">
-                        {bet.sport} · Wk {bet.weekNumber}
+                        {bet.sport} · Wk {weekOf(bet.weekNumber).week}
                       </span>
                       {bet.isKingLock && (
                         <KingLockBadge />
@@ -93,8 +93,8 @@ export default async function AdminResolvePage({
                     </div>
                     <div className="flex items-center gap-2 mb-1 flex-wrap">
                       <h3 className="text-[15px] font-medium">{bet.description}</h3>
-                      {bet.betSlipImage && (
-                        <BetSlipPreview imageDataUrl={bet.betSlipImage} username={bet.user.username} />
+                      {bet.slip && (
+                        <BetSlipPreview betId={bet.id} username={bet.user.username} />
                       )}
                     </div>
                     <p className="font-mono text-xs text-dim">

@@ -1,6 +1,6 @@
 import { Star } from 'lucide-react';
 import { PadlockMark } from '@/components/ui/PadlockMark';
-import { formatPoints } from '@/lib/utils/format';
+import { formatPoints, weekOf } from '@/lib/utils/format';
 import { cn } from '@/lib/utils/cn';
 
 export interface PastPick {
@@ -71,7 +71,7 @@ export function PastWeeks({ picks }: { picks: PastPick[] }) {
           const ordered = [...ps].sort((a, b) => rank(a) - rank(b));
           return (
             <li key={week} className="grid grid-cols-[3.5rem_1fr_auto] items-center gap-3 py-3">
-              <span className="font-display text-base font-bold uppercase text-dim">Wk {week}</span>
+              <span className="font-display text-base font-bold uppercase text-dim">Wk {weekOf(week).week}</span>
               <span className="flex items-center gap-2">
                 {ordered.map((p) => (
                   <PickMark key={p.id} pick={p} />

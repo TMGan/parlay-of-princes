@@ -3,9 +3,10 @@ import { requireAdmin } from '@/lib/auth/session';
 import { isSuperAdmin } from '@/lib/auth/permissions';
 import { prisma } from '@/lib/db/client';
 import { getStandingsRows } from '@/lib/leagues/standings';
+import { LeagueOddsCap } from '@/components/leagues/LeagueOddsCap';
 import { StandingsTable } from '@/components/leagues/StandingsTable';
 import { LeagueWeeklyPicks } from '@/components/leagues/LeagueWeeklyPicks';
-import { formatPoints, getWeekNumber } from '@/lib/utils/format';
+import { formatPoints, getWeekNumber, seasonAt, weekName } from '@/lib/utils/format';
 import { Avatar } from '@/components/ui/Avatar';
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
@@ -40,20 +41,23 @@ export default async function AdminLeagueDetailPage({
               },
             },
           },
-          orderBy: { leaguePoints: 'desc' },
         },
       },
     }),
-    getStandingsRows(leagueId, currentWeek),
+    getStandingsRows(leagueId),
   ]);
 
   if (!league) notFound();
+
+  // Members in standings order, with this season's numbers
+  const rank = new Map(standings.rows.map((r, i) => [r.userId, i]));
+  const members = [...league.members].sort((a, b) => (rank.get(a.userId) ?? 0) - (rank.get(b.userId) ?? 0));
 
   // Get all members' bets for the current week
   const memberIds = league.members.map((m) => m.userId);
   const weeklyBets = await prisma.bet.findMany({
     where: { userId: { in: memberIds }, weekNumber: currentWeek },
-    include: { user: { select: { id: true, username: true } } },
+    include: { user: { select: { id: true, username: true } }, slip: { select: { betId: true } } },
     orderBy: [{ user: { username: 'asc' } }, { createdAt: 'asc' }],
   });
 
@@ -74,16 +78,18 @@ export default async function AdminLeagueDetailPage({
         </header>
       </div>
 
+      <LeagueOddsCap leagueId={league.id} maxOdds={league.maxOdds} />
+
       <section aria-labelledby="admin-week-picks">
         <h2 id="admin-week-picks" className="mb-3 font-display text-base font-bold uppercase tracking-wider text-foreground">
-          Week {currentWeek} picks
+          {weekName(currentWeek)} picks
         </h2>
-        <LeagueWeeklyPicks bets={weeklyBets} currentUserId={admin.id} />
+        <LeagueWeeklyPicks bets={weeklyBets} currentUserId={admin.id} canSeeSlips />
       </section>
 
       <section aria-labelledby="admin-standings">
         <h2 id="admin-standings" className="mb-3 font-display text-base font-bold uppercase tracking-wider text-foreground">
-          Standings
+          {seasonAt()} standings
         </h2>
         <StandingsTable rows={standings.rows} meId={admin.id} formWeeks={standings.formWeeks} />
       </section>
@@ -97,13 +103,13 @@ export default async function AdminLeagueDetailPage({
               <tr className="border-b border-line text-left text-xs text-faint">
                 <th className="pb-2 pr-4 font-normal">Player</th>
                 <th className="pb-2 pr-4 font-normal">Email</th>
-                <th className="pb-2 pr-4 font-normal text-right">League Pts</th>
-                <th className="pb-2 pr-4 font-normal text-right">Global Pts</th>
+                <th className="pb-2 pr-4 font-normal text-right">{seasonAt()} points</th>
+                <th className="pb-2 pr-4 font-normal text-right">All-time points</th>
                 <th className="pb-2 text-center font-normal">W / L</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-line/50">
-              {league.members.map((m) => (
+              {members.map((m) => (
                 <tr key={m.userId} className="hover:bg-background-light transition-colors">
                   <td className="py-3 pr-4">
                     <div className="flex items-center gap-2">
@@ -118,13 +124,13 @@ export default async function AdminLeagueDetailPage({
                   </td>
                   <td className="py-3 pr-4 text-dim">{m.user.email}</td>
                   <td className="py-3 pr-4 text-right font-mono tabular-nums">
-                    {formatPoints(m.leaguePoints)}
+                    {formatPoints(standings.rows[rank.get(m.userId)!]?.points ?? 0)}
                   </td>
                   <td className="py-3 pr-4 text-right font-mono tabular-nums text-dim">
                     {formatPoints(m.user.totalPoints)}
                   </td>
                   <td className="py-3 text-center font-mono tabular-nums text-dim">
-                    {m.leagueBetsWon}-{m.leagueBetsLost}
+                    {standings.rows[rank.get(m.userId)!]?.won ?? 0}-{standings.rows[rank.get(m.userId)!]?.lost ?? 0}
                   </td>
                 </tr>
               ))}

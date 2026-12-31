@@ -37,6 +37,7 @@ model User {
   
   bets Bet[]
   leagueMemberships LeagueMember[] @relation("LeagueMemberships")
+  seasonOverrides   SeasonOverride[]
   createdLeagues    League[]       @relation("LeagueCreator")
   messages          Message[]      @relation("UserMessages")
   passwordResetTokens PasswordResetToken[]
@@ -73,8 +74,9 @@ model Bet {
   status         BetStatus @default(PENDING)
   pointsAwarded  Int?
 
-  // Compressed JPEG data URL of the bet slip screenshot (stored by the user at bet creation)
+  // Unused: screenshots live in BetSlip so that loading picks never loads pictures.
   betSlipImage  String?
+  slip          BetSlip?
 
   gameStartTime DateTime
   createdAt     DateTime  @default(now())
@@ -85,6 +87,14 @@ model Bet {
   @@index([leagueId])
   @@index([status])
   @@index([gameStartTime])
+}
+
+// The slip screenshot a player uploaded with a pick, kept as proof.
+model BetSlip {
+  betId     String   @id
+  bet       Bet      @relation(fields: [betId], references: [id], onDelete: Cascade)
+  image     String   @db.Text // compressed JPEG data URL
+  createdAt DateTime @default(now())
 }
 
 enum BetStatus {
@@ -104,6 +114,7 @@ model League {
   joinCode    String         @unique
   minMembers  Int            @default(3)
   maxMembers  Int            @default(20)
+  maxOdds     Int?           @default(10000) // null = no cap
   createdAt   DateTime       @default(now())
   updatedAt   DateTime       @updatedAt
   members          LeagueMember[]
@@ -111,6 +122,7 @@ model League {
   activities       LeagueActivity[]
   bets             Bet[]              @relation("LeagueBets")
   pointAdjustments PointAdjustment[]  @relation("LeaguePointAdjustments")
+  seasonOverrides  SeasonOverride[]
 
   @@index([joinCode])
 }
@@ -125,7 +137,8 @@ model LeagueMember {
   status   String   @default("ACTIVE") // "PENDING", "ACTIVE", "REMOVED"
   joinedAt DateTime @default(now())
 
-  // Per-league stats — recalculated from bets placed after joinedAt
+  // Unused since seasons: standings are worked out from picks (lib/leagues/season-records.ts)
+  // and admin corrections live in SeasonOverride.
   leaguePoints     Int @default(0)
   leagueBetsWon    Int @default(0)
   leagueBetsLost   Int @default(0)
@@ -196,6 +209,19 @@ model InviteCode {
   @@index([code])
 }
 
+// Totals an admin set by hand for one player, in one league, for one season (year)
+model SeasonOverride {
+  leagueId   String
+  league     League @relation(fields: [leagueId], references: [id], onDelete: Cascade)
+  userId     String
+  user       User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  season     Int
+  winsOffset Int    @default(0) // added to the wins counted from picks (can be negative)
+  bestHit    Int?               // if set, replaces the best hit from picks
+
+  @@id([leagueId, userId, season])
+}
+
 model PointAdjustment {
   id          String   @id @default(uuid())
   userId      String
@@ -203,6 +229,7 @@ model PointAdjustment {
   leagueId    String?
   league      League?  @relation("LeaguePointAdjustments", fields: [leagueId], references: [id], onDelete: SetNull)
   adjustedBy  String
+  season      Int      @default(2026) // the year these points count for
   amount      Int
   reason      String
   createdAt   DateTime @default(now())

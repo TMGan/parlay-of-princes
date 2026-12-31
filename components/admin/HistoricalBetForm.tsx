@@ -2,8 +2,9 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { HARD_MAX_ODDS, oddsError } from '@/lib/utils/odds';
 import { Loader2 } from 'lucide-react';
-import { getWeekNumber } from '@/lib/utils/format';
+import { getWeekNumber, weekName } from '@/lib/utils/format';
 
 interface User {
   id: string;
@@ -54,13 +55,12 @@ export function HistoricalBetForm({ users }: HistoricalBetFormProps) {
 
       const weekNum = parseInt(weekNumber, 10);
       if (isNaN(weekNum) || weekNum < minWeek || weekNum > maxWeek) {
-        throw new Error(`Week must be between ${minWeek} and ${maxWeek}`);
+        throw new Error('Choose a past week');
       }
 
       const oddsNumber = parseInt(odds, 10);
-      if (isNaN(oddsNumber) || oddsNumber < 100 || oddsNumber > 10000) {
-        throw new Error('Odds must be between +100 and +10000');
-      }
+      const oddsProblem = oddsError(oddsNumber, null);
+      if (oddsProblem) throw new Error(oddsProblem);
 
       if (description.length > 500) {
         throw new Error('Description must be 500 characters or less');
@@ -157,12 +157,12 @@ export function HistoricalBetForm({ users }: HistoricalBetFormProps) {
             <option value="">Select week...</option>
             {Array.from({ length: maxWeek - minWeek + 1 }, (_, i) => maxWeek - i).map((week) => (
               <option key={week} value={week}>
-                Week {week}
+                {weekName(week)}
               </option>
             ))}
           </select>
           <p className="text-xs text-faint mt-1">
-            Current week is {currentWeek}. Can add for weeks {minWeek}-{maxWeek}.
+            It is {weekName(currentWeek)} now
           </p>
         </div>
 
@@ -201,7 +201,7 @@ export function HistoricalBetForm({ users }: HistoricalBetFormProps) {
               onChange={(e) => setOdds(e.target.value)}
               placeholder="150"
               min={100}
-              max={10000}
+              max={HARD_MAX_ODDS}
               className="w-full pl-8 pr-4 py-2 bg-background border border-line rounded focus:border-brass focus:outline-none"
               required
             />

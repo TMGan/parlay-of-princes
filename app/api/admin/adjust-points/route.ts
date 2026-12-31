@@ -4,20 +4,26 @@ import { adjustUserPoints } from '@/lib/db/queries';
 import { canAdjustUserPoints } from '@/lib/auth/permissions';
 import { handleError } from '@/lib/security/error-handler';
 import { prisma } from '@/lib/db/client';
+import { isSeason } from '@/lib/utils/format';
 
 export async function POST(req: Request) {
   try {
     const admin = await requireAdmin();
 
-    const { userId, leagueId, amount, reason } = await req.json() as {
+    const { userId, leagueId, season, amount, reason } = await req.json() as {
       userId: string;
       leagueId: string;
+      season: number;
       amount: number;
       reason: string;
     };
 
     if (!userId || !leagueId || typeof amount !== 'number' || !reason?.trim()) {
       return NextResponse.json({ error: 'userId, leagueId, amount, and reason are required' }, { status: 400 });
+    }
+
+    if (!isSeason(season)) {
+      return NextResponse.json({ error: 'Choose a season' }, { status: 400 });
     }
 
     if (amount === 0) {
@@ -43,7 +49,7 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "You cannot adjust this user's points" }, { status: 403 });
     }
 
-    await adjustUserPoints(userId, amount, reason.trim(), admin.id, leagueId);
+    await adjustUserPoints(userId, amount, reason.trim(), admin.id, leagueId, season);
 
     return NextResponse.json({ success: true });
   } catch (error) {

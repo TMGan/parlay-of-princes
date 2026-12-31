@@ -2,6 +2,7 @@
 
 import { useRouter, usePathname } from 'next/navigation';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { weekName } from '@/lib/utils/format';
 
 interface WeekSelectorProps {
   currentWeek: number;
@@ -32,7 +33,7 @@ export function WeekSelector({ currentWeek, selectedWeek, weekOptions }: WeekSel
       >
         {weekOptions.map((w) => (
           <option key={w} value={w}>
-            Week {w}{w === currentWeek ? ' (current)' : ''}
+            {weekName(w)}{w === currentWeek ? ' (current)' : ''}
           </option>
         ))}
       </select>

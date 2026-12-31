@@ -2,10 +2,11 @@ import { requireAdmin } from "@/lib/auth/session";
 import { prisma } from "@/lib/db/client";
 import { BetResolutionForm } from "@/components/admin/BetResolutionForm";
 import { HistoricalBetForm } from "@/components/admin/HistoricalBetForm";
-import { formatOdds, getWeekNumber, formatDateTimeET } from "@/lib/utils/format";
+import { formatOdds, getWeekNumber, formatDateTimeET, weekName } from "@/lib/utils/format";
 import { getAllUsersForAdmin } from "@/lib/db/queries";
 import { ResolvedBetsList, type ResolvedBet } from "@/components/admin/ResolvedBetsList";
 import { KingLockBadge } from '@/components/ui/Badge';
+import { BetSlipPreview } from '@/components/betting/BetSlipPreview';
 
 export default async function AdminBetsPage() {
   await requireAdmin();
@@ -18,6 +19,7 @@ export default async function AdminBetsPage() {
         status: "PENDING"
       },
       include: {
+        slip: { select: { betId: true } },
         user: {
           select: {
             username: true
@@ -35,6 +37,7 @@ export default async function AdminBetsPage() {
         }
       },
       include: {
+        slip: { select: { betId: true } },
         user: {
           select: { username: true }
         }
@@ -56,6 +59,7 @@ export default async function AdminBetsPage() {
     isKingLock: bet.isKingLock,
     status: bet.status as "WON" | "LOST",
     gameStartTime: bet.gameStartTime.toISOString(),
+    hasSlip: bet.slip !== null,
     user: {
       username: bet.user.username
     }
@@ -68,7 +72,7 @@ export default async function AdminBetsPage() {
           Picks
         </h1>
         <p className="mt-1.5 text-sm text-dim">
-          Week {currentWeek} · Settle open picks or add picks for past weeks
+          {weekName(currentWeek)} · Settle open picks or add picks for past weeks
         </p>
       </div>
 
@@ -87,10 +91,11 @@ export default async function AdminBetsPage() {
                     <span className="text-sm font-medium text-dim px-2 py-1 bg-raised rounded">
                       {bet.sport}
                     </span>
-                    <span className="text-sm text-dim">Week {bet.weekNumber}</span>
+                    <span className="text-sm text-dim">{weekName(bet.weekNumber)}</span>
                     {bet.isKingLock && (
                       <KingLockBadge />
                     )}
+                    {bet.slip && <BetSlipPreview betId={bet.id} username={bet.user.username} />}
                   </div>
                   <h3 className="font-medium mb-1">{bet.description}</h3>
                   <p className="text-sm text-dim">

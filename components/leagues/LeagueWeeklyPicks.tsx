@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { formatOdds } from '@/lib/utils/format';
 import { PadlockMark } from '@/components/ui/PadlockMark';
+import { BetSlipPreview } from '@/components/betting/BetSlipPreview';
 import { cn } from '@/lib/utils/cn';
 
 type Bet = {
@@ -14,11 +15,14 @@ type Bet = {
   bonusBetName?: string | null;
   gameStartTime: Date;
   user: { id: string; username: string };
+  slip?: { betId: string } | null;
 };
 
 interface Props {
   bets: Bet[];
   currentUserId: string;
+  /** League and site admins can open everyone's slip screenshots. */
+  canSeeSlips?: boolean;
 }
 
 /** Status mark: solid dot won, ring lost, dash void, dashed ring still open. */
@@ -30,7 +34,7 @@ function Mark({ status }: { status: string }) {
 }
 
 /** Everyone's picks this week, one block per player, you first. */
-export function LeagueWeeklyPicks({ bets, currentUserId }: Props) {
+export function LeagueWeeklyPicks({ bets, currentUserId, canSeeSlips = false }: Props) {
   const byUser = new Map<string, { username: string; userId: string; bets: Bet[] }>();
   for (const bet of bets) {
     const entry = byUser.get(bet.user.id) ?? { username: bet.user.username, userId: bet.user.id, bets: [] };
@@ -79,6 +83,11 @@ export function LeagueWeeklyPicks({ bets, currentUserId }: Props) {
                   <span className={cn('leading-snug', bet.status === 'LOST' ? 'text-dim' : 'font-medium text-foreground')}>
                     {bet.isBonusBet && <span className="text-faint">{bet.bonusBetName || 'Bonus'} · </span>}
                     {bet.description}
+                    {bet.slip && (isMe || canSeeSlips) && (
+                      <span className="mt-1.5 block">
+                        <BetSlipPreview betId={bet.id} username={isMe ? undefined : username} />
+                      </span>
+                    )}
                   </span>
                   <span className={cn('flex items-center gap-1.5 font-display text-base font-bold tabular-nums', bet.status === 'WON' ? 'text-win' : bet.status === 'LOST' ? 'text-dim line-through' : 'text-foreground')}>
                     {bet.isKingLock && <PadlockMark size={12} className="text-brass" title="King Lock" />}

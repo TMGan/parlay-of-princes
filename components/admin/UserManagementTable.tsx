@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { formatPoints } from '@/lib/utils/format';
 import { UserDetailsModal } from './UserDetailsModal';
-import { PointAdjustmentModal } from './PointAdjustmentModal';
+import { CorrectionModal } from './CorrectionModal';
 import { ResetLinkModal } from './ResetLinkModal';
 
 interface User {
@@ -98,16 +98,17 @@ export function UserManagementTable({ users, adminEmail, isSuperAdmin }: UserMan
       </div>
 
       <div className="overflow-hidden rounded-[14px] border border-line bg-muted">
-        <div className="overflow-x-auto">
+        {/* relative: keeps the hidden Actions label inside, so it can't widen the page on phones */}
+        <div className="relative overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-line text-left text-xs text-faint">
                 <th className="px-4 py-2.5 font-normal">Username</th>
-                <th className="px-4 py-2.5 font-normal">Email</th>
-                <th className="px-4 py-2.5 font-normal">Role</th>
+                <th className="hidden px-4 py-2.5 font-normal md:table-cell">Email</th>
+                <th className="hidden px-4 py-2.5 font-normal md:table-cell">Role</th>
                 <th className="px-4 py-2.5 font-normal">Points</th>
-                <th className="px-4 py-2.5 font-normal">W/L</th>
-                <th className="px-4 py-2.5 font-normal">Hit rate</th>
+                <th className="hidden px-4 py-2.5 font-normal md:table-cell">W/L</th>
+                <th className="hidden px-4 py-2.5 font-normal md:table-cell">Hit rate</th>
                 <th className="px-4 py-2.5 font-normal"><span className="sr-only">Actions</span></th>
               </tr>
             </thead>
@@ -125,21 +126,21 @@ export function UserManagementTable({ users, adminEmail, isSuperAdmin }: UserMan
                         )}
                       </div>
                     </td>
-                    <td className="px-4 py-3 text-dim">{user.email}</td>
-                    <td className="px-4 py-3">
+                    <td className="hidden px-4 py-3 text-dim md:table-cell">{user.email}</td>
+                    <td className="hidden px-4 py-3 md:table-cell">
                       <span className="text-xs text-dim">{user.role === 'ADMIN' ? 'Admin' : 'Player'}</span>
                     </td>
                     <td className="px-4 py-3">
                       <span className="font-mono tabular-nums">{formatPoints(user.totalPoints)}</span>
                     </td>
-                    <td className="px-4 py-3">
+                    <td className="hidden px-4 py-3 md:table-cell">
                       <span className="font-mono tabular-nums text-dim">
                         {user.betsWon}-{user.betsLost}
                       </span>
                     </td>
-                    <td className="px-4 py-3"><span className="font-mono tabular-nums text-dim">{user.winRate}%</span></td>
+                    <td className="hidden px-4 py-3 md:table-cell"><span className="font-mono tabular-nums text-dim">{user.winRate}%</span></td>
                     <td className="px-4 py-3">
-                      <div className="flex items-center justify-end gap-0.5">
+                      <div className="flex flex-wrap items-center justify-end gap-0.5 md:flex-nowrap">
                         <button
                           onClick={() => {
                             setSelectedUser(user);
@@ -159,7 +160,7 @@ export function UserManagementTable({ users, adminEmail, isSuperAdmin }: UserMan
                               }}
                               className="inline-flex h-7 items-center whitespace-nowrap rounded-md px-2 text-xs text-dim transition-colors hover:bg-raised hover:text-foreground"
                             >
-                              Points
+                              Fix record
                             </button>
 
                             <button
@@ -210,7 +211,7 @@ export function UserManagementTable({ users, adminEmail, isSuperAdmin }: UserMan
       )}
 
       {selectedUser && showAdjustPoints && (
-        <PointAdjustmentModal
+        <CorrectionModal
           user={selectedUser}
           onClose={() => {
             setShowAdjustPoints(false);

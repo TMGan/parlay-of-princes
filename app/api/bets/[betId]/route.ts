@@ -1,7 +1,8 @@
 import { NextResponse } from 'next/server';
 import { requireAuth } from '@/lib/auth/session';
 import { prisma } from '@/lib/db/client';
-import { sanitizeString, validateOdds } from '@/lib/security/validation';
+import { sanitizeString } from '@/lib/security/validation';
+import { DEFAULT_MAX_ODDS, oddsError } from '@/lib/utils/odds';
 import { handleError, handleValidationError } from '@/lib/security/error-handler';
 
 export async function PATCH(
@@ -13,7 +14,10 @@ export async function PATCH(
     const { betId } = await context.params;
     const { description, oddsAmerican } = await req.json();
 
-    const bet = await prisma.bet.findUnique({ where: { id: betId } });
+    const bet = await prisma.bet.findUnique({
+      where: { id: betId },
+      include: { league: { select: { maxOdds: true } } },
+    });
     if (!bet) return NextResponse.json({ error: 'Bet not found' }, { status: 404 });
     if (bet.userId !== user.id) return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
     if (bet.status !== 'PENDING') return handleValidationError('Can only edit pending bets');
@@ -29,7 +33,10 @@ export async function PATCH(
 
     if (oddsAmerican !== undefined) {
       const odds = Number(oddsAmerican);
-      if (!validateOdds(odds)) return handleValidationError('Odds must be between +100 and +10000');
+      // A pick placed under a higher cap can still have its wording edited.
+      const cap = bet.league ? bet.league.maxOdds : DEFAULT_MAX_ODDS;
+      const oddsProblem = odds === bet.oddsLocked ? null : oddsError(odds, cap);
+      if (oddsProblem) return handleValidationError(oddsProblem);
       updates.oddsAmerican = odds;
       updates.oddsLocked = odds;
     }

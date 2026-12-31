@@ -9,7 +9,7 @@ import Anthropic from '@anthropic-ai/sdk';
 import { prisma } from '@/lib/db/client';
 import { updateBetStatus, updateUserStats, getUserById } from '@/lib/db/queries';
 import { MAX_GAME_AGE_MS, dateET } from '@/lib/utils/format';
-import { updateLeagueMemberStats, createBetResolvedActivities } from '@/lib/db/league-queries';
+import { createBetResolvedActivities } from '@/lib/db/league-queries';
 
 const ODDS_API_KEY = process.env.ODDS_API_KEY;
 const ODDS_API_BASE = 'https://api.the-odds-api.com/v4';
@@ -23,7 +23,6 @@ async function resolveBet(betId: string, status: BetStatus, reason: string) {
   const [user] = await Promise.all([
     getUserById(bet.userId),
     updateUserStats(bet.userId),
-    updateLeagueMemberStats(bet.userId, bet.leagueId ?? undefined),
   ]);
   if (user) {
     await createBetResolvedActivities(

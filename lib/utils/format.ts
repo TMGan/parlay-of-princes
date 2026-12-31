@@ -176,25 +176,88 @@ export function formatPoints(points: number, precision = 0): string {
 }
 
 /*
- * Weeks run Monday to Sunday in Eastern Time and keep counting across years:
- * week 1 is Mon Dec 29 2025 – Sun Jan 4 2026, so every 2026 week keeps the
- * number it always had, Dec 28 2026 – Jan 3 2027 is week 53, and January 2027
- * carries on from 54. Picks are looked up by week number alone, so numbers
- * must never repeat.
+ * Seasons and weeks
+ *
+ * A season is a calendar year in Eastern Time: it starts at Week 1 on January 1
+ * and ends on December 31. Weeks run Monday to Sunday, except at the two ends of
+ * a year. Three or fewer loose days there join the week next to them, so nobody
+ * gets a full slip for a long weekend: 2027 opens with Fri Jan 1 to Sun Jan 10.
+ *
+ * Picks are stored with a running week count that never repeats across years
+ * (53 is 2026 Week 53, 54 is 2027 Week 1). Show it with weekOf() or weekName().
  */
-const WEEK_ONE_MONDAY_UTC = Date.UTC(2025, 11, 29);
+export const FIRST_SEASON = 2026;
 const DAY_MS = 86400000;
+const MAX_LOOSE_DAYS = 3;
 
-/**
- * Returns the Mon–Sun date range string for a given week number, e.g. "12/14/26–12/20/26".
- */
-export function formatWeekRange(weekNumber: number): string {
-  const start = new Date(WEEK_ONE_MONDAY_UTC + (weekNumber - 1) * 7 * DAY_MS);
-  const end = new Date(start.getTime() + 6 * DAY_MS);
-  const fmt = (d: Date) => `${d.getUTCMonth() + 1}/${d.getUTCDate()}/${String(d.getUTCFullYear()).slice(-2)}`;
-  return `${fmt(start)}–${fmt(end)}`;
+/** First day of every week in a season, as UTC day stamps. */
+const seasonStarts = new Map<number, number[]>();
+function weekStarts(season: number): number[] {
+  const known = seasonStarts.get(season);
+  if (known) return known;
+  const first = Date.UTC(season, 0, 1);
+  const last = Date.UTC(season, 11, 31);
+  const starts = [first];
+  const daysToMonday = (8 - new Date(first).getUTCDay()) % 7 || 7;
+  let monday = first + daysToMonday * DAY_MS;
+  if (daysToMonday <= MAX_LOOSE_DAYS) monday += 7 * DAY_MS;
+  for (; (last - monday) / DAY_MS + 1 > MAX_LOOSE_DAYS; monday += 7 * DAY_MS) starts.push(monday);
+  seasonStarts.set(season, starts);
+  return starts;
 }
 
+/** The running week counts a season covers. */
+export function seasonWeeks(season: number): { first: number; last: number } {
+  let first = 1;
+  for (let y = FIRST_SEASON; y < season; y++) first += weekStarts(y).length;
+  return { first, last: first + weekStarts(season).length - 1 };
+}
+
+/** Turn a running week count into its season and the week number players see. */
+export function weekOf(count: number): { season: number; week: number } {
+  let season = FIRST_SEASON;
+  let week = Math.max(1, Math.trunc(count) || 1);
+  while (week > weekStarts(season).length) {
+    week -= weekStarts(season).length;
+    season++;
+  }
+  return { season, week };
+}
+
+/** The season a moment falls in, by the Eastern calendar. */
+export function seasonAt(dateInput: Date | string | number = new Date()): number {
+  return Math.max(FIRST_SEASON, Number(todayET(new Date(dateInput)).slice(0, 4)));
+}
+
+/** True for a season that has started. */
+export function isSeason(n: unknown): n is number {
+  return Number.isInteger(n) && (n as number) >= FIRST_SEASON && (n as number) <= seasonAt();
+}
+
+/** "Week 3", or "Week 53, 2026" for a week from another season. */
+export function weekName(count: number, now: Date = new Date()): string {
+  const { season, week } = weekOf(count);
+  return season === seasonAt(now) ? `Week ${week}` : `Week ${week}, ${season}`;
+}
+
+/** The last day of a week, as a UTC day stamp. */
+export function weekEnd(count: number): number {
+  const { season, week } = weekOf(count);
+  const next = weekStarts(season)[week];
+  return next === undefined ? Date.UTC(season, 11, 31) : next - DAY_MS;
+}
+
+/** The dates a week covers, e.g. "1/1/27–1/10/27". */
+export function formatWeekRange(count: number): string {
+  const { season, week } = weekOf(count);
+  const fmt = (ms: number) => {
+    const d = new Date(ms);
+    return `${d.getUTCMonth() + 1}/${d.getUTCDate()}/${String(d.getUTCFullYear()).slice(-2)}`;
+  };
+  return `${fmt(weekStarts(season)[week - 1]!)}–${fmt(weekEnd(count))}`;
+}
+
+/** The running week count for a moment. */
 export function getWeekNumber(dateInput: Date | string | number): number {
   const date = new Date(dateInput);
   if (Number.isNaN(date.getTime())) {
@@ -204,6 +267,24 @@ export function getWeekNumber(dateInput: Date | string | number): number {
   // Use the ET calendar day. Vercel runs in UTC, so 11 PM ET on a Sunday is already
   // Monday in UTC and would otherwise land in the next week.
   const [year, month, day] = todayET(date).split('-').map(Number) as [number, number, number];
-  const days = Math.round((Date.UTC(year, month - 1, day) - WEEK_ONE_MONDAY_UTC) / DAY_MS);
-  return Math.max(1, Math.floor(days / 7) + 1);
+  if (year < FIRST_SEASON) return 1;
+  const today = Date.UTC(year, month - 1, day);
+  const week = weekStarts(year).filter((start) => start <= today).length;
+  return seasonWeeks(year).first + week - 1;
+}
+
+/**
+ * The week a new pick counts for. Normally the current one, but a pick belongs to
+ * the season its game is played in: a pick made on December 30 for a January 3
+ * game goes on next season's Week 1 slip, so standings are final when the year ends.
+ */
+export function weekForPick(
+  gameStart: Date,
+  now: Date = new Date()
+): { week: number; error?: undefined } | { week?: undefined; error: string } {
+  const season = seasonAt(now);
+  const gameSeason = seasonAt(gameStart);
+  if (gameSeason < season) return { error: `That game was in the ${gameSeason} season, which is over` };
+  if (gameSeason > season + 1) return { error: 'That game is too far away. Check the date and year' };
+  return { week: gameSeason === season ? getWeekNumber(now) : seasonWeeks(gameSeason).first };
 }

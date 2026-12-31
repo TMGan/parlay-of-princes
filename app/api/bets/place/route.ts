@@ -2,9 +2,11 @@ import { NextResponse } from "next/server";
 import { requireAuth } from "@/lib/auth/session";
 import { createBet, getUserBetsForWeek, getUserLeagues } from "@/lib/db/queries";
 import { isLeagueMember } from "@/lib/db/league-queries";
-import { MAX_GAME_AGE_MS, getWeekNumber } from "@/lib/utils/format";
+import { MAX_GAME_AGE_MS, weekForPick, weekName } from "@/lib/utils/format";
 import { rateLimit, createRateLimitResponse } from "@/lib/security/rate-limit";
-import { sanitizeString, validateOdds } from "@/lib/security/validation";
+import { sanitizeString } from "@/lib/security/validation";
+import { DEFAULT_MAX_ODDS, oddsError } from "@/lib/utils/odds";
+import { validSlipImage } from "@/lib/betting/slip-image";
 import { handleError, handleValidationError } from "@/lib/security/error-handler";
 
 export async function POST(req: Request) {
@@ -33,9 +35,6 @@ export async function POST(req: Request) {
     if (!sanitizedSport || !sanitizedDescription) {
       return handleValidationError("Invalid input");
     }
-    if (!validateOdds(odds)) {
-      return handleValidationError("Odds must be between +100 and +10000");
-    }
     if (!gameStartTime || isNaN(new Date(gameStartTime).getTime())) {
       return handleValidationError("Invalid game time");
     }
@@ -55,45 +54,41 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "You are not a member of this league" }, { status: 403 });
     }
 
-    const currentWeek = getWeekNumber(new Date());
+    const league = userLeagues.find((m) => m.league.id === resolvedLeagueId)?.league;
+    const oddsProblem = oddsError(odds, league ? league.maxOdds : DEFAULT_MAX_ODDS);
+    if (oddsProblem) return handleValidationError(oddsProblem);
+
+    const { week, error: weekProblem } = weekForPick(new Date(gameStartTime));
+    if (weekProblem !== undefined) return handleValidationError(weekProblem);
     // Bet limits are now PER LEAGUE
-    const leagueBets = await getUserBetsForWeek(user.id, currentWeek, resolvedLeagueId);
+    const leagueBets = await getUserBetsForWeek(user.id, week, resolvedLeagueId);
     const regularBets = leagueBets.filter((bet) => !bet.isKingLock && !bet.isBonusBet);
     const existingKingLock = leagueBets.find((bet) => bet.isKingLock);
 
     if (isKingLock && existingKingLock) {
       return NextResponse.json(
-        { error: "You have already placed your King Lock in this league this week" },
+        { error: `You already have a King Lock for ${weekName(week)}` },
         { status: 400 }
       );
     }
     if (!isKingLock && regularBets.length >= 3) {
       return NextResponse.json(
-        { error: "You have already placed 3 regular bets in this league this week" },
+        { error: `You already have 3 regular picks for ${weekName(week)}` },
         { status: 400 }
       );
     }
 
-    // Validate betSlipImage: must be a data URL and stay under 2MB
-    const MAX_IMAGE_BYTES = 2 * 1024 * 1024;
-    const validatedImage =
-      typeof betSlipImage === 'string' &&
-      betSlipImage.startsWith('data:image/') &&
-      betSlipImage.length <= MAX_IMAGE_BYTES
-        ? betSlipImage
-        : null;
-
     const bet = await createBet({
       userId: user.id,
       leagueId: resolvedLeagueId,
-      weekNumber: currentWeek,
+      weekNumber: week,
       sport: sanitizedSport,
       description: sanitizedDescription,
       oddsAmerican: odds,
       oddsLocked: odds,
       isKingLock,
       gameStartTime: new Date(gameStartTime),
-      betSlipImage: validatedImage,
+      slipImage: validSlipImage(betSlipImage),
     });
 
     return NextResponse.json({ success: true, bet });

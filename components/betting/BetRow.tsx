@@ -1,4 +1,4 @@
-import { formatDateTimeET, formatOdds, formatPoints } from '@/lib/utils/format';
+import { formatDateTimeET, formatOdds, formatPoints, weekOf } from '@/lib/utils/format';
 import { cn } from '@/lib/utils/cn';
 import { BonusBadge, KingLockBadge, SportBadge, StatusBadge } from '@/components/ui/Badge';
 
@@ -41,7 +41,7 @@ export function BetRow({ bet, compact = false, extra, actions }: BetRowProps) {
       <div className="min-w-0 flex-1">
         <div className="mb-2 flex flex-wrap items-center gap-1.5">
           {bet.weekNumber !== undefined && (
-            <span className="font-display text-sm font-bold uppercase text-dim">Wk {bet.weekNumber}</span>
+            <span className="font-display text-sm font-bold uppercase text-dim">Wk {weekOf(bet.weekNumber).week}</span>
           )}
           <SportBadge sport={bet.sport} />
           {bet.isKingLock && <KingLockBadge compact={compact} />}

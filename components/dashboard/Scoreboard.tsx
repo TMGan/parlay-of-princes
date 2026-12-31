@@ -33,7 +33,7 @@ export function Scoreboard({
       <dl
         className={cn(
           'grid rounded-b-lg border-x border-b border-line bg-muted',
-          figures.length === 4 ? 'grid-cols-2 sm:grid-cols-4' : 'grid-cols-3'
+          figures.length === 4 ? 'grid-cols-2 sm:grid-cols-4' : figures.length === 2 ? 'grid-cols-2' : 'grid-cols-3'
         )}
       >
         {figures.map((f, i) => (

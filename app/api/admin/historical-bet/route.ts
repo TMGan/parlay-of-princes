@@ -2,9 +2,10 @@ import { NextResponse } from 'next/server';
 import { requireAdmin } from '@/lib/auth/session';
 import { prisma } from '@/lib/db/client';
 import { rateLimit, createRateLimitResponse } from '@/lib/security/rate-limit';
-import { sanitizeString, validateOdds } from '@/lib/security/validation';
+import { sanitizeString } from '@/lib/security/validation';
+import { oddsError } from '@/lib/utils/odds';
 import { handleError } from '@/lib/security/error-handler';
-import { getWeekNumber } from '@/lib/utils/format';
+import { getWeekNumber, weekName } from '@/lib/utils/format';
 
 export async function POST(req: Request) {
   try {
@@ -44,7 +45,7 @@ const maxWeek = currentWeek - 1;
 
 if (isNaN(parsedWeek) || parsedWeek < minWeek || parsedWeek > maxWeek) {
   return NextResponse.json(
-    { error: `Week must be between ${minWeek} and ${maxWeek}` },
+    { error: `Choose a week from ${weekName(minWeek)} to ${weekName(maxWeek)}` },
     { status: 400 }
   );
 }
@@ -53,11 +54,10 @@ if (isNaN(parsedWeek) || parsedWeek < minWeek || parsedWeek > maxWeek) {
 const sanitizedSport = sanitizeString(sport, 50);
 const sanitizedDescription = sanitizeString(description, 500);
 
-if (!validateOdds(oddsValue)) {
-  return NextResponse.json(
-    { error: 'Odds must be between +100 and +10000' },
-    { status: 400 }
-  );
+// Added by an admin, so the league's cap doesn't apply
+const oddsProblem = oddsError(oddsValue, null);
+if (oddsProblem) {
+  return NextResponse.json({ error: oddsProblem }, { status: 400 });
 }
 
 // Verify user exists
@@ -82,14 +82,14 @@ const hasKingLock = existingBets.some((bet) => bet.isKingLock);
 
 if (isKingLockBoolean && hasKingLock) {
   return NextResponse.json(
-    { error: `User already has a King Lock for week ${parsedWeek}` },
+    { error: `User already has a King Lock for ${weekName(parsedWeek)}` },
     { status: 400 }
   );
 }
 
 if (!isKingLockBoolean && regularBets.length >= 3) {
   return NextResponse.json(
-    { error: `User already has 3 regular bets for week ${parsedWeek}` },
+    { error: `User already has 3 regular bets for ${weekName(parsedWeek)}` },
     { status: 400 }
   );
 }

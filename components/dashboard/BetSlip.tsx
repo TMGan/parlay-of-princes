@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { Star } from 'lucide-react';
 import { PadlockMark } from '@/components/ui/PadlockMark';
-import { formatDateTimeET, formatOdds, formatPoints } from '@/lib/utils/format';
+import { formatDateTimeET, formatOdds, formatPoints, weekOf } from '@/lib/utils/format';
 import { REGULAR_PICKS_PER_WEEK, pickValue } from '@/lib/dashboard/week';
 import { cn } from '@/lib/utils/cn';
 
@@ -159,10 +159,10 @@ export function BetSlip({
   }
 
   return (
-    <section aria-label={`Week ${weekNumber} bet slip`} className="overflow-hidden rounded-xl bg-paper text-ink">
+    <section aria-label={`Week ${weekOf(weekNumber).week} bet slip`} className="overflow-hidden rounded-xl bg-paper text-ink">
       <div className="flex items-center justify-between bg-ink px-3.5 py-2 text-paper">
         <span className="font-display text-sm font-bold uppercase tracking-wider">
-          Parlay of Princes <span className="text-brass">· Wk {weekNumber}</span>
+          Parlay of Princes <span className="text-brass">· Wk {weekOf(weekNumber).week}</span>
         </span>
         <span className="font-mono text-[11px] text-paper/60">No. {ticketCode}</span>
       </div>

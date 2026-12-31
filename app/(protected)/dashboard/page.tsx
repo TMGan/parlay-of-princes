@@ -3,8 +3,9 @@ import Link from "next/link";
 import { getCurrentUser } from "@/lib/auth/session";
 import { getUserBetsForWeek, getUserLeagues } from "@/lib/db/queries";
 import { getLeagueLeaderboard, getLeagueMemberBetsForWeek } from "@/lib/db/league-queries";
-import { formatOdds, formatPoints, getWeekNumber } from "@/lib/utils/format";
+import { formatOdds, formatPoints, getWeekNumber, weekOf } from "@/lib/utils/format";
 import { REGULAR_PICKS_PER_WEEK, ordinal, pickValue, timeUntilWeekCloses } from "@/lib/dashboard/week";
+import { getSeasonResult } from "@/lib/leagues/standings";
 import { BetSlip } from "@/components/dashboard/BetSlip";
 import { StandingsBars, type BarPlayer } from "@/components/dashboard/StandingsBars";
 import { Scoreboard, type ScoreFigure } from "@/components/dashboard/Scoreboard";
@@ -22,15 +23,18 @@ export default async function DashboardPage() {
 
   const now = new Date();
   const week = getWeekNumber(now);
+  const { season, week: weekLabel } = weekOf(week);
 
   // The home screen follows one league: the most recently joined (getUserLeagues orders by joinedAt desc).
   const league = userLeagues[0]!.league;
 
-  const [leagueBets, standings, lastWeekBets, lastWeekLeagueBets] = await Promise.all([
+  const [leagueBets, standings, lastWeekBets, lastWeekLeagueBets, lastSeason] = await Promise.all([
     getLeagueMemberBetsForWeek(league.id, week),
     getLeagueLeaderboard(league.id),
     week > 1 ? getUserBetsForWeek(currentUser.id, week - 1, league.id) : Promise.resolve([]),
     week > 1 ? getLeagueMemberBetsForWeek(league.id, week - 1) : Promise.resolve([]),
+    // Week 1 opens with who won last season
+    weekLabel === 1 ? getSeasonResult(league.id, season - 1) : Promise.resolve(null),
   ]);
 
   // ── This week, from your side ─────────────────────────────────────────
@@ -52,7 +56,7 @@ export default async function DashboardPage() {
   const openSlots = picksLeft + (kingLockLeft ? 1 : 0);
 
   const figures: ScoreFigure[] = [];
-  if (myRank > 0) {
+  if (myRank > 0 && standings[0]!.totalPoints > 0) {
     const rank = ordinal(myRank);
     figures.push({ label: "Place", value: String(myRank), suffix: rank.slice(-2), note: `of ${standings.length}` });
   }
@@ -111,15 +115,37 @@ export default async function DashboardPage() {
 
   return (
     <div>
-      <h1 className="sr-only">Week {week} in {league.name}</h1>
-      <Scoreboard tag={`Wk ${week}`} caption={league.name} figures={figures} />
+      <h1 className="sr-only">Week {weekLabel} in {league.name}</h1>
+      <Scoreboard tag={`Wk ${weekLabel}`} caption={`${league.name} · ${season}`} figures={figures} />
+
+      {lastSeason && (
+        <Link
+          href={`/leaderboard?leagueId=${league.id}&season=${season - 1}`}
+          className="mb-8 flex items-center justify-between gap-4 rounded-xl border border-brass/50 bg-brass/10 px-4 py-3.5 transition-colors hover:border-brass"
+        >
+          <span className="min-w-0">
+            <span className="block font-display text-sm font-semibold uppercase tracking-wider text-brass">
+              {lastSeason.open === 0
+                ? `${season - 1} champion`
+                : `${season - 1} leader, ${lastSeason.open} ${lastSeason.open === 1 ? "pick" : "picks"} still open`}
+            </span>
+            <span className="mt-1 block break-words font-display text-2xl font-bold uppercase leading-none tracking-wide">
+              {lastSeason.username}
+            </span>
+          </span>
+          <span className="shrink-0 text-right">
+            <span className="block font-display text-2xl font-bold leading-none tabular-nums">{formatPoints(lastSeason.points)}</span>
+            <span className="mt-1 block text-sm text-soft">{season - 1} standings</span>
+          </span>
+        </Link>
+      )}
 
       <div className="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] lg:gap-12">
         <div className="space-y-4">
           <BetSlip
             bets={mine}
             weekNumber={week}
-            ticketCode={`${String(week).padStart(4, "0")}-${initials}`}
+            ticketCode={`${String(weekLabel).padStart(4, "0")}-${initials}`}
             now={now}
           />
 

@@ -3,6 +3,8 @@
  * picks still open -> games pending -> everything settled.
  */
 
+import { getWeekNumber, todayET, weekEnd } from '@/lib/utils/format';
+
 export const REGULAR_PICKS_PER_WEEK = 3;
 
 /** Points a pick pays if it wins. Mirrors calculatePointsAwarded in lib/db/queries.ts. */
@@ -16,15 +18,11 @@ export function ordinal(n: number): string {
   return `${n}${({ 1: 'st', 2: 'nd', 3: 'rd' } as Record<number, string>)[n % 10] ?? 'th'}`;
 }
 
-/**
- * Time left until the week closes (Sunday 11:59 PM Eastern; weeks run Monday to Sunday),
- * as a short string like "2d 5h" or "3h 12m".
- */
+/** Time left until the week closes at midnight Eastern, as a short string like "2d 5h" or "3h 12m". */
 export function timeUntilWeekCloses(now: Date = new Date()): string {
-  const parts = Object.fromEntries(
+  const clock = Object.fromEntries(
     new Intl.DateTimeFormat('en-US', {
       timeZone: 'America/New_York',
-      weekday: 'short',
       hour: 'numeric',
       minute: 'numeric',
       hourCycle: 'h23',
@@ -32,9 +30,8 @@ export function timeUntilWeekCloses(now: Date = new Date()): string {
       .formatToParts(now)
       .map((p) => [p.type, p.value])
   );
-  const dayIndex = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].indexOf(parts.weekday ?? 'Mon');
-  const minutesIntoWeek = dayIndex * 1440 + Number(parts.hour) * 60 + Number(parts.minute);
-  const left = Math.max(0, 7 * 1440 - minutesIntoWeek);
+  const daysAfterToday = Math.round((weekEnd(getWeekNumber(now)) - Date.parse(todayET(now))) / 86400000);
+  const left = (daysAfterToday + 1) * 1440 - Number(clock.hour) * 60 - Number(clock.minute);
 
   const d = Math.floor(left / 1440);
   const h = Math.floor((left % 1440) / 60);

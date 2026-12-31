@@ -2,12 +2,13 @@ import { notFound, redirect } from 'next/navigation';
 import Link from 'next/link';
 import { requireAuth } from '@/lib/auth/session';
 import { getPublicProfile } from '@/lib/db/queries';
+import { getAllTimeRecord, getSeasonRecords } from '@/lib/leagues/season-records';
 import { Avatar } from '@/components/ui/Avatar';
 import { BetRow } from '@/components/betting/BetRow';
 import { Scoreboard } from '@/components/dashboard/Scoreboard';
 import { ResultStrip, SportSplit } from '@/components/players/ResultStrip';
 import { calculateBadges, getCurrentStreak } from '@/lib/utils/badges';
-import { formatPoints, formatDateET, formatOdds } from '@/lib/utils/format';
+import { formatPoints, formatDateET, formatOdds, seasonAt } from '@/lib/utils/format';
 
 export default async function PlayerProfilePage({ params }: { params: Promise<{ username: string }> }) {
   const viewer = await requireAuth();
@@ -20,14 +21,22 @@ export default async function PlayerProfilePage({ params }: { params: Promise<{ 
   if (!profile) notFound();
 
   const resolvedBets = profile.bets.filter((b) => b.status === 'WON' || b.status === 'LOST');
-  const total = profile.betsWon + profile.betsLost;
-  const winRate = total > 0 ? Math.round((profile.betsWon / total) * 100) : 0;
+  const season = seasonAt();
+  const leagues = await Promise.all(
+    profile.leagueMemberships.map(async ({ league }) => ({
+      league,
+      record: (await getSeasonRecords(league.id, season))(profile.id),
+    }))
+  );
+  // This season's numbers, from the league they are doing best in
+  const bestLeague = [...leagues].sort((a, b) => b.record.points - a.record.points || b.record.won - a.record.won)[0];
+  const best = bestLeague?.record;
+  const allTime = bestLeague ? await getAllTimeRecord(bestLeague.league.id, profile.id) : null;
+  const total = best ? best.won + best.lost : 0;
+  const winRate = best && total > 0 ? Math.round((best.won / total) * 100) : 0;
   const streak = getCurrentStreak(resolvedBets);
   const badges = calculateBadges(profile.bets, profile.totalPoints, profile.betsWon, profile.betsLost);
-  const bestHit = resolvedBets.filter((b) => b.status === 'WON').reduce((m, b) => Math.max(m, b.oddsLocked), 0);
-
-  const bestLeaguePoints = profile.leagueMemberships.reduce((max, m) => Math.max(max, m.leaguePoints), 0);
-  const leagues = profile.leagueMemberships;
+  const bestHit = best?.biggestOdds ?? 0;
 
   const sportBreakdown: Record<string, { won: number; lost: number }> = {};
   for (const bet of resolvedBets) {
@@ -57,14 +66,20 @@ export default async function PlayerProfilePage({ params }: { params: Promise<{ 
 
       <div className="-mb-4">
         <Scoreboard
-          caption={`${total} settled picks`}
+          tag={String(season)}
+          caption={`${total} settled ${total === 1 ? 'pick' : 'picks'}`}
           figures={[
-            { label: 'Points', value: formatPoints(bestLeaguePoints), note: leagues.length > 1 ? 'best league' : undefined },
-            { label: 'Record', value: `${profile.betsWon}-${profile.betsLost}` },
+            { label: 'Points', value: formatPoints(best?.points ?? 0), note: leagues.length > 1 ? 'best league' : undefined },
+            { label: 'Record', value: `${best?.won ?? 0}-${best?.lost ?? 0}` },
             { label: 'Hit rate', value: `${winRate}`, suffix: '%' },
             { label: 'Best hit', value: bestHit > 0 ? formatOdds(bestHit) : '-', accent: bestHit > 0 },
           ]}
         />
+        {allTime && (
+          <p className="-mt-2 mb-10 text-sm text-soft">
+            All time: {formatPoints(allTime.points)} points, {allTime.won}-{allTime.lost}
+          </p>
+        )}
       </div>
 
       <section aria-labelledby="recent-form">
@@ -91,12 +106,12 @@ export default async function PlayerProfilePage({ params }: { params: Promise<{ 
               <p className="text-sm text-faint">Not in a league</p>
             ) : (
               <ul className="divide-y divide-line border-y border-line">
-                {leagues.map((m) => (
-                  <li key={m.leagueId} className="flex items-center justify-between gap-3 py-2.5">
-                    <Link href={`/leagues/${m.leagueId}`} className="truncate text-sm hover:underline">
-                      {m.league.name}
+                {leagues.map(({ league, record }) => (
+                  <li key={league.id} className="flex items-center justify-between gap-3 py-2.5">
+                    <Link href={`/leagues/${league.id}`} className="truncate text-sm hover:underline">
+                      {league.name}
                     </Link>
-                    <span className="font-mono text-xs tabular-nums text-dim">{formatPoints(m.leaguePoints)}</span>
+                    <span className="font-mono text-xs tabular-nums text-dim">{formatPoints(record.points)}</span>
                   </li>
                 ))}
               </ul>

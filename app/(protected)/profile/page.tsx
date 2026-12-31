@@ -1,6 +1,7 @@
 import { getCurrentUser } from '@/lib/auth/session';
 import { getUserById, getAllUserBets, getUserLeagues } from '@/lib/db/queries';
-import { formatPoints, formatDateET, formatOdds } from '@/lib/utils/format';
+import { formatPoints, formatDateET, formatOdds, seasonAt } from '@/lib/utils/format';
+import { getAllTimeRecord, getSeasonRecords } from '@/lib/leagues/season-records';
 import { ProfileEditForm } from '@/components/profile/ProfileEditForm';
 import { PhoneSmsForm } from '@/components/profile/PhoneSmsForm';
 import { BetHistory } from '@/components/profile/BetHistory';
@@ -19,6 +20,15 @@ export default async function ProfilePage() {
 
   if (!user) return <div>User not found</div>;
 
+  const season = seasonAt();
+  const leagues = await Promise.all(
+    userLeagues.map(async ({ league }) => ({
+      league,
+      record: (await getSeasonRecords(league.id, season))(user.id),
+      allTime: await getAllTimeRecord(league.id, user.id),
+    }))
+  );
+
   const settled = allBets.filter((b) => b.status === 'WON' || b.status === 'LOST');
 
   return (
@@ -36,23 +46,30 @@ export default async function ProfilePage() {
 
       <section aria-labelledby="my-leagues">
         <h2 id="my-leagues" className="mb-3 font-display text-base font-bold uppercase tracking-wider text-foreground">
-          By league
+          {season} season
         </h2>
         {userLeagues.length === 0 ? (
           <p className="text-sm text-faint">Join a league to see your numbers here</p>
         ) : (
           <ul className="divide-y divide-line border-y border-line">
-            {userLeagues.map((m) => {
-              const n = m.leagueBetsWon + m.leagueBetsLost;
+            {leagues.map(({ league, record, allTime }) => {
+              const n = record.won + record.lost;
               const figures = [
-                { label: 'Points', value: formatPoints(m.leaguePoints), strong: true },
-                { label: 'Record', value: `${m.leagueBetsWon}-${m.leagueBetsLost}` },
-                { label: 'Hit rate', value: n > 0 ? `${Math.round((m.leagueBetsWon / n) * 100)}%` : '-' },
-                { label: 'Best hit', value: m.leagueBiggestHit > 0 ? formatOdds(m.leagueBiggestHit) : '-', brass: m.leagueBiggestHit > 0 },
+                { label: 'Points', value: formatPoints(record.points), strong: true },
+                { label: 'Record', value: `${record.won}-${record.lost}` },
+                { label: 'Hit rate', value: n > 0 ? `${Math.round((record.won / n) * 100)}%` : '-' },
+                { label: 'Best hit', value: record.bestHit > 0 ? formatOdds(record.bestHit) : '-', brass: record.bestHit > 0 },
               ];
               return (
-                <li key={m.league.id} className="py-4 md:grid md:grid-cols-[minmax(0,1fr)_auto] md:items-center md:gap-8">
-                  <p className="truncate font-display text-base font-bold uppercase tracking-wide">{m.league.name}</p>
+                <li key={league.id} className="py-4 md:grid md:grid-cols-[minmax(0,1fr)_auto] md:items-center md:gap-8">
+                  <div className="min-w-0">
+                    <p className="truncate font-display text-base font-bold uppercase tracking-wide">{league.name}</p>
+                    {allTime && (
+                      <p className="mt-0.5 text-sm text-soft">
+                        All time: {formatPoints(allTime.points)} points, {allTime.won}-{allTime.lost}
+                      </p>
+                    )}
+                  </div>
                   <dl className="mt-3 grid grid-cols-4 gap-3 md:mt-0 md:gap-8">
                     {figures.map((f) => (
                       <div key={f.label} className="md:text-right">

@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { formatOdds, formatPoints } from '@/lib/utils/format';
+import { formatOdds, formatPoints, weekOf } from '@/lib/utils/format';
 import { cn } from '@/lib/utils/cn';
 
 export interface StandingsRow {
@@ -25,7 +25,7 @@ function FormStrip({ form, max, weeks, isMe }: { form: number[]; max: number; we
         return (
           <span
             key={weeks[i]}
-            title={`Wk ${weeks[i]}: ${p > 0 ? `+${formatPoints(p)}` : '0'}`}
+            title={`Wk ${weekOf(weeks[i]!).week}: ${p > 0 ? `+${formatPoints(p)}` : '0'}`}
             className={cn(
               'h-3 w-3 rounded-[3px]',
               level === 0 && 'border border-line-strong',
@@ -42,6 +42,8 @@ function FormStrip({ form, max, weeks, isMe }: { form: number[]; max: number; we
 
 export function StandingsTable({ rows, meId, formWeeks }: { rows: StandingsRow[]; meId: string; formWeeks: number[] }) {
   const leader = Math.max(1, ...rows.map((r) => r.points));
+  // Before anyone scores in a new season there are no places yet
+  const started = rows.some((r) => r.points > 0);
   const formMax = Math.max(1, ...rows.flatMap((r) => r.form));
 
   return (
@@ -54,7 +56,7 @@ export function StandingsTable({ rows, meId, formWeeks }: { rows: StandingsRow[]
         <span className="text-right">Gap</span>
         <span className="text-right">Record</span>
         <span className="text-right">Best hit</span>
-        <span className="text-right">Last {formWeeks.length} wks</span>
+        <span className="text-right">{formWeeks.length > 0 ? `Last ${formWeeks.length} ${formWeeks.length === 1 ? 'wk' : 'wks'}` : ''}</span>
       </div>
 
       <ol>
@@ -65,7 +67,7 @@ export function StandingsTable({ rows, meId, formWeeks }: { rows: StandingsRow[]
 
           const bar = (
             <span className="flex h-2.5 w-full items-center" aria-hidden="true">
-              <span className={cn('h-full rounded-sm', isMe ? 'bg-brass' : i === 0 ? 'bg-soft/70' : 'bg-soft/40')} style={{ width: `${Math.max(pct, 1)}%` }} />
+              <span className={cn('h-full rounded-sm', isMe ? 'bg-brass' : i === 0 ? 'bg-soft/70' : 'bg-soft/40')} style={{ width: `${r.points > 0 ? Math.max(pct, 1) : 0}%` }} />
             </span>
           );
 
@@ -84,7 +86,7 @@ export function StandingsTable({ rows, meId, formWeeks }: { rows: StandingsRow[]
               >
                 {/* Phone: rank, name, points on one line; bar; then meta and form */}
                 <span className="grid grid-cols-[2rem_1fr_auto] items-baseline md:contents">
-                  <span className={cn('font-display text-2xl font-bold leading-none tabular-nums', i === 0 || isMe ? 'text-brass' : 'text-dim')}>{i + 1}</span>
+                  <span className={cn('font-display text-2xl font-bold leading-none tabular-nums', (started && i === 0) || isMe ? 'text-brass' : 'text-dim')}>{started ? i + 1 : '-'}</span>
                   <span className={cn('truncate text-[15px] text-foreground', isMe ? 'font-semibold' : 'font-medium')}>
                     {r.username}
                     {isMe && <span className="ml-2 font-display text-xs font-bold uppercase tracking-wide text-brass">You</span>}
@@ -100,13 +102,13 @@ export function StandingsTable({ rows, meId, formWeeks }: { rows: StandingsRow[]
                 </span>
 
                 <span className="mt-2 flex items-center justify-between gap-3 pl-8 font-display text-sm font-semibold tabular-nums text-dim md:contents">
-                  <span className="md:text-right md:text-xs">{gap === null ? 'Leader' : `−${formatPoints(gap)}`}</span>
+                  <span className="md:text-right md:text-xs">{!started ? '' : gap === null ? 'Leader' : gap === 0 ? 'Tied' : `−${formatPoints(gap)}`}</span>
                   <span className="md:text-right md:text-xs">
                     {r.won}–{r.lost}
                   </span>
                   <span className="hidden md:block md:text-right md:text-xs">{r.biggestOdds > 0 ? formatOdds(r.biggestOdds) : '·'}</span>
                   <span className="md:flex md:justify-end">
-                    <FormStrip form={r.form} max={formMax} weeks={formWeeks} isMe={isMe} />
+                    {r.form.length > 0 && <FormStrip form={r.form} max={formMax} weeks={formWeeks} isMe={isMe} />}
                   </span>
                 </span>
               </Link>

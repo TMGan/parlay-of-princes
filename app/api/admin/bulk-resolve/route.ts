@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { requireAdmin } from '@/lib/auth/session';
 import { prisma } from '@/lib/db/client';
 import { updateBetStatus, updateUserStats, getUserById } from '@/lib/db/queries';
-import { updateLeagueMemberStats, createBetResolvedActivities } from '@/lib/db/league-queries';
+import { createBetResolvedActivities } from '@/lib/db/league-queries';
 import { handleError, handleValidationError } from '@/lib/security/error-handler';
 
 const VALID_STATUSES = new Set(['WON', 'LOST', 'VOIDED']);
@@ -39,10 +39,7 @@ export async function POST(req: Request) {
     const resolvedBets = await prisma.bet.findMany({ where: { id: { in: betIds } } });
 
     await Promise.all(
-      uniqueUserIds.flatMap((userId) => [
-        updateUserStats(userId),
-        updateLeagueMemberStats(userId),
-      ])
+      uniqueUserIds.map((userId) => updateUserStats(userId))
     );
 
     // Activity feed entries

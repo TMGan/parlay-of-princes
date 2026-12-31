@@ -2,8 +2,9 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { formatOdds, formatDateTimeET } from '@/lib/utils/format';
+import { formatOdds, formatDateTimeET, weekName } from '@/lib/utils/format';
 import { KingLockBadge } from '@/components/ui/Badge';
+import { BetSlipPreview } from '@/components/betting/BetSlipPreview';
 
 export interface ResolvedBet {
   id: string;
@@ -14,6 +15,7 @@ export interface ResolvedBet {
   isKingLock: boolean;
   status: 'WON' | 'LOST';
   gameStartTime: string;
+  hasSlip: boolean;
   user: {
     username: string;
   };
@@ -35,7 +37,7 @@ export function ResolvedBetsList({ bets }: { bets: ResolvedBet[] }) {
       const response = await fetch('/api/admin/override-bet', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ betId }),
+        body: JSON.stringify({ betId, status: newStatus }),
       });
 
       if (!response.ok) {
@@ -74,8 +76,9 @@ export function ResolvedBetsList({ bets }: { bets: ResolvedBet[] }) {
             <div className="flex-1">
               <div className="flex items-center space-x-2 mb-1">
                 <span className="text-sm font-medium text-dim">{bet.sport}</span>
-                <span className="text-xs text-faint">Week {bet.weekNumber}</span>
+                <span className="text-xs text-faint">{weekName(bet.weekNumber)}</span>
                 {bet.isKingLock && <KingLockBadge compact />}
+                {bet.hasSlip && <BetSlipPreview betId={bet.id} username={bet.user.username} />}
               </div>
               <p className="text-sm">{bet.description}</p>
               <p className="text-xs text-dim mt-1">
